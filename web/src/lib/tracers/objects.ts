@@ -35,7 +35,7 @@ export function getObjectJson() {
         jibe_probability: objectOverrides.jibeProbability / 100,
         capsizing: objectOverrides.capsizing,
         capsize_threshold: objectOverrides.capsizeThreshold,
-        capsize_fraction: objectOverrides.capsizeFraction,     
+        capsize_fraction: objectOverrides.capsizeFraction / 100,     
         capsize_sigma: objectOverrides.capsizeSigma,
     });
 }
