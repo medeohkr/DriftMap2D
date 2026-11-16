@@ -73,7 +73,6 @@
 </script>
 
 <div class="floating-container" aria-busy={loading}>
-    <span>Simulation Time Interval (UTC)</span>
     {#if availabilityError}
         <span class="inline-label">{availabilityError}</span>
     {/if}
@@ -169,19 +168,19 @@
     line-height: 1.4;
     margin: 0;
     padding: 0;
-    white-space: nowrap;
+    white-space: normal;
 }
 
 .date-time-container {
     display: flex;
-    column-gap: var(--spacing-xxs)
+    column-gap: 6px
 }
 
 .datetime-input {
     background: transparent;
     border: none;
     color: var(--text-secondary);
-    font-family: var(--font-family);
+    font-family: var(--font-mono);
     font-size: var(--font-size-xs);
     font-weight: var(--weight-secondary);
     text-align: right;

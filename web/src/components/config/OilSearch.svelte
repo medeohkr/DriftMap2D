@@ -104,7 +104,7 @@
 
 .oil-item:hover {
     color: var(--text-primary);
-    background: var(--text-secondary);
+    background: var(--bg-hover);
 }
 
 .oil-item:last-child {

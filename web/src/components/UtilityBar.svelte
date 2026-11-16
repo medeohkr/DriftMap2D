@@ -92,24 +92,24 @@ import { importScenario } from "$lib/io/importScenario";
     accept=".json,.geojson"
     onchange={handleFileChange}
 />
-<button class="btn-tertiary" onclick={() => exportScenario()}>Save Scenario</button>
-<button class="btn-tertiary" onclick={resetConfig}>Reset Settings</button>
+<button class="btn-tertiary" onclick={() => exportScenario()}>Export scenario</button>
+<button class="btn-tertiary" onclick={resetConfig}>Reset settings</button>
 
 <style>
 .btn-tertiary {
-    padding: var(--spacing-xxxs);
+    padding: 5px 8px;
     font-family: var(--font-family);
     font-size: var(--font-size-xs);
     color: var(--text-secondary);
-    background-color: var(--bg-tertiary);
-    border: none;
+    background-color: transparent;
+    border: 1px solid var(--border-color);
     border-radius: var(--border-md);
     cursor: pointer;
     transition: opacity var(--transition-fast)
 }
 
 .btn-tertiary:hover {
-    opacity: 0.6;
+    background: var(--bg-hover);
 }
 #import-geojson-file {
     display: none;

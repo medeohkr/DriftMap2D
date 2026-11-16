@@ -1,8 +1,4 @@
 <div id="map"></div>
-
 <style>
-    #map {
-        height: 100%;
-        width: 100%;
-    }
+    #map { position: absolute; top: var(--workspace-header-height); bottom: 0; width: 100%; }
 </style>

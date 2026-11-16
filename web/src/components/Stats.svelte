@@ -46,8 +46,9 @@
         display: grid;
         position: absolute;
         right: var(--spacing-md);
-        top: var(--spacing-md);
-        padding: var(--spacing-xs) 0px var(--spacing-xs) var(--spacing-xs);
+        top: calc(var(--workspace-header-height) + 14px);
+        padding: 12px;
+        border: 1px solid var(--border-color);
         row-gap: var(--spacing-xxs);
         background-color: var(--bg-primary);
         box-shadow: var(--shadow-size-secondary) var(--shadow-secondary);
@@ -55,15 +56,15 @@
     }
 
     .stats-primary-text {
-        font-size: var(--font-size-sm);
+        font-size: 11px;
         font-weight: var(--weight-primary);
         color: var(--text-secondary);
-        margin-right: 50px;
+        margin-right: 24px;
     }
 
     @media (max-width: 768px) {
         .stats-container {
-            top: var(--spacing-md);
+            top: calc(var(--workspace-header-height) + 14px);
             left: var(--spacing-sm);
             right: auto;
             width: var(--width-sidebar);

@@ -5,233 +5,128 @@
     import SimulationTime from './config/SimulationTime.svelte';
     import ReleaseSettings from './config/ReleaseSettings.svelte';
     import ActionBar from './ActionBar.svelte';
-    import TitleHeader from './TitleHeader.svelte';
     import AdvancedConfig from './config/AdvancedConfig.svelte';
     import TracerConfig from './config/TracerConfig.svelte';
     import VisualizationConfig from './config/VisualizationConfig.svelte';
     import ForcingSelection from './config/ForcingSelection.svelte';
 
-    let collapseTimeout: ReturnType<typeof setTimeout>;
-    let transitionTimeout: ReturnType<typeof setTimeout>;
-    let isTransitioning = $state(false);
-    
-    function toggleSidebar() {
-        isTransitioning = true;
-        
-        if (sidebarState.collapseStage === 0) {
-            sidebarState.collapseStage = 1;
-            collapseTimeout = setTimeout(() => {
-                sidebarState.collapseStage = 2;
-            }, 300);
-        } else {
-            clearTimeout(collapseTimeout);
-            sidebarState.collapseStage = 0;
-        }
-        
-        clearTimeout(transitionTimeout);
-        transitionTimeout = setTimeout(() => {
-            isTransitioning = false;
-        }, 300);
+    const tabs = ['Setup', 'Physics', 'Display'] as const;
+    let selectedTab = $state<(typeof tabs)[number]>('Setup');
+    const collapsed = $derived(sidebarState.collapseStage !== 0);
+    function toggleSidebar() { sidebarState.collapseStage = collapsed ? 0 : 2; }
+    function navigateTabs(event: KeyboardEvent) {
+        const index = tabs.indexOf(selectedTab);
+        const next = event.key === 'ArrowRight' ? (index + 1) % tabs.length
+            : event.key === 'ArrowLeft' ? (index + tabs.length - 1) % tabs.length
+            : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : null;
+        if (next === null) return;
+        event.preventDefault();
+        selectedTab = tabs[next];
+        document.getElementById(`inspector-tab-${selectedTab}`)?.focus();
     }
-
 </script>
 
-<div 
-    class="sidebar"
-    class:stage-1={sidebarState.collapseStage === 1}
-    class:stage-2={sidebarState.collapseStage === 2}
-    class:transitioning={isTransitioning}
->
-    <div class="title-header">
-        <TitleHeader />
+<aside class="sidebar" class:collapsed aria-label="Simulation inspector">
+    <div class="inspector-heading">
+        <h1>Scenario configuration</h1>
+        <span>PROTEUS</span>
     </div>
-
-    <div class="action-bar">
-        <ActionBar {toggleSidebar} />
-    </div>
-
-    <div class="utility-bar">
-        <UtilityBar />
+    <div class="utility-bar"><UtilityBar /></div>
+    <div class="inspector-tabs" role="tablist" tabindex="-1" aria-label="Configuration sections" onkeydown={navigateTabs}>
+        {#each tabs as tab}
+            <button type="button" role="tab" id={`inspector-tab-${tab}`}
+                aria-selected={selectedTab === tab} aria-controls={`inspector-panel-${tab}`}
+                tabindex={selectedTab === tab ? 0 : -1} onclick={() => selectedTab = tab}>{tab}</button>
+        {/each}
     </div>
     <fieldset disabled={simulation.simulationActive}>
-        
         <div class="sidebar-content">
-                <div class="model-selection">
+            <div class="inspector-panel" id="inspector-panel-Setup" role="tabpanel"
+                aria-labelledby="inspector-tab-Setup" hidden={selectedTab !== 'Setup'} tabindex="0">
+                <section class="parameter-group" aria-labelledby="model-heading">
+                    <h2 id="model-heading">Model & forcing</h2>
                     <ModuleSelection />
-                    <details class="floating-container">
-                        <TracerConfig />
-                    </details>
                     <ForcingSelection />
-                </div>
-
-                <SimulationTime />
-
-                <ReleaseSettings />
-
-                <details class="floating-container">
-                    <AdvancedConfig />
-                </details>
-
-                <details class="floating-container">
-                    <VisualizationConfig />
-                </details>
+                </section>
+                <section class="parameter-group" aria-labelledby="time-heading">
+                    <h2 id="time-heading">Integration interval <span>UTC</span></h2>
+                    <SimulationTime />
+                </section>
+                <section class="parameter-group" aria-labelledby="release-heading">
+                    <h2 id="release-heading">Release conditions</h2>
+                    <ReleaseSettings />
+                </section>
+            </div>
+            <div class="inspector-panel" id="inspector-panel-Physics" role="tabpanel"
+                aria-labelledby="inspector-tab-Physics" hidden={selectedTab !== 'Physics'} tabindex="0">
+                <section class="parameter-group">
+                    <details open class="floating-container"><TracerConfig /></details>
+                </section>
+                <section class="parameter-group">
+                    <details open class="floating-container"><AdvancedConfig /></details>
+                </section>
+            </div>
+            <div class="inspector-panel" id="inspector-panel-Display" role="tabpanel"
+                aria-labelledby="inspector-tab-Display" hidden={selectedTab !== 'Display'} tabindex="0">
+                <section class="parameter-group">
+                    <details open class="floating-container"><VisualizationConfig /></details>
+                </section>
+            </div>
         </div>
     </fieldset>
-</div>
-
+    <div class="action-bar"><ActionBar {toggleSidebar} /></div>
+</aside>
 
 <style>
-.title-header {
-    height: var(--height-title-header);
-    overflow: hidden;
-    transition: 
-        height var(--transition-slow),
-        opacity var(--transition-fast),
-        transform var(--transition-medium);
-    transform-origin: top;
-    opacity: 1;
-}
-
-.action-bar {
-    display: flex;
-    width: 100%;
-    padding: 0 var(--spacing-sm);
-    background-color: var(--bg-secondary);
-    flex-shrink: 0;
-    align-items: center;
-    column-gap: var(--spacing-md);
-}
-
-.utility-bar {
-    height: var(--height-utility-bar);
-    overflow: hidden;
-    transition: all var(--transition-medium);
-    opacity: 1;
-    display: flex;
-    width: var(--width-sidebar);
-    font-family: var(--font-family);
-    color: var(--text-secondary);
-    background-color: var(--bg-tertiary);
-    padding: 0px var(--spacing-md);
-    justify-content: space-between;
-    align-items: center;
-}
-
-.sidebar {
-    position: absolute;
-    top: var(--spacing-sm);
-    bottom: var(--spacing-sm);
-    left: var(--spacing-sm);
-    display: flex;
-    overflow: hidden;
-    flex-direction: column;
-    width: var(--width-sidebar);
-    max-height: calc(100vh - 2 * var(--spacing-sm));
-    background: var(--bg-primary);
-    box-shadow: 1px 1px 2px var(--shadow-secondary);
-    transition: max-height var(--transition-slow);
-}
-
-@media (max-width: 768px) {
     .sidebar {
-        --width-sidebar: 300px;
-        transform-origin: top left;
-        transform: scale(var(--sidebar-scale, 1));
-        top: var(--mobile-sidebar-top, 80px);
-        bottom: auto;
-        height: calc(var(--mobile-sidebar-height, min(700px, calc(var(--ui-height, 100dvh) - var(--mobile-sidebar-top, 80px) - 140px))) / var(--sidebar-scale, 1));
-        max-height: calc(var(--mobile-sidebar-height, calc(var(--ui-height, 100dvh) - var(--mobile-sidebar-top, 80px) - 140px)) / var(--sidebar-scale, 1));
+        position: absolute;
+        inset: var(--workspace-header-height) auto 0 0;
+        width: var(--width-sidebar);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: var(--bg-primary);
+        border-right: 1px solid var(--border-color);
+        color: var(--text-secondary);
+        font: 12px/1.45 var(--font-family);
     }
-}
-.sidebar.stage-1 {
-    max-height: calc(60px + var(--height-action-btn) + var(--height-utility-bar));
-}
-
-.sidebar.stage-2 {
-    max-height: var(--height-action-btn);
-}
-
-.sidebar.stage-2 .title-header {
-    height: 0;
-    opacity: 0;
-    transform: translateY(-5px) scaleY(0.9);
-    pointer-events: none;
-}
-
-.sidebar.stage-2 .utility-bar {
-    height: 0;
-    opacity: 0;
-    pointer-events: none;
-}
-
-.sidebar.stage-1 .sidebar-content,
-.sidebar.stage-2 .sidebar-content {
-    flex: 0;
-    height: 0;
-    min-height: 0;
-    padding: 0;
-    opacity: 0;
-    pointer-events: none;
-}
-
-.sidebar-content {
-    display: flex;
-    overflow-x: hidden;
-    overflow-y: auto;
-    flex: 1;
-    flex-direction: column;
-    min-height: 0;
-    padding: 14px;
-    padding-left: 17px;
-    row-gap: var(--spacing-lg);
-    transition: all var(--transition-medium);
-    opacity: 1;
-
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
-}
-.sidebar.transitioning .sidebar-content {
-    overflow: hidden;
-}
-
-.model-selection {
-    display: flex;
-    flex-direction: column;
-    row-gap: var(--spacing-sm);
-}
-
-fieldset {
-    border: none;
-    margin: 0;
-    padding: 0;
-    min-width: 0;
-    
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-height: 0; 
-    
-    transition: all var(--transition-medium);
-}
-
-:global(fieldset[disabled] *) {
-    pointer-events: auto !important;
-}
-
-:global(fieldset[disabled] input),
-:global(fieldset[disabled] select),
-:global(fieldset[disabled] div) {
-    cursor: not-allowed !important;
-    opacity: 1.0 !important;
-}
-
-:global(fieldset[disabled] button:hover),
-:global(fieldset[disabled] select:hover) {
-    cursor: not-allowed !important;
-    opacity: 1.0 !important;
-}
-
-:global(fieldset[disabled] .selector-primary:hover) {
-    background-color: var(--bg-secondary) !important;
-}
+    .inspector-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 18px 12px;
+        flex-shrink: 0;
+    }
+    h1 { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .inspector-heading > span { font: 9px var(--font-mono); letter-spacing: 0.12em; color: var(--text-muted); }
+    .utility-bar { display: flex; align-items: center; gap: 6px; padding: 0 12px 12px; flex-shrink: 0; }
+    .inspector-tabs { display: flex; border-bottom: 1px solid var(--border-color); flex-shrink: 0; padding: 0 12px; }
+    .inspector-tabs button {
+        flex: 1; padding: 10px 8px; border: 0; border-bottom: 2px solid transparent;
+        background: transparent; color: var(--text-muted); font: 12px var(--font-family); cursor: pointer;
+    }
+    .inspector-tabs button:hover { color: var(--text-primary); background: var(--bg-secondary); }
+    .inspector-tabs button[aria-selected='true'] { color: var(--text-primary); border-bottom-color: var(--accent); }
+    fieldset { border: 0; margin: 0; padding: 0; min-width: 0; min-height: 0; display: flex; flex: 1; }
+    .sidebar-content { flex: 1; min-height: 0; overflow: auto; padding: 0; scrollbar-width: thin; scrollbar-color: var(--border-color) transparent; }
+    .inspector-panel { display: flex; flex-direction: column; outline-offset: -3px; }
+    .inspector-panel[hidden] { display: none; }
+    .parameter-group { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-bottom: 1px solid var(--border-subtle); }
+    h2 { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--text-primary); letter-spacing: 0.04em; text-transform: uppercase; }
+    h2 span { color: var(--text-muted); font: 10px var(--font-mono); letter-spacing: 0; }
+    .action-bar { flex-shrink: 0; padding: 12px; border-top: 1px solid var(--border-color); background: var(--bg-secondary); }
+    .sidebar.collapsed { bottom: auto; }
+    .collapsed .inspector-heading, .collapsed .utility-bar, .collapsed .inspector-tabs, .collapsed fieldset { display: none; }
+    .collapsed .action-bar { border-top: 0; }
+    @media (max-width: 768px) {
+        .sidebar {
+            --width-sidebar: 320px;
+            left: 12px; top: var(--mobile-sidebar-top, 102px); bottom: auto;
+            height: min(var(--mobile-sidebar-height, 620px), 72dvh);
+            max-width: calc(100vw - 24px);
+            border: 1px solid var(--border-color);
+        }
+        .sidebar.collapsed { height: auto; }
+        .parameter-group { padding: 14px; }
+    }
 </style>

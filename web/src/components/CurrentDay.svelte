@@ -13,13 +13,13 @@
         font-family: var(--font-family);
         font-size: var(--font-size-md);
         font-weight: var(--weight-primary);
-        bottom: var(--spacing-lg);
-        left: 50%;
+        bottom: 52px;
+        left: calc(50% + var(--width-sidebar) / 2);
         transform: translateX(-50%);
     }
     @media (max-width: 768px) {
         #current-day {
-            top: 52px;
+            top: 112px;
             bottom: auto;
             left: auto;
             right: var(--spacing-sm);

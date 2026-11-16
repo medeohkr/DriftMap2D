@@ -34,22 +34,23 @@
 </script>
 
 
-<div class="floating-container" id="model-selector-container-basic">
-    <div class="container-secondary" style="height: 13.5px;">
-        <span>Forcing Model</span>
+<div class="floating-container" id="forcing-selector-container">
+    <div class="container-secondary forcing-heading">
+        <label for="forcing-selector">Forcing Model</label>
         {#if config.forcingModel == "norkyst"}
             <button class="zoom-btn" onclick={flyToNorKystCoverage}>
                 ⌕ &nbsp;Zoom to Coverage
             </button>
         {/if}
     </div>
-    <select bind:value={config.forcingModel} name="model-selector-basic" class="selector-primary" id="model-selector-basic">
+    <select bind:value={config.forcingModel} name="forcing-selector" class="selector-primary" id="forcing-selector">
         <option value="global">Global (CMEMS 1/12°)</option>
         <option value="norkyst">Norway (NorKyst 800m)</option>
     </select>
 </div>
 
 <style>
+.forcing-heading { min-height: 0; }
 .zoom-btn {
     background: none;
     border: none;

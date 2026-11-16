@@ -16,9 +16,10 @@ export let map: any;
 export function initMap() {
     map = new maplibregl.Map({
         container: "map",
-        style: "https://api.maptiler.com/maps/019da3a2-47a0-7f1b-b591-38d451a7c7c5/style.json?key=gkGR2Cprig9FAk9AfV3C",
-        center: [-140, 20],
-        zoom: 1,
+        style: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json?key=cb1_2i6g_1_acb8c049139549a1b56e3610",
+        // style: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json?key=cb1_2i6g_1_acb8c049139549a1b56e3610",
+        center: [releaseConfig.activeRelease.lon, releaseConfig.activeRelease.lat],
+        zoom: 3,
         attributionControl: false,
         // maxBounds: [
         //     [-Infinity, -85.0],
@@ -39,17 +40,35 @@ export function initMap() {
         }
     };
     map.once("load", () => {
+        // Keep geography subdued so trajectories and concentration remain prominent.
+        for (const layer of map.getStyle().layers) {
+            const sourceLayer = layer["source-layer"] ?? "";
+            if (layer.type === "background") {
+                map.setPaintProperty(layer.id, "background-color", "#2c3238");
+            } else if (layer.type === "fill" && (sourceLayer === "water" || /water|ocean/i.test(layer.id))) {
+                map.setPaintProperty(layer.id, "fill-color", "#151e26");
+            } else if (layer.type === "fill" && /landcover|landuse|park/i.test(sourceLayer + layer.id)) {
+                map.setPaintProperty(layer.id, "fill-color", "#30373d");
+            } else if (layer.type === "line" && /boundary|admin/i.test(sourceLayer + layer.id)) {
+                map.setPaintProperty(layer.id, "line-color", "#505c66");
+            }
+            if (layer.type === "symbol" && layer.layout?.["text-field"]) {
+                map.setPaintProperty(layer.id, "text-color", "#a4afb9");
+                map.setPaintProperty(layer.id, "text-halo-color", "#202830");
+                map.setPaintProperty(layer.id, "text-halo-width", 1);
+            }
+        }
         const beforeLayerId = map.getStyle().layers.find((layer: { type: string }) => layer.type === "symbol")?.id;
         graticule = new GeoGrid({
             map,
             beforeLayerId,
             gridDensity: getGraticuleSpacing,
             formatLabels: value => formatGraticuleLabel(value, getGraticuleSpacing(map.getZoom())),
-            gridStyle: { color: "rgba(220, 220, 220, 0.2)", width: 1 },
+            gridStyle: { color: "rgba(147, 164, 179, 0.14)", width: 1 },
             labelStyle: {
-                color: "rgb(220, 220, 220)",
+                color: "#93a4b3",
                 fontSize: "11px",
-                fontFamily: "Montserrat, sans-serif",
+                fontFamily: "Segoe UI, sans-serif",
                 textShadow: "0 1px 3px black",
             },
         });
@@ -71,6 +90,7 @@ export function initMap() {
             display = mount(MapDisplay, {
                 target: displayContainer,
                 props: {
+                    coordinateMap: controlMap,
                     scaleElement: scale.onAdd(controlMap),
                     attributionElement: attribution.onAdd(controlMap),
                     toggleGraticule,

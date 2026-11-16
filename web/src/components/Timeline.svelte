@@ -124,6 +124,7 @@
             <button
                 onclick={goToStart}
                 id="timeline-rewind"
+                aria-label="First snapshot"
                 class="timeline-btn"
             >
                 <img
@@ -136,12 +137,14 @@
                 onclick={startPlayback}
                 class:active={!timeline.timelinePlaying}
                 id="timeline-play"
+                aria-label="Play results"
                 class="timeline-btn">▶</button
             >
             <button
                 onclick={pausePlayback}
                 class:active={timeline.timelinePlaying}
                 id="timeline-pause"
+                aria-label="Pause playback"
                 class="timeline-btn"
             >
                 <img
@@ -153,6 +156,7 @@
             <button
                 onclick={updatePlaybackSpeed}
                 id="timeline-speed"
+                aria-label="Change playback speed"
                 class="timeline-btn">{40 / timeline.playbackSpeed}x</button
             >
         </div>
@@ -161,6 +165,7 @@
             oninput={onSliderInput}
             type="range"
             id="timeline-slider"
+            aria-label="Simulation snapshot"
             class="timeline-slider"
             min="0"
             step="1"
@@ -179,15 +184,18 @@
         position: absolute;
         display: flex;
         flex-direction: column;
-        bottom: var(--spacing-md);
-        left: 50%;
-        width: 50%;
+        bottom: 48px;
+        left: calc(var(--width-sidebar) + 16px);
+        right: 16px;
+        width: auto;
+        max-width: 760px;
+        margin: 0 auto;
         row-gap: var(--spacing-sm);
         padding: var(--spacing-md) var(--spacing-lg);
-        transform: translateX(-50%);
+        transform: none;
         background: var(--bg-primary);
-        border: none;
-        border-radius: var(--border-lg);
+        border: 1px solid var(--border-color);
+        border-radius: 2px;
         box-shadow: var(--shadow-size-secondary) var(--shadow-secondary);
     }
     @media (max-width: 768px) {
@@ -196,6 +204,7 @@
             left: var(--spacing-sm);
             right: var(--spacing-md);
             width: auto;
+            margin: 0;
             transform: none;
             padding: var(--spacing-sm);
         }
