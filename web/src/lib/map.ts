@@ -5,59 +5,87 @@ import "geogrid-maplibre-gl/dist/geogrid.css";
 import { mount, unmount } from "svelte";
 import MapDisplay from "../components/MapDisplay.svelte";
 import { simulation, config, visualization, releaseConfig } from "./stores/index.svelte";
+import { mapUi } from "./stores/mapUi.svelte";
 import { preload_forcing } from "../pkg/proteus_wasm";
 import { getReleasePositions, normalizeLongitude, getReleaseBounds, getReleaseColor, renderForcingCoverage } from "./utils";
 import { getGraticuleSpacing, formatGraticuleLabel, hideOverlappingGraticuleLabels } from "./utils";
+import { renderReleaseFootprints } from "./releaseFootprints";
 
 
 
 export let map: any;
+let graticule: GeoGrid | undefined;
+
+export function setGraticuleVisible(visible: boolean) {
+    if (visible === mapUi.showGraticule) return;
+    mapUi.showGraticule = visible;
+    if (graticule) {
+        if (visible) graticule.add();
+        else graticule.remove();
+    }
+}
 
 export function initMap() {
     map = new maplibregl.Map({
         container: "map",
-        style: "https://api.maptiler.com/maps/019da3a2-47a0-7f1b-b591-38d451a7c7c5/style.json?key=gkGR2Cprig9FAk9AfV3C",
-        center: [-140, 20],
-        zoom: 1,
+        style: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json?key=cb1_2i6g_1_acb8c049139549a1b56e3610",
+        center: [releaseConfig.activeRelease.lon, releaseConfig.activeRelease.lat],
+        zoom: 3,
         attributionControl: false,
-        // maxBounds: [
-        //     [-Infinity, -85.0],
-        //     [Infinity, 80.0],
-        // ],
     });
 
     const attribution = new maplibregl.AttributionControl();
 
-    let graticule: GeoGrid | undefined;
-    let showGraticule = false;
-    const toggleGraticule = (visible: boolean) => {
-        if (visible === showGraticule) return;
-        showGraticule = visible;
-        if (graticule) {
-            if (visible) graticule.add();
-            else graticule.remove();
-        }
+    const updateCoordinates = (event: { lngLat: { lat: number; lng: number } }) => {
+        mapUi.pointerCoordinates = {
+            lat: event.lngLat.lat,
+            lon: normalizeLongitude(event.lngLat.lng),
+        };
     };
+    map.on("mousemove", updateCoordinates);
+    map.once("remove", () => {
+        map.off("mousemove", updateCoordinates);
+        mapUi.pointerCoordinates = null;
+        graticule = undefined;
+    });
     map.once("load", () => {
+        // Keep geography subdued so trajectories and concentration remain prominent.
+        for (const layer of map.getStyle().layers) {
+            const sourceLayer = layer["source-layer"] ?? "";
+            if (layer.type === "background") {
+                map.setPaintProperty(layer.id, "background-color", "#2c3238");
+            } else if (layer.type === "fill" && (sourceLayer === "water" || /water|ocean/i.test(layer.id))) {
+                map.setPaintProperty(layer.id, "fill-color", "#151e26");
+            } else if (layer.type === "fill" && /landcover|landuse|park/i.test(sourceLayer + layer.id)) {
+                map.setPaintProperty(layer.id, "fill-color", "#30373d");
+            } else if (layer.type === "line" && /boundary|admin/i.test(sourceLayer + layer.id)) {
+                map.setPaintProperty(layer.id, "line-color", "#505c66");
+            }
+            if (layer.type === "symbol" && layer.layout?.["text-field"]) {
+                map.setPaintProperty(layer.id, "text-color", "#a4afb9");
+                map.setPaintProperty(layer.id, "text-halo-color", "#202830");
+                map.setPaintProperty(layer.id, "text-halo-width", 1);
+            }
+        }
         const beforeLayerId = map.getStyle().layers.find((layer: { type: string }) => layer.type === "symbol")?.id;
         graticule = new GeoGrid({
             map,
             beforeLayerId,
             gridDensity: getGraticuleSpacing,
             formatLabels: value => formatGraticuleLabel(value, getGraticuleSpacing(map.getZoom())),
-            gridStyle: { color: "rgba(220, 220, 220, 0.2)", width: 1 },
+            gridStyle: { color: "rgba(147, 164, 179, 0.14)", width: 1 },
             labelStyle: {
-                color: "rgb(220, 220, 220)",
+                color: "#93a4b3",
                 fontSize: "11px",
-                fontFamily: "Montserrat, sans-serif",
+                fontFamily: "Segoe UI, sans-serif",
                 textShadow: "0 1px 3px black",
             },
         });
         // the style is already loaded so add the grid without waiting for another load event
         map.off("load", graticule.add);
-        if (showGraticule) graticule.add();
+        if (mapUi.showGraticule) graticule.add();
         map.on("render", () => {
-            if (showGraticule) hideOverlappingGraticuleLabels(map.getContainer());
+            if (mapUi.showGraticule) hideOverlappingGraticuleLabels(map.getContainer());
         });
     });
 
@@ -67,13 +95,12 @@ export function initMap() {
     map.addControl({
         onAdd(controlMap: any) {
             displayContainer = document.createElement("div");
-            displayContainer.className = "maplibregl-ctrl";
+            displayContainer.className = "maplibregl-ctrl map-display-control";
             display = mount(MapDisplay, {
                 target: displayContainer,
                 props: {
                     scaleElement: scale.onAdd(controlMap),
                     attributionElement: attribution.onAdd(controlMap),
-                    toggleGraticule,
                 },
             });
             return displayContainer;
@@ -239,6 +266,16 @@ export function zoom() {
         maxZoom: Math.max(6, map.getZoom()),
         duration: 1500,
     });
+}
+
+export function updateReleaseFootprints(visible: boolean) {
+    if (!map) return;
+    renderReleaseFootprints(map, visible ? releaseConfig.releases.map(release => ({
+        lon: release.lon,
+        lat: release.lat,
+        radius: release.radius,
+        color: getReleaseColor(release),
+    })) : []);
 }
 
 export function setMarkerVisible(visible: boolean) {

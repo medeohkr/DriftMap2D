@@ -1,19 +1,16 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { releaseConfig } from "$lib/stores/index.svelte";
-    import { getReleaseColor } from "$lib/utils/releases";
 
-    let { scaleElement, attributionElement, toggleGraticule }: {
+    let {
+        scaleElement,
+        attributionElement,
+    }: {
         scaleElement: HTMLElement;
         attributionElement: HTMLElement;
-        toggleGraticule: (visible: boolean) => void;
     } = $props();
-    let showGraticule = $state(false);
     let scaleHost: HTMLDivElement;
     let attributionHost: HTMLDivElement;
     let attributionExpanded = $state(false);
-    const color = $derived(releaseConfig.releases[0]
-        ? getReleaseColor(releaseConfig.releases[0]) : "#37579b");
 
     onMount(() => {
         scaleHost.appendChild(scaleElement);
@@ -24,16 +21,29 @@
             if (!attributionElement.classList.contains("maplibregl-compact")) {
                 attributionElement.classList.add("maplibregl-compact");
             }
-            if (attributionElement.classList.contains("maplibregl-compact-show") !== attributionExpanded) {
-                attributionElement.classList.toggle("maplibregl-compact-show", attributionExpanded);
+            if (
+                attributionElement.classList.contains(
+                    "maplibregl-compact-show",
+                ) !== attributionExpanded
+            ) {
+                attributionElement.classList.toggle(
+                    "maplibregl-compact-show",
+                    attributionExpanded,
+                );
             }
-            if (attributionElement.hasAttribute("open") !== attributionExpanded) {
+            if (
+                attributionElement.hasAttribute("open") !== attributionExpanded
+            ) {
                 attributionElement.toggleAttribute("open", attributionExpanded);
             }
             button.setAttribute("aria-expanded", String(attributionExpanded));
         };
         const toggleAttribution = (event: MouseEvent) => {
-            if (!(event.target instanceof Element) || !event.target.closest("summary")) return;
+            if (
+                !(event.target instanceof Element) ||
+                !event.target.closest("summary")
+            )
+                return;
             event.preventDefault();
             event.stopImmediatePropagation();
             attributionExpanded = !attributionExpanded;
@@ -41,25 +51,23 @@
         };
         syncAttribution();
         const observer = new MutationObserver(syncAttribution);
-        observer.observe(attributionElement, { attributes: true, attributeFilter: ["class", "open"] });
+        observer.observe(attributionElement, {
+            attributes: true,
+            attributeFilter: ["class", "open"],
+        });
         attributionElement.addEventListener("click", toggleAttribution, true);
         return () => {
             observer.disconnect();
-            attributionElement.removeEventListener("click", toggleAttribution, true);
+            attributionElement.removeEventListener(
+                "click",
+                toggleAttribution,
+                true,
+            );
         };
     });
 </script>
 
 <div class="map-display">
-    <label>
-        <span>Show Graticule</span>
-        <input
-            type="checkbox"
-            bind:checked={showGraticule}
-            onchange={(event) => toggleGraticule(event.currentTarget.checked)}
-            style:accent-color={color}
-        />
-    </label>
     <div class="scale" bind:this={scaleHost}></div>
     <div class="attribution" bind:this={attributionHost}></div>
 </div>
@@ -67,53 +75,45 @@
 <style>
     .map-display {
         display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        width: max-content;
-        padding-right: calc(var(--spacing-md) - 10px);
-        padding-bottom: calc(var(--spacing-md) - 8px);
-        gap: 6px;
-        color: var(--text-secondary);
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 17px;
+        gap: 16px;
         font-family: var(--font-family);
         font-size: var(--font-size-xs);
-    }
-
-    label {
-        display: flex;
-        margin-bottom: 4px;
-        align-items: center;
-        gap: 5px;
-        white-space: nowrap;
-        cursor: pointer;
-    }
-
-    input {
-        margin: 0;
-        cursor: pointer;
+        pointer-events: none;
     }
 
     .scale {
         display: flex;
         width: 100px;
-        justify-content: flex-end;
+        flex-shrink: 0;
+        justify-content: flex-start;
     }
 
     .scale :global(.maplibregl-ctrl-scale) {
         margin: 0;
+        pointer-events: none;
     }
 
     .attribution {
         min-width: 24px;
         width: max-content;
-        max-width: calc(100vw - 20px);
+        max-width: calc(100% - 100px - 16px);
+        pointer-events: auto;
     }
 
     .attribution :global(.maplibregl-ctrl-attrib) {
         margin: 0;
+        color: var(--text-secondary);
+        font-size: 11px;
     }
 
-
     @media (max-width: 768px) {
-        .map-display { display: none; }
+        .map-display {
+            display: none;
+        }
     }
 </style>

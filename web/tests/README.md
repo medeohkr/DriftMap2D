@@ -17,4 +17,7 @@ npm run test:heatmap
 npm run test:simulation
 ```
 
+Run `npm run test:releases` to check release footprint radii in meters, marker colors,
+source replacement, reset during deferred loading, and style reloads.
+
 the simulation checks cover animation-frame scheduling, pending-step pause and resume, cancellation, errors, final rendering, queued-frame cancellation, and sharing owned frames without changing earlier snapshots. Rust heatmap tests compare direct particle binning, smoothing, probability thresholds, and contours with the previous exported-array pipeline. run them with `cargo test -p proteus-wasm heatmap` from the repository root.

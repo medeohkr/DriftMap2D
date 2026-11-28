@@ -2,7 +2,9 @@
 
 <style>
     #map {
-        height: 100%;
+        position: absolute;
+        top: var(--workspace-header-height);
+        bottom: 0;
         width: 100%;
     }
 </style>

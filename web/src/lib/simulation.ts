@@ -6,7 +6,7 @@ import {
     stats,
     history,
 } from "./stores/index.svelte";
-import { map, zoom } from "./map";
+import { map, zoom, updateReleaseFootprints } from "./map";
 import {
     updateHeatmapVisualization,
     updateParticleVisualization,
@@ -126,6 +126,7 @@ export async function startSimulation(): Promise<boolean> {
         visualization.lastGridUpdate = 0;
         particleLayer.setRadius(visualization.particleRadius);
         updateConcentrationLayer();
+        updateReleaseFootprints(true);
         zoom();
         started = true;
         simulationStep(version);
@@ -138,6 +139,7 @@ export async function startSimulation(): Promise<boolean> {
         if (activated && !started && simulation.simulationVersion === version) {
             stopSimulation();
             simulation.simulationActive = false;
+            updateReleaseFootprints(false);
         }
     }
 }
@@ -171,6 +173,7 @@ export async function resetSimulation() {
     simulation.stepCount = 0;
     history.simulationHistory = [];
     timeline.playbackMode = false;
+    updateReleaseFootprints(false);
 
     if (map) {
         map.getSource("concentration").setData({

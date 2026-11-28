@@ -4,13 +4,13 @@
     import { numberInput } from "$lib/utils";
 </script>
 
-<summary style="cursor: pointer; user-select: none;">Visualization Settings</summary>
+<summary style="cursor: pointer; user-select: none;">Rendering parameters</summary>
 <div class="box-container">
     <div class="container-secondary">
         <span>Auto-Zoom</span>
         <select bind:value={visualization.autoZoom} class="scheme-selector">
-            <option value={true}>True</option>
-            <option value={false}>False</option>
+            <option value={true}>Enabled</option>
+            <option value={false}>Disabled</option>
         </select>
     </div>
     <div class="container-secondary">

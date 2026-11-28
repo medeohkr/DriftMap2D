@@ -6,60 +6,63 @@
     } from "../lib/visualization";
 </script>
 
-<div class="visualization-toggle-container" class:simulation-active={!simulation.simulationActive}>
+<div
+    class="visualization-toggle-container"
+    class:simulation-active={!simulation.simulationActive}
+>
     <button
         class="visualization-toggle"
         id="particle-toggle"
         class:active={visualization.visualizationMode === "particles"}
+        aria-pressed={visualization.visualizationMode === "particles"}
         onclick={toggleParticleMode}>Particles</button
     >
     <button
         class="visualization-toggle"
         id="heatmap-toggle"
         class:active={visualization.visualizationMode === "heatmap"}
+        aria-pressed={visualization.visualizationMode === "heatmap"}
         onclick={toggleHeatmapMode}>Heatmap</button
     >
-
 </div>
 
 <style>
     .visualization-toggle-container {
         position: absolute;
+        top: calc(var(--workspace-header-height) + 14px);
+        left: calc(var(--width-sidebar) + 16px);
         display: flex;
-        top: var(--spacing-md);
-        left: 50%;
-        transform: translateX(-50%);
-        column-gap: var(--spacing-sm);
+        gap: 0;
+        padding: 3px;
+        background: #24282d;
+        border: 1px solid var(--border-color);
         font-family: var(--font-family);
-        color: var(--text-primary);
-        font-weight: var(--weight-secondary);
-        font-size: var(--font-size-md);
-        align-items: center;
         white-space: nowrap;
     }
+    .visualization-toggle {
+        padding: 5px 14px;
+        border: 1px solid transparent;
+        border-radius: 2px;
+        background: transparent;
+        color: var(--text-muted);
+        font: 12px var(--font-family);
+        cursor: pointer;
+    }
+    .visualization-toggle:hover {
+        color: var(--text-primary);
+    }
+    .visualization-toggle.active {
+        background: #3a424b;
+        color: var(--text-primary);
+        border-color: #515e69;
+    }
     @media (max-width: 768px) {
+        .visualization-toggle-container {
+            left: auto;
+            right: 12px;
+        }
         .visualization-toggle-container.simulation-active {
             display: none;
         }
-        .visualization-toggle-container {
-            left: auto;
-            right: var(--spacing-sm);
-            transform: none;
-        }
-    }
-    .visualization-toggle {
-        background: none;
-        color: var(--text-primary);
-        font-family: var(--font-family);
-        font-size: var(--font-size-lg);
-        padding: var(--spacing-xxxs) var(--spacing-xxs);
-        border-radius: var(--border-md);
-        border: var(--border-sm) solid var(--text-primary);
-        cursor: pointer;
-    }
-
-    .visualization-toggle.active {
-        background: white;
-        color: var(--shadow-primary);
     }
 </style>

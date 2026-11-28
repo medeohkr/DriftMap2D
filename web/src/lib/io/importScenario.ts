@@ -9,7 +9,7 @@ import type { DriftMap2DGeoJson, DriftMap2DConfig } from './exportScenario';
 import { showToast } from '$lib/stores/toast.svelte';
 import { timeline } from '$lib/stores/timeline.svelte';
 import { resetSimulation } from '$lib/simulation';
-import { zoom } from '$lib/map';
+import { zoom, updateReleaseFootprints } from '$lib/map';
 import { simulation } from '$lib/stores/simulation.svelte';
 import { resetReleaseColors } from '$lib/utils';
 import { updateConcentrationLayer } from '$lib/visualization';
@@ -110,6 +110,8 @@ export async function importScenario(file: File): Promise<void> {
             })),
         });
         
+        updateReleaseFootprints(true);
+
         if (data.properties.includesSnapshots && data.features.length > 0) {
             simulation.simulationActive = true;
             timeline.playbackMode = true;

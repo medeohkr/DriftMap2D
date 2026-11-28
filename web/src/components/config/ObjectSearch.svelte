@@ -111,7 +111,7 @@
 
 .object-item:hover {
     color: var(--text-primary);
-    background: var(--text-secondary);
+    background: var(--bg-hover);
 }
 
 .object-item:last-child {
