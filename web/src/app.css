@@ -10,7 +10,6 @@
     --width-timeline-btn: 42px;
     --height-timeline-btn: 28px;
     --width-units: 50px;
-    --legend-offset: 100px;
     --height-utility-bar: 34px;
     --height-title-header: 48px;
     --height-selector: 32px;
@@ -213,6 +212,15 @@ details[open] > summary {
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
+}
+.maplibregl-ctrl-bottom-right {
+    left: var(--map-controls-left, var(--width-sidebar));
+}
+.maplibregl-ctrl-bottom-right > .map-display-control {
+    width: 100%;
+    margin: 0;
+    float: none;
+    pointer-events: none;
 }
 .maplibregl-ctrl-scale {
     background: rgba(27, 30, 34, 0.9);

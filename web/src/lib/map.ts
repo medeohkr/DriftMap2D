@@ -5,6 +5,7 @@ import "geogrid-maplibre-gl/dist/geogrid.css";
 import { mount, unmount } from "svelte";
 import MapDisplay from "../components/MapDisplay.svelte";
 import { simulation, config, visualization, releaseConfig } from "./stores/index.svelte";
+import { mapUi } from "./stores/mapUi.svelte";
 import { preload_forcing } from "../pkg/proteus_wasm";
 import { getReleasePositions, normalizeLongitude, getReleaseBounds, getReleaseColor, renderForcingCoverage } from "./utils";
 import { getGraticuleSpacing, formatGraticuleLabel, hideOverlappingGraticuleLabels } from "./utils";
@@ -12,6 +13,16 @@ import { getGraticuleSpacing, formatGraticuleLabel, hideOverlappingGraticuleLabe
 
 
 export let map: any;
+let graticule: GeoGrid | undefined;
+
+export function setGraticuleVisible(visible: boolean) {
+    if (visible === mapUi.showGraticule) return;
+    mapUi.showGraticule = visible;
+    if (graticule) {
+        if (visible) graticule.add();
+        else graticule.remove();
+    }
+}
 
 export function initMap() {
     map = new maplibregl.Map({
@@ -24,16 +35,18 @@ export function initMap() {
 
     const attribution = new maplibregl.AttributionControl();
 
-    let graticule: GeoGrid | undefined;
-    let showGraticule = false;
-    const toggleGraticule = (visible: boolean) => {
-        if (visible === showGraticule) return;
-        showGraticule = visible;
-        if (graticule) {
-            if (visible) graticule.add();
-            else graticule.remove();
-        }
+    const updateCoordinates = (event: { lngLat: { lat: number; lng: number } }) => {
+        mapUi.pointerCoordinates = {
+            lat: event.lngLat.lat,
+            lon: normalizeLongitude(event.lngLat.lng),
+        };
     };
+    map.on("mousemove", updateCoordinates);
+    map.once("remove", () => {
+        map.off("mousemove", updateCoordinates);
+        mapUi.pointerCoordinates = null;
+        graticule = undefined;
+    });
     map.once("load", () => {
         // Keep geography subdued so trajectories and concentration remain prominent.
         for (const layer of map.getStyle().layers) {
@@ -69,9 +82,9 @@ export function initMap() {
         });
         // the style is already loaded so add the grid without waiting for another load event
         map.off("load", graticule.add);
-        if (showGraticule) graticule.add();
+        if (mapUi.showGraticule) graticule.add();
         map.on("render", () => {
-            if (showGraticule) hideOverlappingGraticuleLabels(map.getContainer());
+            if (mapUi.showGraticule) hideOverlappingGraticuleLabels(map.getContainer());
         });
     });
 
@@ -81,14 +94,12 @@ export function initMap() {
     map.addControl({
         onAdd(controlMap: any) {
             displayContainer = document.createElement("div");
-            displayContainer.className = "maplibregl-ctrl";
+            displayContainer.className = "maplibregl-ctrl map-display-control";
             display = mount(MapDisplay, {
                 target: displayContainer,
                 props: {
-                    coordinateMap: controlMap,
                     scaleElement: scale.onAdd(controlMap),
                     attributionElement: attribution.onAdd(controlMap),
-                    toggleGraticule,
                 },
             });
             return displayContainer;

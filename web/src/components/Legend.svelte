@@ -3,6 +3,7 @@
         simulation,
         config,
         visualization,
+        mapUi,
     } from "$lib/stores/index.svelte";
     import { roundToSigFigs } from "$lib/utils";
     import {
@@ -12,13 +13,16 @@
     } from "$lib/visualization";
 
     let oilScaling = $state(getScaledConcentrations());
+    const dataAvailable = $derived(
+        simulation.simulationActive && visualization.visualizationMode === "heatmap",
+    );
 
     $effect(() => {
         oilScaling = getScaledConcentrations();
     });
 </script>
 
-{#if visualization.visualizationMode === "heatmap" && simulation.simulationActive}
+{#if mapUi.showLegend}
     <div id="concentration-legend">
         <div class="legend-bars">
             {#each COLORS.slice().reverse() as color, i}
@@ -28,11 +32,11 @@
         <div class="legend-labels">
             {#if config.tracerType === "sar"}
                 {#each PROBABILTIES.slice() as value}
-                    <div>{value * 100}% Confidence</div>
+                    <div>{dataAvailable ? `${value * 100}% Confidence` : "—"}</div>
                 {/each}
             {:else}
                 {#each oilScaling.slice().reverse() as value}
-                    <div>{roundToSigFigs(value, 3)} tons/km²</div>
+                    <div>{dataAvailable ? `${roundToSigFigs(value, 3)} tons/km²` : "—"}</div>
                 {/each}
             {/if}
         </div>
@@ -43,13 +47,14 @@
     #concentration-legend {
         position: absolute;
         display: flex;
-        bottom: calc(var(--legend-offset) + 24px);
+        bottom: 48px;
         right: var(--spacing-md);
         padding: var(--spacing-sm);
         column-gap: var(--spacing-sm);
         font-family: var(--font-family);
         background-color: var(--bg-primary);
-        border-radius: var(--border-lg);
+        border-radius: var(--border-md);
+        border: 1px solid var(--border-color);
         box-shadow: var(--shadow-size-secondary) var(--shadow-secondary);
         pointer-events: none;
     }

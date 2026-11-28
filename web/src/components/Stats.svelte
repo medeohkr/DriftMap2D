@@ -1,30 +1,30 @@
 <script lang="ts">
-    import { simulation, config, stats } from "$lib/stores/index.svelte";
+    import { simulation, config, stats, mapUi } from "$lib/stores/index.svelte";
 </script>
 
-{#if simulation.simulationActive}
+{#if mapUi.showStats}
     <div class="stats-container" id="stats-container">
         <div class="container-secondary">
             <span class="stats-primary-text">Active Particles</span>
             <span class="unit-text" id="total-mass"
-                >{stats.activeParticles}</span
+                >{simulation.simulationActive ? stats.activeParticles : "—"}</span
             >
         </div>
         <div class="container-secondary">
             <span class="stats-primary-text">Stranded</span>
-            <span class="unit-text" id="stranded">{stats.stranded}%</span>
+            <span class="unit-text" id="stranded">{simulation.simulationActive ? `${stats.stranded}%` : "—"}</span>
         </div>
         {#if config.tracerType === "oil"}
             <div class="container-secondary">
                 <span class="stats-primary-text">Emulsified</span>
                 <span class="unit-text" id="emulsified"
-                    >{stats.emulsified}%</span
+                    >{simulation.simulationActive ? `${stats.emulsified}%` : "—"}</span
                 >
             </div>
             <div class="container-secondary">
                 <span class="stats-primary-text">Evaporated</span>
                 <span class="unit-text" id="evaporated"
-                    >{stats.evaporated}%</span
+                    >{simulation.simulationActive ? `${stats.evaporated}%` : "—"}</span
                 >
             </div>
         {/if}
@@ -32,7 +32,7 @@
             <div class="container-secondary">
                 <span class="stats-primary-text">Floating Mass</span>
                 <span class="unit-text" id="total-mass"
-                    >{stats.totalMass} t</span
+                    >{simulation.simulationActive ? `${stats.totalMass} t` : "—"}</span
                 >
             </div>
         {/if}

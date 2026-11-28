@@ -1,5 +1,6 @@
 <script lang="ts">
     import { config } from "$lib/stores/index.svelte";
+    import MapReadout from "./MapReadout.svelte";
     const tracerName = $derived(
         config.tracerType === "oil"
             ? "Oil weathering"
@@ -21,6 +22,7 @@
             >{tracerName}</strong
         >
     </div>
+    <MapReadout />
 </header>
 
 <style>
@@ -82,6 +84,11 @@
             font-size: 11px;
         }
         .workspace-context > span {
+            display: none;
+        }
+    }
+    @media (max-width: 600px) {
+        .workspace-context {
             display: none;
         }
     }

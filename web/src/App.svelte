@@ -15,6 +15,8 @@
         simulation,
         visualization,
         config,
+        sidebarState,
+        mapUi,
     } from "$lib/stores/index.svelte";
     import { setMarkerVisible, updateForcingCoverage } from "$lib/map";
     let appElement: HTMLDivElement;
@@ -24,6 +26,7 @@
 
     $effect(() => {
         simulation.simulationActive;
+        mapUi.showStats;
         const observer = new ResizeObserver(measureSidebar);
         let cancelled = false;
         async function measureSidebar() {
@@ -79,12 +82,18 @@
     });
 </script>
 
-<div class="app" bind:this={appElement}>
+<div
+    class="app"
+    bind:this={appElement}
+    style:--map-controls-left={sidebarState.collapseStage === 0
+        ? "var(--width-sidebar)"
+        : "0px"}
+>
     <MapView />
     <div
         class="map-ui"
         style:--ui-height={uiHeight ? `${uiHeight}px` : undefined}
-        style:--mobile-sidebar-top={simulation.simulationActive
+        style:--mobile-sidebar-top={mapUi.showStats
             ? "142px"
             : "62px"}
         style:--mobile-sidebar-height={sidebarHeight === null

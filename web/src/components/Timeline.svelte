@@ -1,7 +1,5 @@
 <script lang="ts">
     import { onDestroy, untrack } from "svelte";
-    import rewindBtn from "$lib/assets/images/RewindBtn.webp";
-    import pauseBtn from "$lib/assets/images/PauseBtn.webp";
     import {
         config,
         stats,
@@ -16,6 +14,24 @@
             ? Math.max(0, history.simulationHistory.length - 1)
             : 0,
     );
+    const sliderProgress = $derived(
+        lastStep > 0 ? (timeline.timelineDay / lastStep) * 100 : 0,
+    );
+    const dateFormat = new Intl.DateTimeFormat("en-GB", {
+        month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit",
+        hourCycle: "h23", timeZone: "UTC",
+    });
+    const displayDate = $derived.by(() => {
+        const value = timeline.timelineDate;
+        if (!value) return "—";
+        const match = value.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:\d{2})?$/);
+        if (!match) return value;
+        const date = new Date(match[1] + "T" + match[2] + (match[3] || "Z"));
+        if (!Number.isFinite(date.getTime())) return value;
+        const parts = dateFormat.formatToParts(date);
+        const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(p => p.type === type)?.value;
+        return part("day") + " " + part("month") + " · " + part("hour") + ":" + part("minute") + " UTC";
+    });
     let slider = $state<HTMLInputElement>();
     let previousTime = 0;
     let progress = 0;
@@ -148,46 +164,48 @@
     class:inactive={!timeline.playbackMode}
     inert={!timeline.playbackMode}
     aria-hidden={!timeline.playbackMode}
+    style:--timeline-progress={sliderProgress + "%"}
 >
-    <div class="timeline-controls">
+    <div class="timeline-controls" role="group" aria-label="Playback controls">
         <button
+            type="button"
             onclick={goToStart}
             id="timeline-rewind"
             aria-label="First snapshot"
+            title="First snapshot"
             class="timeline-btn"
+            disabled={lastStep === 0}
         >
-            <img
-                src={rewindBtn}
-                alt="Timeline Rewind Button"
-                style="width: 12px;"
-            />
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M4 4v12" class="icon-stroke" />
+                <path d="m15 4-9 6 9 6z" />
+            </svg>
         </button>
         <button
-            onclick={startPlayback}
-            class:active={!timeline.timelinePlaying}
-            id="timeline-play"
-            aria-label="Play results"
-            class="timeline-btn">▶</button
-        >
-        <button
-            onclick={pausePlayback}
-            class:active={timeline.timelinePlaying}
-            id="timeline-pause"
-            aria-label="Pause playback"
+            type="button"
+            onclick={() => timeline.timelinePlaying ? pausePlayback() : startPlayback()}
+            id="timeline-playback"
+            aria-label={timeline.timelinePlaying ? "Pause playback" : "Play results"}
+            title={timeline.timelinePlaying ? "Pause playback" : "Play results"}
             class="timeline-btn"
+            disabled={lastStep === 0 || (!timeline.timelinePlaying && timeline.timelineDay >= lastStep)}
         >
-            <img
-                src={pauseBtn}
-                alt="Timeline Pause Button"
-                style="width: 9px; height: 10px;"
-            />
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+                {#if timeline.timelinePlaying}
+                    <path d="M5 4h3v12H5zM12 4h3v12h-3z" />
+                {:else}
+                    <path d="m6 3 11 7-11 7z" />
+                {/if}
+            </svg>
         </button>
         <button
+            type="button"
             onclick={updatePlaybackSpeed}
             id="timeline-speed"
-            aria-label="Change playback speed"
-            class="timeline-btn">{40 / timeline.playbackSpeed}x</button
-        >
+            aria-label={"Change playback speed, currently " + 40 / timeline.playbackSpeed + " times"}
+            title="Change playback speed"
+            class="timeline-btn speed-button"
+        >{40 / timeline.playbackSpeed}×</button>
     </div>
     <input
         bind:this={slider}
@@ -195,13 +213,15 @@
         type="range"
         id="timeline-slider"
         aria-label="Simulation snapshot"
+        aria-valuetext={displayDate}
         class="timeline-slider"
         min="0"
         step="1"
+        disabled={lastStep === 0}
     />
-    <div class="timeline-labels">
-        <span>{timeline.timelineDate || "\u00a0"}</span>
-    </div>
+    <output class="timeline-date" for="timeline-slider" title={timeline.timelineDate}>
+        {displayDate}
+    </output>
 </div>
 
 <style>
@@ -211,105 +231,124 @@
     }
     .timeline-container {
         position: absolute;
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--spacing-lg);
         bottom: 48px;
-        left: calc(var(--width-sidebar) + 16px);
-        right: 16px;
-        width: auto;
-        max-width: 760px;
+        left: calc(50% + var(--map-controls-left, var(--width-sidebar)) / 3);
+        transform: translateX(-50%);
+        width: 720px;
         margin: 0 auto;
-        row-gap: var(--spacing-sm);
-        padding: var(--spacing-md) var(--spacing-lg);
-        transform: none;
+        padding: var(--spacing-sm) var(--spacing-md);
         background: var(--bg-primary);
-        border: 1px solid var(--border-color);
-        border-radius: 2px;
-        box-shadow: var(--shadow-size-secondary) var(--shadow-secondary);
+        border: var(--border-sm) solid var(--border-color);
+        border-radius: var(--spacing-xs);
+    }
+    .timeline-controls {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-xxs);
+    }
+    .timeline-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: 0;
+        border-radius: var(--border-lg);
+        background: transparent;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: color var(--transition-fast), background var(--transition-fast);
+    }
+    .timeline-btn:hover:enabled {
+        color: var(--text-primary);
+        background: var(--bg-hover);
+    }
+    .timeline-btn:disabled {
+        cursor: not-allowed;
+    }
+    .timeline-btn svg {
+        width: 20px;
+        height: 20px;
+        fill: currentColor;
+    }
+    .icon-stroke {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+    }
+    .speed-button {
+        width: 42px;
+        font: var(--font-size-md) var(--font-mono);
+        font-variant-numeric: tabular-nums;
+    }
+    .timeline-slider {
+        --slider-fill: linear-gradient(to right,
+            var(--accent) 0%, var(--accent) var(--timeline-progress),
+            var(--timeline-slider) var(--timeline-progress), var(--timeline-slider) 100%);
+        width: 100%;
+        min-width: 0;
+        height: 32px;
+        margin: 0;
+        appearance: none;
+        -webkit-appearance: none;
+        background: transparent;
+        cursor: pointer;
+    }
+    .timeline-slider::-webkit-slider-runnable-track {
+        height: 4px;
+        border-radius: var(--border-xl);
+        background: var(--slider-fill);
+    }
+    .timeline-slider::-moz-range-track {
+        height: 4px;
+        border-radius: var(--border-xl);
+        background: var(--slider-fill);
+    }
+    .timeline-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 14px;
+        height: 14px;
+        margin-top: -5px;
+        border: 0;
+        border-radius: 50%;
+        background: var(--text-primary);
+    }
+    .timeline-slider::-moz-range-thumb {
+        width: 14px;
+        height: 14px;
+        border: 0;
+        border-radius: 50%;
+        background: var(--text-primary);
+    }
+    .timeline-date {
+        min-width: 21ch;
+        color: var(--text-secondary);
+        font: var(--font-size-xs) var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+        white-space: nowrap;
     }
     @media (max-width: 768px) {
         .timeline-container {
             position: fixed;
             left: var(--spacing-sm);
-            right: var(--spacing-md);
-            width: auto;
-            margin: 0;
-            transform: none;
-            padding: var(--spacing-sm);
+            right: var(--spacing-sm);
+            grid-template-columns: auto minmax(0, 1fr);
+            gap: var(--spacing-xxs) var(--spacing-xs);
+            padding: var(--spacing-xs) var(--spacing-sm);
         }
-        .timeline-container .timeline-controls {
-            column-gap: var(--spacing-xs);
+        .timeline-slider {
+            grid-row: 2;
+            grid-column: 1 / -1;
         }
-        .timeline-container .timeline-btn {
-            width: 40px;
+        .timeline-date {
+            min-width: 0;
+            font-size: var(--font-size-xxs);
         }
-    }
-    .timeline-controls {
-        display: flex;
-        column-gap: var(--spacing-sm);
-        justify-content: center;
-    }
-
-    .timeline-btn {
-        width: var(--width-timeline-btn);
-        height: var(--height-timeline-btn);
-        background-color: var(--bg-tertiary);
-        color: var(--text-primary);
-        padding: var(--spacing-xxs) 0;
-        border: none;
-        border-radius: var(--border-md);
-        font-family: var(--font-family);
-        font-size: var(--font-size-md);
-        cursor: pointer;
-        opacity: 0.8;
-    }
-
-    .timeline-btn:hover {
-        opacity: 0.6;
-    }
-
-    .timeline-slider {
-        width: 100%;
-        height: var(--spacing-xxs);
-        -webkit-appearance: none;
-        appearance: none;
-        background-color: var(--bg-tertiary);
-        border-radius: var(--border-md);
-        outline: none;
-    }
-
-    .timeline-slider::-webkit-slider-thumb {
-        -webkit-appearance: none;
-        appearance: none;
-        width: var(--spacing-md);
-        height: var(--spacing-md);
-        border-radius: 50%;
-        background-color: var(--text-secondary);
-        border: 2px solid var(--text-muted);
-        cursor: pointer;
-    }
-
-    .timeline-labels {
-        display: flex;
-        justify-content: center;
-        color: var(--text-muted);
-        font-family: var(--font-family);
-        font-size: var(--font-size-sm);
-    }
-
-    #timeline-play {
-        display: none;
-    }
-
-    #timeline-pause {
-        display: none;
-    }
-
-    #timeline-play.active {
-        display: block;
-    }
-
-    #timeline-pause.active {
-        display: block;
     }
 </style>

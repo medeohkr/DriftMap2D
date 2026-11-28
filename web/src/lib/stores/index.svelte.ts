@@ -10,3 +10,4 @@ export { objectOverrides, type ObjectOverrides } from "./object-overrides.svelte
 export { sidebarState, type SidebarState } from "./sidebar.svelte";
 export { releaseConfig, type Release, type Schedule } from "./releases.svelte"
 export { toast, type Toast } from "./toast.svelte"
+export { mapUi } from "./mapUi.svelte"

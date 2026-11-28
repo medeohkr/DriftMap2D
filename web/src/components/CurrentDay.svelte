@@ -13,8 +13,8 @@
         font-family: var(--font-family);
         font-size: var(--font-size-md);
         font-weight: var(--weight-primary);
-        bottom: 52px;
-        left: calc(50% + var(--width-sidebar) / 2);
+        bottom: 17px;
+        left: calc(50% + var(--map-controls-left, var(--width-sidebar)) / 3);
         transform: translateX(-50%);
     }
     @media (max-width: 768px) {
