@@ -1,7 +1,15 @@
 <script lang="ts">
-    import { simulation, config, visualization } from "$lib/stores/index.svelte";
+    import {
+        simulation,
+        config,
+        visualization,
+    } from "$lib/stores/index.svelte";
     import { roundToSigFigs } from "$lib/utils";
-    import { getScaledConcentrations, COLORS, PROBABILTIES} from "$lib/visualization";
+    import {
+        getScaledConcentrations,
+        COLORS,
+        PROBABILTIES,
+    } from "$lib/visualization";
 
     let oilScaling = $state(getScaledConcentrations());
 
@@ -48,7 +56,10 @@
     @media (max-width: 768px) {
         #concentration-legend {
             position: fixed;
-            bottom: var(--mobile-sidebar-bottom, calc(var(--legend-offset) + 24px));
+            bottom: var(
+                --mobile-sidebar-bottom,
+                calc(var(--legend-offset) + 24px)
+            );
         }
     }
     .legend-bars {

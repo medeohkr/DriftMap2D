@@ -11,7 +11,11 @@
     import Timeline from "./components/Timeline.svelte";
     import CurrentDay from "./components/CurrentDay.svelte";
     import Toast from "./components/Toast.svelte";
-    import { simulation, visualization, config } from "$lib/stores/index.svelte";
+    import {
+        simulation,
+        visualization,
+        config,
+    } from "$lib/stores/index.svelte";
     import { setMarkerVisible, updateForcingCoverage } from "$lib/map";
     let appElement: HTMLDivElement;
     let uiHeight = $state(0);
@@ -28,8 +32,8 @@
             uiHeight = viewport.height;
             await tick();
             if (cancelled) return;
-            const sidebar = document.querySelector('.sidebar');
-            const playback = document.getElementById('timeline-container');
+            const sidebar = document.querySelector(".sidebar");
+            const playback = document.getElementById("timeline-container");
             if (viewport.width > 768 || !sidebar || !playback) {
                 sidebarHeight = null;
                 sidebarBottom = null;
@@ -43,17 +47,17 @@
         }
         tick().then(() => {
             if (cancelled) return;
-            for (const selector of ['.app', '#timeline-container']) {
+            for (const selector of [".app", "#timeline-container"]) {
                 const element = document.querySelector(selector);
                 if (element) observer.observe(element);
             }
             measureSidebar();
         });
-        window.addEventListener('resize', measureSidebar);
+        window.addEventListener("resize", measureSidebar);
         return () => {
             cancelled = true;
             observer.disconnect();
-            window.removeEventListener('resize', measureSidebar);
+            window.removeEventListener("resize", measureSidebar);
         };
     });
 
@@ -77,11 +81,18 @@
 
 <div class="app" bind:this={appElement}>
     <MapView />
-    <div class="map-ui"
+    <div
+        class="map-ui"
         style:--ui-height={uiHeight ? `${uiHeight}px` : undefined}
-        style:--mobile-sidebar-top={simulation.simulationActive ? '142px' : '62px'}
-        style:--mobile-sidebar-height={sidebarHeight === null ? undefined : `${sidebarHeight}px`}
-        style:--mobile-sidebar-bottom={sidebarBottom === null ? undefined : `${sidebarBottom}px`}
+        style:--mobile-sidebar-top={simulation.simulationActive
+            ? "142px"
+            : "62px"}
+        style:--mobile-sidebar-height={sidebarHeight === null
+            ? undefined
+            : `${sidebarHeight}px`}
+        style:--mobile-sidebar-bottom={sidebarBottom === null
+            ? undefined
+            : `${sidebarBottom}px`}
     >
         <TitleHeader />
         <Sidebar />
@@ -115,7 +126,9 @@
         text-size-adjust: 100%;
     }
 
-    .map-ui > :global(*) { pointer-events: auto; }
+    .map-ui > :global(*) {
+        pointer-events: auto;
+    }
 
     @media (max-width: 768px) {
         .map-ui {

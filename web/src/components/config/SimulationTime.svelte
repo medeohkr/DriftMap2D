@@ -139,7 +139,7 @@
     </div>
     <span id="forcing-time-availability" class="availability-info" aria-live="polite">
         {#if bounds}
-            Available (UTC) {availabilityFormat.format(bounds.start)} – {availabilityFormat.format(bounds.end)}
+            Available: {availabilityFormat.format(bounds.start)} – {availabilityFormat.format(bounds.end)}
         {:else if loading}
             Loading forcing availability…
         {:else}

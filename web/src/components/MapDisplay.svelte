@@ -3,7 +3,12 @@
     import { releaseConfig } from "$lib/stores/index.svelte";
     import { getReleaseColor } from "$lib/utils/releases";
 
-    let { scaleElement, attributionElement, toggleGraticule, coordinateMap }: {
+    let {
+        scaleElement,
+        attributionElement,
+        toggleGraticule,
+        coordinateMap,
+    }: {
         coordinateMap: any;
         scaleElement: HTMLElement;
         attributionElement: HTMLElement;
@@ -14,15 +19,20 @@
     let scaleHost: HTMLDivElement;
     let attributionHost: HTMLDivElement;
     let attributionExpanded = $state(false);
-    const color = $derived(releaseConfig.releases[0]
-        ? getReleaseColor(releaseConfig.releases[0]) : "#37579b");
+    const color = $derived(
+        releaseConfig.releases[0]
+            ? getReleaseColor(releaseConfig.releases[0])
+            : "#37579b",
+    );
 
     onMount(() => {
-        const updateCoordinates = (event: { lngLat: { lng: number; lat: number } }) => {
-            const lon = ((event.lngLat.lng + 180) % 360 + 360) % 360 - 180;
-            pointerCoordinates = `${Math.abs(event.lngLat.lat).toFixed(4)}° ${event.lngLat.lat < 0 ? 'S' : 'N'}  ${Math.abs(lon).toFixed(4)}° ${lon < 0 ? 'W' : 'E'}`;
+        const updateCoordinates = (event: {
+            lngLat: { lng: number; lat: number };
+        }) => {
+            const lon = ((((event.lngLat.lng + 180) % 360) + 360) % 360) - 180;
+            pointerCoordinates = `${Math.abs(event.lngLat.lat).toFixed(4)}° ${event.lngLat.lat < 0 ? "S" : "N"}  ${Math.abs(lon).toFixed(4)}° ${lon < 0 ? "W" : "E"}`;
         };
-        coordinateMap.on('mousemove', updateCoordinates);
+        coordinateMap.on("mousemove", updateCoordinates);
         scaleHost.appendChild(scaleElement);
         attributionHost.appendChild(attributionElement);
         const button = attributionElement.querySelector("summary")!;
@@ -31,16 +41,29 @@
             if (!attributionElement.classList.contains("maplibregl-compact")) {
                 attributionElement.classList.add("maplibregl-compact");
             }
-            if (attributionElement.classList.contains("maplibregl-compact-show") !== attributionExpanded) {
-                attributionElement.classList.toggle("maplibregl-compact-show", attributionExpanded);
+            if (
+                attributionElement.classList.contains(
+                    "maplibregl-compact-show",
+                ) !== attributionExpanded
+            ) {
+                attributionElement.classList.toggle(
+                    "maplibregl-compact-show",
+                    attributionExpanded,
+                );
             }
-            if (attributionElement.hasAttribute("open") !== attributionExpanded) {
+            if (
+                attributionElement.hasAttribute("open") !== attributionExpanded
+            ) {
                 attributionElement.toggleAttribute("open", attributionExpanded);
             }
             button.setAttribute("aria-expanded", String(attributionExpanded));
         };
         const toggleAttribution = (event: MouseEvent) => {
-            if (!(event.target instanceof Element) || !event.target.closest("summary")) return;
+            if (
+                !(event.target instanceof Element) ||
+                !event.target.closest("summary")
+            )
+                return;
             event.preventDefault();
             event.stopImmediatePropagation();
             attributionExpanded = !attributionExpanded;
@@ -48,18 +71,29 @@
         };
         syncAttribution();
         const observer = new MutationObserver(syncAttribution);
-        observer.observe(attributionElement, { attributes: true, attributeFilter: ["class", "open"] });
+        observer.observe(attributionElement, {
+            attributes: true,
+            attributeFilter: ["class", "open"],
+        });
         attributionElement.addEventListener("click", toggleAttribution, true);
         return () => {
-            coordinateMap.off('mousemove', updateCoordinates);
+            coordinateMap.off("mousemove", updateCoordinates);
             observer.disconnect();
-            attributionElement.removeEventListener("click", toggleAttribution, true);
+            attributionElement.removeEventListener(
+                "click",
+                toggleAttribution,
+                true,
+            );
         };
     });
 </script>
 
 <div class="map-display">
-    <div class="coordinate-readout"><span>WGS 84</span><output aria-label="Pointer coordinates">{pointerCoordinates}</output></div>
+    <div class="coordinate-readout">
+        <span>WGS 84</span><output aria-label="Pointer coordinates"
+            >{pointerCoordinates}</output
+        >
+    </div>
     <label>
         <span>Graticule</span>
         <input
@@ -122,12 +156,29 @@
         margin: 0;
     }
 
-
-    .coordinate-readout { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
-    .coordinate-readout span { font-size: 10px; color: var(--text-muted); }
-    output { min-width: 215px; font: 11px var(--font-mono); color: var(--text-secondary); }
-    @media (max-width: 1050px) { .coordinate-readout { display: none; } }
+    .coordinate-readout {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        white-space: nowrap;
+    }
+    .coordinate-readout span {
+        font-size: 10px;
+        color: var(--text-muted);
+    }
+    output {
+        min-width: 215px;
+        font: 11px var(--font-mono);
+        color: var(--text-secondary);
+    }
+    @media (max-width: 1050px) {
+        .coordinate-readout {
+            display: none;
+        }
+    }
     @media (max-width: 768px) {
-        .map-display { display: none; }
+        .map-display {
+            display: none;
+        }
     }
 </style>

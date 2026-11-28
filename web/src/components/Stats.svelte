@@ -12,9 +12,7 @@
         </div>
         <div class="container-secondary">
             <span class="stats-primary-text">Stranded</span>
-            <span class="unit-text" id="stranded"
-                >{stats.stranded}%</span
-            >
+            <span class="unit-text" id="stranded">{stats.stranded}%</span>
         </div>
         {#if config.tracerType === "oil"}
             <div class="container-secondary">

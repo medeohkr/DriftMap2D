@@ -2,10 +2,20 @@
     import { onDestroy, untrack } from "svelte";
     import rewindBtn from "$lib/assets/images/RewindBtn.webp";
     import pauseBtn from "$lib/assets/images/PauseBtn.webp";
-    import { config, stats, timeline, history, visualization} from "$lib/stores/index.svelte";
+    import {
+        config,
+        stats,
+        timeline,
+        history,
+        visualization,
+    } from "$lib/stores/index.svelte";
     import { updateSnapshotVisualization } from "$lib/visualization";
 
-    const lastStep = $derived(timeline.playbackMode ? Math.max(0, history.simulationHistory.length - 1) : 0);
+    const lastStep = $derived(
+        timeline.playbackMode
+            ? Math.max(0, history.simulationHistory.length - 1)
+            : 0,
+    );
     let slider = $state<HTMLInputElement>();
     let previousTime = 0;
     let progress = 0;
@@ -24,10 +34,11 @@
     });
 
     $effect(() => {
-        if (!timeline.playbackMode) untrack(() => {
-            stopPlayback();
-            progress = 0;
-        });
+        if (!timeline.playbackMode)
+            untrack(() => {
+                stopPlayback();
+                progress = 0;
+            });
     });
     onDestroy(stopPlayback);
 
@@ -48,7 +59,8 @@
 
     function advancePlayback(now: number) {
         if (!timeline.timelinePlaying || !timeline.playbackMode) return;
-        const snapshotMinutes = config.timeStepMin * visualization.snapshotInterval;
+        const snapshotMinutes =
+            config.timeStepMin * visualization.snapshotInterval;
         const interval = timeline.playbackSpeed * (snapshotMinutes / 30);
         progress += Math.max(0, now - previousTime) / interval;
         previousTime = now;
@@ -56,7 +68,12 @@
         if (steps > 0) {
             progress -= steps;
             // render only the latest due snapshot when several fit within one display frame
-            updateDisplay(Math.min(timeline.timelineDay + steps, history.simulationHistory.length - 1));
+            updateDisplay(
+                Math.min(
+                    timeline.timelineDay + steps,
+                    history.simulationHistory.length - 1,
+                ),
+            );
         }
         if (timeline.timelineDay >= history.simulationHistory.length - 1) {
             stopPlayback();
@@ -68,19 +85,26 @@
         timeline.timelineAnimationId = null;
         advancePlayback(now);
         if (timeline.timelinePlaying && timeline.playbackMode) {
-            timeline.timelineAnimationId = requestAnimationFrame(timelinePlayback);
+            timeline.timelineAnimationId =
+                requestAnimationFrame(timelinePlayback);
         }
     }
 
     function startPlayback() {
-        if (timeline.timelinePlaying || !timeline.playbackMode || timeline.timelineDay >= lastStep) return;
+        if (
+            timeline.timelinePlaying ||
+            !timeline.playbackMode ||
+            timeline.timelineDay >= lastStep
+        )
+            return;
         previousTime = performance.now();
         timeline.timelinePlaying = true;
         timeline.timelineAnimationId = requestAnimationFrame(timelinePlayback);
     }
 
     function stopPlayback() {
-        if (timeline.timelineAnimationId !== null) cancelAnimationFrame(timeline.timelineAnimationId);
+        if (timeline.timelineAnimationId !== null)
+            cancelAnimationFrame(timeline.timelineAnimationId);
         timeline.timelineAnimationId = null;
         timeline.timelinePlaying = false;
     }
@@ -118,62 +142,67 @@
     }
 </script>
 
-    <div id="timeline-container" class="timeline-container" class:inactive={!timeline.playbackMode}
-        inert={!timeline.playbackMode} aria-hidden={!timeline.playbackMode}>
-        <div class="timeline-controls">
-            <button
-                onclick={goToStart}
-                id="timeline-rewind"
-                aria-label="First snapshot"
-                class="timeline-btn"
-            >
-                <img
-                    src={rewindBtn}
-                    alt="Timeline Rewind Button"
-                    style="width: 12px;"
-                />
-            </button>
-            <button
-                onclick={startPlayback}
-                class:active={!timeline.timelinePlaying}
-                id="timeline-play"
-                aria-label="Play results"
-                class="timeline-btn">▶</button
-            >
-            <button
-                onclick={pausePlayback}
-                class:active={timeline.timelinePlaying}
-                id="timeline-pause"
-                aria-label="Pause playback"
-                class="timeline-btn"
-            >
-                <img
-                    src={pauseBtn}
-                    alt="Timeline Pause Button"
-                    style="width: 9px; height: 10px;"
-                />
-            </button>
-            <button
-                onclick={updatePlaybackSpeed}
-                id="timeline-speed"
-                aria-label="Change playback speed"
-                class="timeline-btn">{40 / timeline.playbackSpeed}x</button
-            >
-        </div>
-        <input
-            bind:this={slider}
-            oninput={onSliderInput}
-            type="range"
-            id="timeline-slider"
-            aria-label="Simulation snapshot"
-            class="timeline-slider"
-            min="0"
-            step="1"
-        />
-        <div class="timeline-labels">
-            <span>{timeline.timelineDate || '\u00a0'}</span>
-        </div>
+<div
+    id="timeline-container"
+    class="timeline-container"
+    class:inactive={!timeline.playbackMode}
+    inert={!timeline.playbackMode}
+    aria-hidden={!timeline.playbackMode}
+>
+    <div class="timeline-controls">
+        <button
+            onclick={goToStart}
+            id="timeline-rewind"
+            aria-label="First snapshot"
+            class="timeline-btn"
+        >
+            <img
+                src={rewindBtn}
+                alt="Timeline Rewind Button"
+                style="width: 12px;"
+            />
+        </button>
+        <button
+            onclick={startPlayback}
+            class:active={!timeline.timelinePlaying}
+            id="timeline-play"
+            aria-label="Play results"
+            class="timeline-btn">▶</button
+        >
+        <button
+            onclick={pausePlayback}
+            class:active={timeline.timelinePlaying}
+            id="timeline-pause"
+            aria-label="Pause playback"
+            class="timeline-btn"
+        >
+            <img
+                src={pauseBtn}
+                alt="Timeline Pause Button"
+                style="width: 9px; height: 10px;"
+            />
+        </button>
+        <button
+            onclick={updatePlaybackSpeed}
+            id="timeline-speed"
+            aria-label="Change playback speed"
+            class="timeline-btn">{40 / timeline.playbackSpeed}x</button
+        >
     </div>
+    <input
+        bind:this={slider}
+        oninput={onSliderInput}
+        type="range"
+        id="timeline-slider"
+        aria-label="Simulation snapshot"
+        class="timeline-slider"
+        min="0"
+        step="1"
+    />
+    <div class="timeline-labels">
+        <span>{timeline.timelineDate || "\u00a0"}</span>
+    </div>
+</div>
 
 <style>
     .timeline-container.inactive {
@@ -208,8 +237,12 @@
             transform: none;
             padding: var(--spacing-sm);
         }
-        .timeline-container .timeline-controls { column-gap: var(--spacing-xs); }
-        .timeline-container .timeline-btn { width: 40px; }
+        .timeline-container .timeline-controls {
+            column-gap: var(--spacing-xs);
+        }
+        .timeline-container .timeline-btn {
+            width: 40px;
+        }
     }
     .timeline-controls {
         display: flex;

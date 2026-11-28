@@ -35,7 +35,6 @@
 </script>
 
 <div class="floating-container">
-    <label for="active-release">Active release</label>
     <div class="release-selection">
         <select id="active-release" class="selector-primary" bind:value={releaseConfig.activeReleaseIndex}>
             {#each releaseConfig.releases as release, index}
@@ -64,7 +63,6 @@
             step="any" use:numberInput={{ min: 0, max: 1e6 }} />
     </div>
 </div>
-<p class="map-placement-hint">Select a position on the map or enter coordinates.</p>
 {#if config.tracerType !== 'sar'}
     <div class="floating-container schedule">
         <span class="subheading">Release schedule</span>

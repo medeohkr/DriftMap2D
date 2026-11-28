@@ -17,14 +17,9 @@ export function initMap() {
     map = new maplibregl.Map({
         container: "map",
         style: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json?key=cb1_2i6g_1_acb8c049139549a1b56e3610",
-        // style: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json?key=cb1_2i6g_1_acb8c049139549a1b56e3610",
         center: [releaseConfig.activeRelease.lon, releaseConfig.activeRelease.lat],
         zoom: 3,
         attributionControl: false,
-        // maxBounds: [
-        //     [-Infinity, -85.0],
-        //     [Infinity, 80.0],
-        // ],
     });
 
     const attribution = new maplibregl.AttributionControl();

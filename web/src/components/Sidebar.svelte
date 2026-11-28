@@ -1,24 +1,33 @@
 <script lang="ts">
-    import { sidebarState, simulation } from '$lib/stores/index.svelte';
-    import UtilityBar from './UtilityBar.svelte';
-    import ModuleSelection from './config/ModuleSelection.svelte';
-    import SimulationTime from './config/SimulationTime.svelte';
-    import ReleaseSettings from './config/ReleaseSettings.svelte';
-    import ActionBar from './ActionBar.svelte';
-    import AdvancedConfig from './config/AdvancedConfig.svelte';
-    import TracerConfig from './config/TracerConfig.svelte';
-    import VisualizationConfig from './config/VisualizationConfig.svelte';
-    import ForcingSelection from './config/ForcingSelection.svelte';
+    import { sidebarState, simulation } from "$lib/stores/index.svelte";
+    import UtilityBar from "./UtilityBar.svelte";
+    import ModuleSelection from "./config/ModuleSelection.svelte";
+    import SimulationTime from "./config/SimulationTime.svelte";
+    import ReleaseSettings from "./config/ReleaseSettings.svelte";
+    import ActionBar from "./ActionBar.svelte";
+    import AdvancedConfig from "./config/AdvancedConfig.svelte";
+    import TracerConfig from "./config/TracerConfig.svelte";
+    import VisualizationConfig from "./config/VisualizationConfig.svelte";
+    import ForcingSelection from "./config/ForcingSelection.svelte";
 
-    const tabs = ['Setup', 'Physics', 'Display'] as const;
-    let selectedTab = $state<(typeof tabs)[number]>('Setup');
+    const tabs = ["Setup", "Physics", "Display"] as const;
+    let selectedTab = $state<(typeof tabs)[number]>("Setup");
     const collapsed = $derived(sidebarState.collapseStage !== 0);
-    function toggleSidebar() { sidebarState.collapseStage = collapsed ? 0 : 2; }
+    function toggleSidebar() {
+        sidebarState.collapseStage = collapsed ? 0 : 2;
+    }
     function navigateTabs(event: KeyboardEvent) {
         const index = tabs.indexOf(selectedTab);
-        const next = event.key === 'ArrowRight' ? (index + 1) % tabs.length
-            : event.key === 'ArrowLeft' ? (index + tabs.length - 1) % tabs.length
-            : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : null;
+        const next =
+            event.key === "ArrowRight"
+                ? (index + 1) % tabs.length
+                : event.key === "ArrowLeft"
+                  ? (index + tabs.length - 1) % tabs.length
+                  : event.key === "Home"
+                    ? 0
+                    : event.key === "End"
+                      ? tabs.length - 1
+                      : null;
         if (next === null) return;
         event.preventDefault();
         selectedTab = tabs[next];
@@ -27,49 +36,89 @@
 </script>
 
 <aside class="sidebar" class:collapsed aria-label="Simulation inspector">
-    <div class="inspector-heading">
-        <h1>Scenario configuration</h1>
-        <span>PROTEUS</span>
-    </div>
     <div class="utility-bar"><UtilityBar /></div>
-    <div class="inspector-tabs" role="tablist" tabindex="-1" aria-label="Configuration sections" onkeydown={navigateTabs}>
+    <div
+        class="inspector-tabs"
+        role="tablist"
+        tabindex="-1"
+        aria-label="Configuration sections"
+        onkeydown={navigateTabs}
+    >
         {#each tabs as tab}
-            <button type="button" role="tab" id={`inspector-tab-${tab}`}
-                aria-selected={selectedTab === tab} aria-controls={`inspector-panel-${tab}`}
-                tabindex={selectedTab === tab ? 0 : -1} onclick={() => selectedTab = tab}>{tab}</button>
+            <button
+                type="button"
+                role="tab"
+                id={`inspector-tab-${tab}`}
+                aria-selected={selectedTab === tab}
+                aria-controls={`inspector-panel-${tab}`}
+                tabindex={selectedTab === tab ? 0 : -1}
+                onclick={() => (selectedTab = tab)}>{tab}</button
+            >
         {/each}
     </div>
     <fieldset disabled={simulation.simulationActive}>
         <div class="sidebar-content">
-            <div class="inspector-panel" id="inspector-panel-Setup" role="tabpanel"
-                aria-labelledby="inspector-tab-Setup" hidden={selectedTab !== 'Setup'} tabindex="0">
-                <section class="parameter-group" aria-labelledby="model-heading">
+            <div
+                class="inspector-panel"
+                id="inspector-panel-Setup"
+                role="tabpanel"
+                aria-labelledby="inspector-tab-Setup"
+                hidden={selectedTab !== "Setup"}
+                tabindex="0"
+            >
+                <section
+                    class="parameter-group"
+                    aria-labelledby="model-heading"
+                >
                     <h2 id="model-heading">Model & forcing</h2>
                     <ModuleSelection />
                     <ForcingSelection />
                 </section>
                 <section class="parameter-group" aria-labelledby="time-heading">
-                    <h2 id="time-heading">Integration interval <span>UTC</span></h2>
+                    <h2 id="time-heading">
+                        Simulation interval <span>UTC</span>
+                    </h2>
                     <SimulationTime />
                 </section>
-                <section class="parameter-group" aria-labelledby="release-heading">
+                <section
+                    class="parameter-group"
+                    aria-labelledby="release-heading"
+                >
                     <h2 id="release-heading">Release conditions</h2>
                     <ReleaseSettings />
                 </section>
             </div>
-            <div class="inspector-panel" id="inspector-panel-Physics" role="tabpanel"
-                aria-labelledby="inspector-tab-Physics" hidden={selectedTab !== 'Physics'} tabindex="0">
+            <div
+                class="inspector-panel"
+                id="inspector-panel-Physics"
+                role="tabpanel"
+                aria-labelledby="inspector-tab-Physics"
+                hidden={selectedTab !== "Physics"}
+                tabindex="0"
+            >
                 <section class="parameter-group">
-                    <details open class="floating-container"><TracerConfig /></details>
+                    <details open class="floating-container">
+                        <TracerConfig />
+                    </details>
                 </section>
                 <section class="parameter-group">
-                    <details open class="floating-container"><AdvancedConfig /></details>
+                    <details open class="floating-container">
+                        <AdvancedConfig />
+                    </details>
                 </section>
             </div>
-            <div class="inspector-panel" id="inspector-panel-Display" role="tabpanel"
-                aria-labelledby="inspector-tab-Display" hidden={selectedTab !== 'Display'} tabindex="0">
+            <div
+                class="inspector-panel"
+                id="inspector-panel-Display"
+                role="tabpanel"
+                aria-labelledby="inspector-tab-Display"
+                hidden={selectedTab !== "Display"}
+                tabindex="0"
+            >
                 <section class="parameter-group">
-                    <details open class="floating-container"><VisualizationConfig /></details>
+                    <details open class="floating-container">
+                        <VisualizationConfig />
+                    </details>
                 </section>
             </div>
         </div>
@@ -90,43 +139,117 @@
         color: var(--text-secondary);
         font: 12px/1.45 var(--font-family);
     }
-    .inspector-heading {
+    .utility-bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 16px 0 0 18px;
+        flex-shrink: 0;
+    }
+    .inspector-tabs {
+        display: flex;
+        border-bottom: 1px solid var(--border-color);
+        flex-shrink: 0;
+        padding: 0 12px;
+    }
+    .inspector-tabs button {
+        flex: 1;
+        padding: 10px 8px;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        background: transparent;
+        color: var(--text-muted);
+        font: 12px var(--font-family);
+        cursor: pointer;
+    }
+    .inspector-tabs button:hover {
+        color: var(--text-primary);
+        background: var(--bg-secondary);
+    }
+    .inspector-tabs button[aria-selected="true"] {
+        color: var(--text-primary);
+        border-bottom-color: var(--accent);
+    }
+    fieldset {
+        border: 0;
+        margin: 0;
+        padding: 0;
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex: 1;
+    }
+    .sidebar-content {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 0;
+        scrollbar-width: thin;
+        scrollbar-color: var(--border-color) transparent;
+    }
+    .inspector-panel {
+        display: flex;
+        flex-direction: column;
+        outline-offset: -3px;
+    }
+    .inspector-panel[hidden] {
+        display: none;
+    }
+    .parameter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 18px;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+    h2 {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 18px 18px 12px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-primary);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+    h2 span {
+        color: var(--text-muted);
+        font: 10px var(--font-mono);
+        letter-spacing: 0;
+    }
+    .action-bar {
         flex-shrink: 0;
+        padding: 12px;
+        border-top: 1px solid var(--border-color);
+        background: var(--bg-secondary);
     }
-    h1 { font-size: 13px; font-weight: 600; color: var(--text-primary); }
-    .inspector-heading > span { font: 9px var(--font-mono); letter-spacing: 0.12em; color: var(--text-muted); }
-    .utility-bar { display: flex; align-items: center; gap: 6px; padding: 0 12px 12px; flex-shrink: 0; }
-    .inspector-tabs { display: flex; border-bottom: 1px solid var(--border-color); flex-shrink: 0; padding: 0 12px; }
-    .inspector-tabs button {
-        flex: 1; padding: 10px 8px; border: 0; border-bottom: 2px solid transparent;
-        background: transparent; color: var(--text-muted); font: 12px var(--font-family); cursor: pointer;
+    .sidebar.collapsed {
+        bottom: auto;
     }
-    .inspector-tabs button:hover { color: var(--text-primary); background: var(--bg-secondary); }
-    .inspector-tabs button[aria-selected='true'] { color: var(--text-primary); border-bottom-color: var(--accent); }
-    fieldset { border: 0; margin: 0; padding: 0; min-width: 0; min-height: 0; display: flex; flex: 1; }
-    .sidebar-content { flex: 1; min-height: 0; overflow: auto; padding: 0; scrollbar-width: thin; scrollbar-color: var(--border-color) transparent; }
-    .inspector-panel { display: flex; flex-direction: column; outline-offset: -3px; }
-    .inspector-panel[hidden] { display: none; }
-    .parameter-group { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-bottom: 1px solid var(--border-subtle); }
-    h2 { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--text-primary); letter-spacing: 0.04em; text-transform: uppercase; }
-    h2 span { color: var(--text-muted); font: 10px var(--font-mono); letter-spacing: 0; }
-    .action-bar { flex-shrink: 0; padding: 12px; border-top: 1px solid var(--border-color); background: var(--bg-secondary); }
-    .sidebar.collapsed { bottom: auto; }
-    .collapsed .inspector-heading, .collapsed .utility-bar, .collapsed .inspector-tabs, .collapsed fieldset { display: none; }
-    .collapsed .action-bar { border-top: 0; }
+
+    .collapsed .utility-bar,
+    .collapsed .inspector-tabs,
+    .collapsed fieldset {
+        display: none;
+    }
+    .collapsed .action-bar {
+        border-top: 0;
+    }
     @media (max-width: 768px) {
         .sidebar {
             --width-sidebar: 320px;
-            left: 12px; top: var(--mobile-sidebar-top, 102px); bottom: auto;
+            left: 12px;
+            top: var(--mobile-sidebar-top, 102px);
+            bottom: auto;
             height: min(var(--mobile-sidebar-height, 620px), 72dvh);
             max-width: calc(100vw - 24px);
             border: 1px solid var(--border-color);
         }
-        .sidebar.collapsed { height: auto; }
-        .parameter-group { padding: 14px; }
+        .sidebar.collapsed {
+            height: auto;
+        }
+        .parameter-group {
+            padding: 14px;
+        }
     }
 </style>
