@@ -22,7 +22,7 @@
 
 <header class="workspace-header">
     <div class="identity">
-        <span class="wordmark">DriftMap2D</span><span class="version">v1.0</span>
+        <span class="wordmark">DriftMap2D</span><span class="version">v1.0.0</span>
     </div>
     <div class="header-content">
         <div class="workspace-context">
