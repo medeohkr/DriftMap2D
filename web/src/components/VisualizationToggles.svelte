@@ -40,7 +40,7 @@
         white-space: nowrap;
     }
     .visualization-toggle {
-        padding: 6px 14px;
+        padding: 5px 14px;
         border: 1px solid transparent;
         border-radius: 2px;
         background: transparent;

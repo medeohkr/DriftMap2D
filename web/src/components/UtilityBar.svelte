@@ -112,7 +112,7 @@
 
 <style>
     .btn-tertiary {
-        padding: 5px 8px;
+        padding: 5px 10px;
         font-family: var(--font-family);
         font-size: var(--font-size-xs);
         color: var(--text-secondary);

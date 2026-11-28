@@ -115,9 +115,9 @@
         width: max-content;
         padding: 6px 10px;
         gap: 16px;
-        background: rgba(27, 30, 34, 0.96);
-        border: 1px solid var(--border-color);
-        color: var(--text-secondary);
+        /* background: rgba(27, 30, 34, 0.96); */
+        /* border: 1px solid var(--border-color); */
+        /* color: var(--text-secondary); */
         font-family: var(--font-family);
         font-size: var(--font-size-xs);
     }
@@ -154,6 +154,8 @@
 
     .attribution :global(.maplibregl-ctrl-attrib) {
         margin: 0;
+        color: var(--text-secondary);
+        font-size: 11px;
     }
 
     .coordinate-readout {

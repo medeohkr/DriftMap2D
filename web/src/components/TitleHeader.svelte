@@ -17,13 +17,8 @@
         <span class="wordmark">DriftMap2D</span><span class="version">0.1</span>
     </div>
     <div class="workspace-context">
-        <span>Lagrangian transport</span><span class="separator">/</span><strong
+        <span>{forcingName}</span><span class="separator">/</span><strong
             >{tracerName}</strong
-        >
-    </div>
-    <div class="model-context">
-        <span>{forcingName}</span><span class="separator">/</span><span
-            >Surface transport</span
         >
     </div>
 </header>
@@ -60,8 +55,7 @@
         font: 10px var(--font-mono);
         color: var(--text-muted);
     }
-    .workspace-context,
-    .model-context {
+    .workspace-context {
         display: flex;
         align-items: center;
         gap: 14px;
@@ -72,18 +66,12 @@
         color: var(--text-primary);
         font-weight: 500;
     }
-    .model-context {
-        margin-left: auto;
-        font-size: 11px;
-    }
+
     .separator {
         color: #59616a;
+        user-select: none;
     }
-    @media (max-width: 1050px) {
-        .model-context {
-            display: none;
-        }
-    }
+
     @media (max-width: 768px) {
         .identity {
             width: auto;

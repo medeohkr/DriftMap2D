@@ -47,12 +47,6 @@
     }
 </script>
 
-<div class="run-summary">
-    <span role="status">{status}</span><span class="run-resolution"
-        >{config.particleCount?.toLocaleString("en-US") ?? "—"} particles · {config.timeStepMin}
-        min</span
-    >
-</div>
 <div class="run-actions">
     <button
         type="button"
@@ -96,18 +90,6 @@
 </div>
 
 <style>
-    .run-summary {
-        display: flex;
-        justify-content: space-between;
-        gap: 8px;
-        margin-bottom: 10px;
-        font: 10px var(--font-family);
-        color: var(--text-muted);
-    }
-    .run-resolution {
-        font-family: var(--font-mono);
-        white-space: nowrap;
-    }
     .run-actions {
         display: flex;
         gap: 6px;
@@ -116,7 +98,7 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        height: 34px;
+        height: 30px;
         border: 1px solid var(--border-color);
         border-radius: 3px;
         font: 12px var(--font-family);

@@ -141,9 +141,9 @@
     }
     .utility-bar {
         display: flex;
-        align-items: center;
+        justify-content: space-between;
         gap: 6px;
-        padding: 16px 0 0 18px;
+        padding: 18px 17px 12px;
         flex-shrink: 0;
     }
     .inspector-tabs {
@@ -154,7 +154,7 @@
     }
     .inspector-tabs button {
         flex: 1;
-        padding: 10px 8px;
+        padding: 5px 8px;
         border: 0;
         border-bottom: 2px solid transparent;
         background: transparent;
@@ -219,8 +219,9 @@
     }
     .action-bar {
         flex-shrink: 0;
-        padding: 12px;
+        padding: 17px;
         border-top: 1px solid var(--border-color);
+        border-bottom: 1px solid var(--border-color);
         background: var(--bg-secondary);
     }
     .sidebar.collapsed {
