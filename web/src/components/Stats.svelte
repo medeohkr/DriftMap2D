@@ -47,7 +47,6 @@
         top: calc(var(--workspace-header-height) + 14px);
         padding: 12px;
         border: 1px solid var(--border-color);
-        row-gap: var(--spacing-xxs);
         background-color: var(--bg-primary);
         box-shadow: var(--shadow-size-secondary) var(--shadow-secondary);
         border-radius: var(--border-md);

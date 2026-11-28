@@ -36,7 +36,7 @@
                 {/each}
             {:else}
                 {#each oilScaling.slice().reverse() as value}
-                    <div>{dataAvailable ? `${roundToSigFigs(value, 3)} tons/km²` : "—"}</div>
+                    <div>{dataAvailable ? `${roundToSigFigs(value, 3)} tons / km²` : "—"}</div>
                 {/each}
             {/if}
         </div>

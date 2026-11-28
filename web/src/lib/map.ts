@@ -9,6 +9,7 @@ import { mapUi } from "./stores/mapUi.svelte";
 import { preload_forcing } from "../pkg/proteus_wasm";
 import { getReleasePositions, normalizeLongitude, getReleaseBounds, getReleaseColor, renderForcingCoverage } from "./utils";
 import { getGraticuleSpacing, formatGraticuleLabel, hideOverlappingGraticuleLabels } from "./utils";
+import { renderReleaseFootprints } from "./releaseFootprints";
 
 
 
@@ -265,6 +266,16 @@ export function zoom() {
         maxZoom: Math.max(6, map.getZoom()),
         duration: 1500,
     });
+}
+
+export function updateReleaseFootprints(visible: boolean) {
+    if (!map) return;
+    renderReleaseFootprints(map, visible ? releaseConfig.releases.map(release => ({
+        lon: release.lon,
+        lat: release.lat,
+        radius: release.radius,
+        color: getReleaseColor(release),
+    })) : []);
 }
 
 export function setMarkerVisible(visible: boolean) {

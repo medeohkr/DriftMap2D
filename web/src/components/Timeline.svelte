@@ -243,7 +243,7 @@
         padding: var(--spacing-sm) var(--spacing-md);
         background: var(--bg-primary);
         border: var(--border-sm) solid var(--border-color);
-        border-radius: var(--spacing-xs);
+        border-radius: var(--border-md);
     }
     .timeline-controls {
         display: flex;
