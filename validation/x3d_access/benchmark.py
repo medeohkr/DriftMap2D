@@ -76,6 +76,12 @@ def forwarding_server(roots, traffic):
         def log_message(self, *_):
             pass
 
+        def handle(self):
+            try:
+                super().handle()
+            except (ConnectionResetError, ConnectionAbortedError):
+                pass  # A native prefetch client may close an idle keepalive.
+
         def do_GET(self):
             prefix, _, suffix = self.path.lstrip("/").partition("/")
             if prefix not in roots:

@@ -30,7 +30,8 @@ PUBLIC = "https://tiles.driftmap2d.com/" + PREFIX
 ORIGIN = (512, 640)
 SHAPE = (73, 256, 384)
 LAYOUTS = {"legacy": None, "24x64x64": (24, 64, 64), "24x128x128": (24, 128, 128)}
-CASES = {"interior": (520, 650), "cross_boundaries": (565, 693)}
+CASES = {"interior": (520, 650, 60, 60), "cross_boundaries": (565, 693, 60, 60),
+         "chunk_aligned": (512, 640, 60, 60)}
 
 
 def dump(path, value):
@@ -136,8 +137,8 @@ def publish(root):
          "bytes":sum(e["bytes"] for e in inventory["objects"]),"completed_utc":datetime.now(timezone.utc).isoformat()})
 
 
-def tile_read(proxy, info, x, y):
-    """Read all five fields, 73 samples, and the requested 60x60 cells.
+def tile_read(proxy, info, x, y, width, height):
+    """Read all five fields, 73 samples, and the requested spatial window.
 
     Assign midnight endpoints to the preceding daily tile when available, as
     each daily object contains 25 samples. This avoids an unnecessary fourth day.
@@ -147,9 +148,9 @@ def tile_read(proxy, info, x, y):
     for i,stamp in enumerate(stamps):
         day = info["times"][min(i,71)][:10]
         days[day].append((i,stamp))
-    output = {v:np.full((73,60,60),np.nan,dtype=np.float32) for v in FIELDS}
-    jobs = [(date,col,row) for date in days for col in range(x//120,(x+59)//120+1)
-            for row in range(y//120,(y+59)//120+1)]
+    output = {v:np.full((73,height,width),np.nan,dtype=np.float32) for v in FIELDS}
+    jobs = [(date,col,row) for date in days for col in range(x//120,(x+width-1)//120+1)
+            for row in range(y//120,(y+height-1)//120+1)]
     def load(job):
         date,col,row=job
         r=requests.get(f"{proxy}/tiles/{date.replace('-','/')}/{col:03}_{row:03}.bin",timeout=90)
@@ -160,8 +161,8 @@ def tile_read(proxy, info, x, y):
         h=json.loads(raw[8:8+n])
         if h["fields"]!=list(FIELDS) or h["tile_index"]!=[col,row]:raise ValueError("Unexpected tile metadata")
         data=np.frombuffer(raw,dtype="<f2",offset=8+n).astype(np.float32).reshape((5,*h["shape"]))
-        x0,x1=max(x,col*120),min(x+60,(col+1)*120)
-        y0,y1=max(y,row*120),min(y+60,(row+1)*120)
+        x0,x1=max(x,col*120),min(x+width,(col+1)*120)
+        y0,y1=max(y,row*120),min(y+height,(row+1)*120)
         for i,stamp in days[date]:
             for f,name in enumerate(FIELDS):
                 output[name][i,y0-y:y1-y,x0-x:x1-x]=data[f,h["timestamps"].index(stamp),y0-row*120+1:y1-row*120+1,x0-col*120+1:x1-col*120+1]
@@ -169,37 +170,58 @@ def tile_read(proxy, info, x, y):
     return output
 
 
-def bench(root, repeats):
+def bench(root, repeats, only_case=None, append=False):
     from x3d._core import Array,Store
-    info=requests.get(PUBLIC+"/source.json",headers=HEADERS,timeout=60)
+    # Earlier publication-status probes can cache a 404. A metadata-only query
+    # avoids that negative cache without warming any timed shard/tile requests.
+    inventory=requests.get(PUBLIC+"/inventory.json?published=1",headers=HEADERS,timeout=60)
+    inventory.raise_for_status();inventory=inventory.json()
+    if inventory["prefix"]!=PREFIX:raise ValueError("Wrong published inventory")
+    dump(root/"public-inventory.json",inventory)
+    info=requests.get(PUBLIC+"/source.json?published=1",headers=HEADERS,timeout=60)
     info.raise_for_status();info=info.json()
     before=manifest()
     source=dict(np.load(root/"source.npz"))
     metadata={}
     for layout in LAYOUTS:
-        r=requests.get(PUBLIC+"/"+layout+"/zarr.json",headers=HEADERS,timeout=60)
+        r=requests.get(PUBLIC+"/"+layout+"/zarr.json?published=1",headers=HEADERS,timeout=60)
         r.raise_for_status();metadata[layout]=r.json()["consolidated_metadata"]["metadata"]
     traffic=Traffic(4)
     server=forwarding_server({"tiles":TILE_ROOT,"x3d":PUBLIC},traffic)
     proxy=f"http://127.0.0.1:{server.server_port}"
     rows=[]
+    cases=dict(CASES)
+    simulation_path=root/"simulation-results.json"
+    if simulation_path.exists():
+        simulation=json.loads(simulation_path.read_text())
+        lo=np.floor(simulation["grid_xy_min"]).astype(int)-1
+        hi=np.ceil(simulation["grid_xy_max"]).astype(int)+2
+        cases["trajectory_corridor"]=(int(lo[0]),int(lo[1]),int(hi[0]-lo[0]),int(hi[1]-lo[1]))
+    if only_case:
+        cases={only_case:cases[only_case]}
+    if append:
+        rows=json.loads((root/"measurements.json").read_text())
+        if any(r["case"] in cases for r in rows):raise ValueError("Append only new benchmark cases")
+        previous=json.loads((root/"results.json").read_text())
+        if previous["repeats"]!=repeats or previous["source"]!=info:raise ValueError("Cannot append a different experiment")
     try:
         for repeat in range(repeats):
-            jobs=[(case,layout,gap) for case in CASES for layout in LAYOUTS for gap in (None,0)]
-            jobs += [(case,"tiles",None) for case in CASES]
+            jobs=[(case,layout,gap) for case in cases for layout in LAYOUTS for gap in (None,0)]
+            jobs += [(case,"tiles",None) for case in cases]
             random.Random(200+repeat).shuffle(jobs)
             for case,layout,gap in jobs:
                 if gap is None:os.environ.pop("X3D_COALESCE_GAP_BYTES",None)
                 else:os.environ["X3D_COALESCE_GAP_BYTES"]=str(gap)
-                x,y=CASES[case];lx,ly=x-ORIGIN[0],y-ORIGIN[1]
-                expected={v:a[:,ly:ly+60,lx:lx+60] for v,a in source.items()}
+                x,y,width,height=cases[case];lx,ly=x-ORIGIN[0],y-ORIGIN[1]
+                if min(lx,ly)<0 or lx+width>SHAPE[2] or ly+height>SHAPE[1]:raise ValueError("Window outside published region")
+                expected={v:a[:,ly:ly+height,lx:lx+width] for v,a in source.items()}
                 def operation():
-                    if layout=="tiles":return tile_read(proxy,info,x,y)
+                    if layout=="tiles":return tile_read(proxy,info,x,y,width,height)
                     def read(variable):
                         node=metadata[layout][variable]
                         array=Array(Store(f"{proxy}/x3d/{layout}"),variable,json.dumps(node),
                                     scale_factor=node["attributes"]["scale_factor"],fill_value=-32768)
-                        return variable,np.asarray(array.read_raw([(0,73,1),(ly,ly+60,1),(lx,lx+60,1)])).view(np.float32).reshape(73,60,60)
+                        return variable,np.asarray(array.read_raw([(0,73,1),(ly,ly+height,1),(lx,lx+width,1)])).view(np.float32).reshape(73,height,width)
                     with concurrent.futures.ThreadPoolExecutor(4) as pool:return dict(pool.map(read,FIELDS.values()))
                 arrays,measurement=timed(traffic,operation)
                 if layout=="tiles":check_tiles(arrays,expected,info)
@@ -218,8 +240,9 @@ def bench(root, repeats):
               "median_ms":statistics.median(r["elapsed_ms"] for r in group),
               "requests":group[0]["requests"],"bytes":group[0]["response_body_bytes"],
               "cache_status_counts":[r["cf_cache_status_counts"] for r in group]} for key,group in groups.items()]
-    dump(root/"results.json",{"source":info,"repeats":repeats,"workers":4,"results":summary,
-         "method":"Live HTTP through a shared counting proxy, fresh client-side arrays each trial; CDN cache state recorded, not controlled. 73x60x60 window, all five fields. Metadata fetched before timing. Not an end-to-end x3d simulation."})
+    all_cases={**previous["cases_xywh"],**cases} if append else cases
+    dump(root/"results.json",{"source":info,"repeats":repeats,"workers":4,"cases_xywh":all_cases,"results":summary,
+         "method":"Live HTTP through a shared counting proxy, fresh client-side arrays each trial; CDN cache state recorded, not controlled. All 73 hourly samples, all five fields. Metadata fetched before timing. The trajectory corridor is an offline predownload bounding box derived from the completed native run, not an online fetch trace. Not an end-to-end x3d simulation."})
 
 
 if __name__=="__main__":
@@ -227,6 +250,8 @@ if __name__=="__main__":
     p.add_argument("mode",choices=("prepare","publish","bench"))
     p.add_argument("--output",type=Path,default=Path(__file__).parent/"runs/three_day_v2")
     p.add_argument("--repeats",type=int,default=5)
+    p.add_argument("--case",choices=(*CASES,"trajectory_corridor"))
+    p.add_argument("--append",action="store_true",help="Append a new case to the same experiment")
     a=p.parse_args()
     if a.repeats<1:p.error("repeats must be positive")
     os.environ["X3D_THREADS"]="4"
@@ -234,4 +259,4 @@ if __name__=="__main__":
     os.environ["X3D_COALESCE_GAP_BYTES"]="0"
     if a.mode=="prepare":prepare(a.output)
     elif a.mode=="publish":publish(a.output)
-    else:bench(a.output,a.repeats)
+    else:bench(a.output,a.repeats,a.case,a.append)

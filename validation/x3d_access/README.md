@@ -114,6 +114,15 @@ The local replay is included to make that distinction visible.
 
 ## Artifacts
 
+The real-R2 three-day follow-up is documented in [THREE_DAY_REPORT.md](THREE_DAY_REPORT.md).
+`three_day.py` prepares and publishes a bounded immutable experiment prefix and
+compares all 73 hourly samples with the current daily tiles over live HTTP.
+`three_day_simulation.py` runs the native engine for 72 hours and checks that
+its trajectories stay inside that region. This validates coverage; it does not
+add an x3d backend to the production engine. Publishing uses the isolated
+`x3d_benchmark_publish.yml` workflow and existing R2 secrets, with no bucket
+configuration changes or pruning.
+
 `runs/` is ignored because it contains downloaded metadata, decoded arrays, and
 verbose per-request traces. Each run produces:
 

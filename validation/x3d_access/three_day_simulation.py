@@ -39,7 +39,11 @@ def main():
             result=subprocess.run([str(args.executable.resolve()),str(root/"simulation-config.json")],stdout=log,stderr=log,timeout=600)
         elapsed=time.perf_counter()-start
         if result.returncode:raise RuntimeError("Native simulation failed; see "+str(root/"simulation.log"))
-    finally:server.shutdown();server.server_close()
+    finally:
+        server.shutdown();server.server_close()
+        deadline=time.monotonic()+95
+        while traffic.active and time.monotonic()<deadline:time.sleep(0.05)
+        if traffic.active:raise RuntimeError("Native traffic accounting did not settle")
     after=manifest()
     if before!=after:raise RuntimeError("Forcing manifest changed during simulation")
     snapshots=[json.loads(line) for line in (root/"particles.jsonl").read_text().splitlines()]
