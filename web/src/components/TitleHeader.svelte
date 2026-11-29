@@ -24,7 +24,7 @@
 <header class="workspace-header">
     <div class="identity">
         <img class="logo" src={logo} alt="" width="24" height="24" />
-        <span class="wordmark">DriftMap2D</span><span class="version">v1.0.0</span>
+        <span class="wordmark">DriftMap2D</span><span class="version">v1.0.1</span>
     </div>
     <div class="header-content">
         <div class="workspace-context">
