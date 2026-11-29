@@ -60,6 +60,8 @@
             top: calc(var(--height-header) + var(--spacing-overlay));
             left: auto;
             right: var(--spacing-sm);
+            transform: scale(0.7);
+            transform-origin: top right;
         }
         .visualization-toggle-container.simulation-active {
             display: none;

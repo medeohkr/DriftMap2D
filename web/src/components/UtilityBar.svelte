@@ -5,7 +5,6 @@
         config,
         simulationTimeState,
         releaseConfig,
-        visualization,
         genericOverrides,
         objectOverrides,
         oilOverrides,

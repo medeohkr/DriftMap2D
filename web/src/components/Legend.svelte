@@ -47,6 +47,8 @@
                 --mobile-sidebar-bottom,
                 calc(var(--legend-offset) + 24px)
             );
+            transform: scale(0.7);
+            transform-origin: bottom right;
         }
     }
     .legend-bars {

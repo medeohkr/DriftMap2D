@@ -60,11 +60,15 @@
         >
     </button>
     <button type="button" class="run-button" onclick={performAction}>
-        <svg viewBox="0 0 18 18" aria-hidden="true"
-            >{#if mode === "running"}<path d="M6 4v10M12 4v10" />{:else}<path
-                    d="m6 4 8 5-8 5z"
-                />{/if}</svg
-        >
+        <svg viewBox="0 0 18 18" aria-hidden="true">
+            {#if mode === "results"}
+                <path d="M4 9h10M9 4v10" />
+            {:else if mode === "running"}
+                <path d="M6 4v10M12 4v10" />
+            {:else}
+                <path d="m6 4 8 5-8 5z" />
+            {/if}
+        </svg>
         {actionLabel}
     </button>
     <button
