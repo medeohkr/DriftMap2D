@@ -114,6 +114,12 @@ The local replay is included to make that distinction visible.
 
 ## Artifacts
 
+The full-forecast follow-up is in [FULL_HORIZON_REPORT.md](FULL_HORIZON_REPORT.md).
+`full_horizon.py` retains all 169 hourly samples in every layout, then measures
+24-, 73-, and 169-sample reads using coalescing for all x3d layouts. This removes
+the temporal-cropping advantage of the earlier 73-sample legacy store. The
+current isolated publication workflow runs this full-horizon experiment.
+
 The real-R2 three-day follow-up is documented in [THREE_DAY_REPORT.md](THREE_DAY_REPORT.md).
 `three_day.py` prepares and publishes a bounded immutable experiment prefix and
 compares all 73 hourly samples with the current daily tiles over live HTTP.
