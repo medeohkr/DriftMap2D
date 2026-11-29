@@ -1,0 +1,5 @@
+numpy
+requests
+zstandard
+xarray
+x3d @ git+https://github.com/gauteh/x3d.git@a7987f2e2ce8c182465586466d923cad8b6646f6

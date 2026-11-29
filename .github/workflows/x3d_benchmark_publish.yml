@@ -1,0 +1,48 @@
+name: Publish isolated x3d three-day benchmark
+
+on:
+  push:
+    branches: [x3dBench]
+    paths: [.github/workflows/x3d_benchmark_publish.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: x3d-benchmark-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install pinned experimental reader and publisher
+        run: >-
+          pip install numpy requests zstandard xarray
+          'x3d @ git+https://github.com/medeohkr/x3d.git@708b3963132c7b1f500a0a22f6fff9b8d26534b5'
+          'x3d-publisher @ git+https://github.com/medeohkr/x3d-publisher.git@1d5ccd962b1096d418dbbb9d0d15f3e213d7ccb4'
+      - name: Prepare bounded matching forecast window
+        run: python -u validation/x3d_access/three_day.py prepare
+      - name: Publish only isolated experiment objects
+        env:
+          ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
+          ACCESS_KEY: ${{ secrets.ACCESS_KEY }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+        run: python -u validation/x3d_access/three_day.py publish
+      - name: Record publication and provenance
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: x3d-three-day-publication
+          path: |
+            validation/x3d_access/runs/three_day/publication.json
+            validation/x3d_access/runs/three_day/publish/inventory.json
+            validation/x3d_access/runs/three_day/source.json
+          if-no-files-found: warn

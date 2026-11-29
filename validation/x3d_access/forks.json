@@ -1,0 +1,14 @@
+{
+  "x3d": {
+    "url": "https://github.com/medeohkr/x3d",
+    "branch": "coalescing-bench",
+    "commit": "708b3963132c7b1f500a0a22f6fff9b8d26534b5",
+    "local_path": "validation/x3d_access/forks/x3d"
+  },
+  "x3d-publisher": {
+    "url": "https://github.com/medeohkr/x3d-publisher",
+    "branch": "chunk-layout-bench",
+    "commit": "1d5ccd962b1096d418dbbb9d0d15f3e213d7ccb4",
+    "local_path": "validation/x3d_access/forks/x3d-publisher"
+  }
+}
