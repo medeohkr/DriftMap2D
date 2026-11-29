@@ -114,6 +114,12 @@ The local replay is included to make that distinction visible.
 
 ## Artifacts
 
+The 32-cell candidate is documented in [CHUNK32_REPORT.md](CHUNK32_REPORT.md).
+Use `full_horizon.py prepare --add32` to build only that additional layout and
+`full_horizon.py bench --add32` to measure it alongside fresh readings of all
+existing backends. It uses a separate immutable prefix with identical source
+data; the current upload workflow publishes only this new candidate.
+
 The full-forecast follow-up is in [FULL_HORIZON_REPORT.md](FULL_HORIZON_REPORT.md).
 `full_horizon.py` retains all 169 hourly samples in every layout, then measures
 24-, 73-, and 169-sample reads using coalescing for all x3d layouts. This removes

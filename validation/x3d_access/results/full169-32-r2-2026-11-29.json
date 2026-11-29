@@ -1,0 +1,6729 @@
+{
+  "source": {
+    "source_root": "https://rgw.met.no/079d3efebae2494db2a13c49766989ab:norkyst800m-v3/norkyst800",
+    "run": "20261129T063634Z",
+    "model_run": "2026-11-29T00:00:00Z",
+    "times": [
+      "2026-11-27T00:00:00Z",
+      "2026-11-27T01:00:00Z",
+      "2026-11-27T02:00:00Z",
+      "2026-11-27T03:00:00Z",
+      "2026-11-27T04:00:00Z",
+      "2026-11-27T05:00:00Z",
+      "2026-11-27T06:00:00Z",
+      "2026-11-27T07:00:00Z",
+      "2026-11-27T08:00:00Z",
+      "2026-11-27T09:00:00Z",
+      "2026-11-27T10:00:00Z",
+      "2026-11-27T11:00:00Z",
+      "2026-11-27T12:00:00Z",
+      "2026-11-27T13:00:00Z",
+      "2026-11-27T14:00:00Z",
+      "2026-11-27T15:00:00Z",
+      "2026-11-27T16:00:00Z",
+      "2026-11-27T17:00:00Z",
+      "2026-11-27T18:00:00Z",
+      "2026-11-27T19:00:00Z",
+      "2026-11-27T20:00:00Z",
+      "2026-11-27T21:00:00Z",
+      "2026-11-27T22:00:00Z",
+      "2026-11-27T23:00:00Z",
+      "2026-11-28T00:00:00Z",
+      "2026-11-28T01:00:00Z",
+      "2026-11-28T02:00:00Z",
+      "2026-11-28T03:00:00Z",
+      "2026-11-28T04:00:00Z",
+      "2026-11-28T05:00:00Z",
+      "2026-11-28T06:00:00Z",
+      "2026-11-28T07:00:00Z",
+      "2026-11-28T08:00:00Z",
+      "2026-11-28T09:00:00Z",
+      "2026-11-28T10:00:00Z",
+      "2026-11-28T11:00:00Z",
+      "2026-11-28T12:00:00Z",
+      "2026-11-28T13:00:00Z",
+      "2026-11-28T14:00:00Z",
+      "2026-11-28T15:00:00Z",
+      "2026-11-28T16:00:00Z",
+      "2026-11-28T17:00:00Z",
+      "2026-11-28T18:00:00Z",
+      "2026-11-28T19:00:00Z",
+      "2026-11-28T20:00:00Z",
+      "2026-11-28T21:00:00Z",
+      "2026-11-28T22:00:00Z",
+      "2026-11-28T23:00:00Z",
+      "2026-11-29T00:00:00Z",
+      "2026-11-29T01:00:00Z",
+      "2026-11-29T02:00:00Z",
+      "2026-11-29T03:00:00Z",
+      "2026-11-29T04:00:00Z",
+      "2026-11-29T05:00:00Z",
+      "2026-11-29T06:00:00Z",
+      "2026-11-29T07:00:00Z",
+      "2026-11-29T08:00:00Z",
+      "2026-11-29T09:00:00Z",
+      "2026-11-29T10:00:00Z",
+      "2026-11-29T11:00:00Z",
+      "2026-11-29T12:00:00Z",
+      "2026-11-29T13:00:00Z",
+      "2026-11-29T14:00:00Z",
+      "2026-11-29T15:00:00Z",
+      "2026-11-29T16:00:00Z",
+      "2026-11-29T17:00:00Z",
+      "2026-11-29T18:00:00Z",
+      "2026-11-29T19:00:00Z",
+      "2026-11-29T20:00:00Z",
+      "2026-11-29T21:00:00Z",
+      "2026-11-29T22:00:00Z",
+      "2026-11-29T23:00:00Z",
+      "2026-11-30T00:00:00Z",
+      "2026-11-30T01:00:00Z",
+      "2026-11-30T02:00:00Z",
+      "2026-11-30T03:00:00Z",
+      "2026-11-30T04:00:00Z",
+      "2026-11-30T05:00:00Z",
+      "2026-11-30T06:00:00Z",
+      "2026-11-30T07:00:00Z",
+      "2026-11-30T08:00:00Z",
+      "2026-11-30T09:00:00Z",
+      "2026-11-30T10:00:00Z",
+      "2026-11-30T11:00:00Z",
+      "2026-11-30T12:00:00Z",
+      "2026-11-30T13:00:00Z",
+      "2026-11-30T14:00:00Z",
+      "2026-11-30T15:00:00Z",
+      "2026-11-30T16:00:00Z",
+      "2026-11-30T17:00:00Z",
+      "2026-11-30T18:00:00Z",
+      "2026-11-30T19:00:00Z",
+      "2026-11-30T20:00:00Z",
+      "2026-11-30T21:00:00Z",
+      "2026-11-30T22:00:00Z",
+      "2026-11-30T23:00:00Z",
+      "2026-12-01T00:00:00Z",
+      "2026-12-01T01:00:00Z",
+      "2026-12-01T02:00:00Z",
+      "2026-12-01T03:00:00Z",
+      "2026-12-01T04:00:00Z",
+      "2026-12-01T05:00:00Z",
+      "2026-12-01T06:00:00Z",
+      "2026-12-01T07:00:00Z",
+      "2026-12-01T08:00:00Z",
+      "2026-12-01T09:00:00Z",
+      "2026-12-01T10:00:00Z",
+      "2026-12-01T11:00:00Z",
+      "2026-12-01T12:00:00Z",
+      "2026-12-01T13:00:00Z",
+      "2026-12-01T14:00:00Z",
+      "2026-12-01T15:00:00Z",
+      "2026-12-01T16:00:00Z",
+      "2026-12-01T17:00:00Z",
+      "2026-12-01T18:00:00Z",
+      "2026-12-01T19:00:00Z",
+      "2026-12-01T20:00:00Z",
+      "2026-12-01T21:00:00Z",
+      "2026-12-01T22:00:00Z",
+      "2026-12-01T23:00:00Z",
+      "2026-12-02T00:00:00Z",
+      "2026-12-02T01:00:00Z",
+      "2026-12-02T02:00:00Z",
+      "2026-12-02T03:00:00Z",
+      "2026-12-02T04:00:00Z",
+      "2026-12-02T05:00:00Z",
+      "2026-12-02T06:00:00Z",
+      "2026-12-02T07:00:00Z",
+      "2026-12-02T08:00:00Z",
+      "2026-12-02T09:00:00Z",
+      "2026-12-02T10:00:00Z",
+      "2026-12-02T11:00:00Z",
+      "2026-12-02T12:00:00Z",
+      "2026-12-02T13:00:00Z",
+      "2026-12-02T14:00:00Z",
+      "2026-12-02T15:00:00Z",
+      "2026-12-02T16:00:00Z",
+      "2026-12-02T17:00:00Z",
+      "2026-12-02T18:00:00Z",
+      "2026-12-02T19:00:00Z",
+      "2026-12-02T20:00:00Z",
+      "2026-12-02T21:00:00Z",
+      "2026-12-02T22:00:00Z",
+      "2026-12-02T23:00:00Z",
+      "2026-12-03T00:00:00Z",
+      "2026-12-03T01:00:00Z",
+      "2026-12-03T02:00:00Z",
+      "2026-12-03T03:00:00Z",
+      "2026-12-03T04:00:00Z",
+      "2026-12-03T05:00:00Z",
+      "2026-12-03T06:00:00Z",
+      "2026-12-03T07:00:00Z",
+      "2026-12-03T08:00:00Z",
+      "2026-12-03T09:00:00Z",
+      "2026-12-03T10:00:00Z",
+      "2026-12-03T11:00:00Z",
+      "2026-12-03T12:00:00Z",
+      "2026-12-03T13:00:00Z",
+      "2026-12-03T14:00:00Z",
+      "2026-12-03T15:00:00Z",
+      "2026-12-03T16:00:00Z",
+      "2026-12-03T17:00:00Z",
+      "2026-12-03T18:00:00Z",
+      "2026-12-03T19:00:00Z",
+      "2026-12-03T20:00:00Z",
+      "2026-12-03T21:00:00Z",
+      "2026-12-03T22:00:00Z",
+      "2026-12-03T23:00:00Z",
+      "2026-12-04T00:00:00Z"
+    ],
+    "source_xy_origin": [
+      512,
+      640
+    ],
+    "shape_tyx": [
+      169,
+      256,
+      384
+    ],
+    "scales": {
+      "u_eastward": 0.001,
+      "v_northward": 0.001,
+      "temperature": 0.001,
+      "Uwind_eastward": 0.01,
+      "Vwind_northward": 0.01
+    },
+    "public_root": "https://tiles.driftmap2d.com/experiments/x3d-bench/20261129-full169-32-v1",
+    "scope": "Full 169-hour regional forcing; time-series layouts only"
+  },
+  "repeats": 5,
+  "workers": 4,
+  "cases_xywh": {
+    "aligned": [
+      512,
+      640,
+      60,
+      60
+    ],
+    "cross_boundaries": [
+      565,
+      693,
+      60,
+      60
+    ],
+    "trajectory_corridor": [
+      562,
+      690,
+      274,
+      107
+    ]
+  },
+  "windows_start_count": {
+    "24h_aligned": [
+      48,
+      24
+    ],
+    "24h_offset": [
+      61,
+      24
+    ],
+    "73h": [
+      48,
+      73
+    ],
+    "169h": [
+      0,
+      169
+    ]
+  },
+  "results": [
+    {
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "legacy",
+      "median_ms": 2033.362299989676,
+      "requests": 185,
+      "bytes": 27782515,
+      "cache_status_counts": [
+        {
+          "HIT": 185
+        },
+        {
+          "HIT": 185
+        },
+        {
+          "HIT": 185
+        },
+        {
+          "HIT": 185
+        },
+        {
+          "HIT": 185
+        }
+      ]
+    },
+    {
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "tiles",
+      "median_ms": 497.2530000086408,
+      "requests": 6,
+      "bytes": 8792288,
+      "cache_status_counts": [
+        {
+          "HIT": 6
+        },
+        {
+          "HIT": 6
+        },
+        {
+          "HIT": 6
+        },
+        {
+          "HIT": 6
+        },
+        {
+          "HIT": 6
+        }
+      ]
+    },
+    {
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "24x128x128",
+      "median_ms": 456.9760000013048,
+      "requests": 10,
+      "bytes": 6654408,
+      "cache_status_counts": [
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        }
+      ]
+    },
+    {
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "24x32x32",
+      "median_ms": 3405.2736000012374,
+      "requests": 290,
+      "bytes": 18857539,
+      "cache_status_counts": [
+        {
+          "MISS": 30,
+          "HIT": 260
+        },
+        {
+          "HIT": 290
+        },
+        {
+          "HIT": 290
+        },
+        {
+          "HIT": 290
+        },
+        {
+          "HIT": 290
+        }
+      ]
+    },
+    {
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "24x64x64",
+      "median_ms": 2286.3080999959493,
+      "requests": 105,
+      "bytes": 29671636,
+      "cache_status_counts": [
+        {
+          "HIT": 105
+        },
+        {
+          "HIT": 105
+        },
+        {
+          "HIT": 105
+        },
+        {
+          "HIT": 105
+        },
+        {
+          "HIT": 105
+        }
+      ]
+    },
+    {
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "24x32x32",
+      "median_ms": 451.7898000049172,
+      "requests": 55,
+      "bytes": 4199218,
+      "cache_status_counts": [
+        {
+          "HIT": 55
+        },
+        {
+          "HIT": 55
+        },
+        {
+          "HIT": 55
+        },
+        {
+          "HIT": 55
+        },
+        {
+          "HIT": 55
+        }
+      ]
+    },
+    {
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "tiles",
+      "median_ms": 736.5239999926416,
+      "requests": 8,
+      "bytes": 12003269,
+      "cache_status_counts": [
+        {
+          "HIT": 8
+        },
+        {
+          "HIT": 8
+        },
+        {
+          "HIT": 8
+        },
+        {
+          "HIT": 8
+        },
+        {
+          "HIT": 8
+        }
+      ]
+    },
+    {
+      "case": "aligned",
+      "window": "73h",
+      "layout": "legacy",
+      "median_ms": 285.1488000014797,
+      "requests": 10,
+      "bytes": 3372464,
+      "cache_status_counts": [
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        }
+      ]
+    },
+    {
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "24x32x32",
+      "median_ms": 1005.8427000039956,
+      "requests": 160,
+      "bytes": 9888240,
+      "cache_status_counts": [
+        {
+          "HIT": 160
+        },
+        {
+          "HIT": 160
+        },
+        {
+          "HIT": 160
+        },
+        {
+          "HIT": 160
+        },
+        {
+          "HIT": 160
+        }
+      ]
+    },
+    {
+      "case": "aligned",
+      "window": "73h",
+      "layout": "24x64x64",
+      "median_ms": 138.25779999024235,
+      "requests": 15,
+      "bytes": 1709854,
+      "cache_status_counts": [
+        {
+          "HIT": 15
+        },
+        {
+          "HIT": 15
+        },
+        {
+          "HIT": 15
+        },
+        {
+          "HIT": 15
+        },
+        {
+          "HIT": 15
+        }
+      ]
+    },
+    {
+      "case": "cross_boundaries",
+      "window": "169h",
+      "layout": "24x32x32",
+      "median_ms": 759.2913999978919,
+      "requests": 85,
+      "bytes": 7330253,
+      "cache_status_counts": [
+        {
+          "HIT": 85
+        },
+        {
+          "HIT": 85
+        },
+        {
+          "HIT": 85
+        },
+        {
+          "HIT": 85
+        },
+        {
+          "HIT": 85
+        }
+      ]
+    },
+    {
+      "case": "trajectory_corridor",
+      "window": "169h",
+      "layout": "24x128x128",
+      "median_ms": 4282.58710000955,
+      "requests": 60,
+      "bytes": 67840266,
+      "cache_status_counts": [
+        {
+          "HIT": 60
+        },
+        {
+          "HIT": 60
+        },
+        {
+          "HIT": 60
+        },
+        {
+          "HIT": 60
+        },
+        {
+          "HIT": 60
+        }
+      ]
+    },
+    {
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "24x32x32",
+      "median_ms": 97.87759999744594,
+      "requests": 10,
+      "bytes": 982110,
+      "cache_status_counts": [
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        }
+      ]
+    },
+    {
+      "case": "aligned",
+      "window": "73h",
+      "layout": "tiles",
+      "median_ms": 399.59580000140704,
+      "requests": 3,
+      "bytes": 4910973,
+      "cache_status_counts": [
+        {
+          "HIT": 3
+        },
+        {
+          "HIT": 3
+        },
+        {
+          "HIT": 3
+        },
+        {
+          "HIT": 3
+        },
+        {
+          "HIT": 3
+        }
+      ]
+    },
+    {
+      "case": "trajectory_corridor",
+      "window": "169h",
+      "layout": "24x32x32",
+      "median_ms": 3667.322500012233,
+      "requests": 470,
+      "bytes": 32907162,
+      "cache_status_counts": [
+        {
+          "HIT": 470
+        },
+        {
+          "HIT": 470
+        },
+        {
+          "HIT": 470
+        },
+        {
+          "HIT": 470
+        },
+        {
+          "HIT": 470
+        }
+      ]
+    },
+    {
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "legacy",
+      "median_ms": 233.60229999525473,
+      "requests": 10,
+      "bytes": 3372464,
+      "cache_status_counts": [
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        }
+      ]
+    },
+    {
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "24x128x128",
+      "median_ms": 156.61749998980667,
+      "requests": 10,
+      "bytes": 1827853,
+      "cache_status_counts": [
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        }
+      ]
+    },
+    {
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "tiles",
+      "median_ms": 1520.7960000116145,
+      "requests": 18,
+      "bytes": 25605468,
+      "cache_status_counts": [
+        {
+          "HIT": 18
+        },
+        {
+          "HIT": 18
+        },
+        {
+          "HIT": 18
+        },
+        {
+          "HIT": 18
+        },
+        {
+          "HIT": 18
+        }
+      ]
+    },
+    {
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "24x32x32",
+      "median_ms": 212.53230000729673,
+      "requests": 30,
+      "bytes": 2217719,
+      "cache_status_counts": [
+        {
+          "HIT": 30
+        },
+        {
+          "HIT": 30
+        },
+        {
+          "HIT": 30
+        },
+        {
+          "HIT": 30
+        },
+        {
+          "HIT": 30
+        }
+      ]
+    },
+    {
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "24x128x128",
+      "median_ms": 1376.374500003294,
+      "requests": 60,
+      "bytes": 19957393,
+      "cache_status_counts": [
+        {
+          "HIT": 60
+        },
+        {
+          "HIT": 60
+        },
+        {
+          "HIT": 60
+        },
+        {
+          "HIT": 60
+        },
+        {
+          "HIT": 60
+        }
+      ]
+    },
+    {
+      "case": "aligned",
+      "window": "73h",
+      "layout": "24x128x128",
+      "median_ms": 471.07539999706205,
+      "requests": 10,
+      "bytes": 6654408,
+      "cache_status_counts": [
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        }
+      ]
+    },
+    {
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "24x128x128",
+      "median_ms": 269.91060000727884,
+      "requests": 10,
+      "bytes": 3466604,
+      "cache_status_counts": [
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        }
+      ]
+    },
+    {
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "tiles",
+      "median_ms": 1127.8116999892518,
+      "requests": 12,
+      "bytes": 18153307,
+      "cache_status_counts": [
+        {
+          "HIT": 12
+        },
+        {
+          "HIT": 12
+        },
+        {
+          "HIT": 12
+        },
+        {
+          "HIT": 12
+        },
+        {
+          "HIT": 12
+        }
+      ]
+    },
+    {
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "24x128x128",
+      "median_ms": 2122.860200004652,
+      "requests": 60,
+      "bytes": 38554103,
+      "cache_status_counts": [
+        {
+          "HIT": 60
+        },
+        {
+          "HIT": 60
+        },
+        {
+          "HIT": 60
+        },
+        {
+          "HIT": 60
+        },
+        {
+          "HIT": 60
+        }
+      ]
+    },
+    {
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "24x64x64",
+      "median_ms": 193.57570000283886,
+      "requests": 25,
+      "bytes": 1950745,
+      "cache_status_counts": [
+        {
+          "HIT": 25
+        },
+        {
+          "HIT": 25
+        },
+        {
+          "HIT": 25
+        },
+        {
+          "HIT": 25
+        },
+        {
+          "HIT": 25
+        }
+      ]
+    },
+    {
+      "case": "cross_boundaries",
+      "window": "169h",
+      "layout": "24x128x128",
+      "median_ms": 861.1057999951299,
+      "requests": 10,
+      "bytes": 11727639,
+      "cache_status_counts": [
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        }
+      ]
+    },
+    {
+      "case": "trajectory_corridor",
+      "window": "169h",
+      "layout": "24x64x64",
+      "median_ms": 4402.199400006793,
+      "requests": 165,
+      "bytes": 52054773,
+      "cache_status_counts": [
+        {
+          "HIT": 165
+        },
+        {
+          "HIT": 165
+        },
+        {
+          "HIT": 165
+        },
+        {
+          "HIT": 165
+        },
+        {
+          "HIT": 165
+        }
+      ]
+    },
+    {
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "24x32x32",
+      "median_ms": 868.3837999997195,
+      "requests": 230,
+      "bytes": 5164437,
+      "cache_status_counts": [
+        {
+          "HIT": 230
+        },
+        {
+          "HIT": 230
+        },
+        {
+          "HIT": 230
+        },
+        {
+          "HIT": 230
+        },
+        {
+          "HIT": 230
+        }
+      ]
+    },
+    {
+      "case": "aligned",
+      "window": "169h",
+      "layout": "24x32x32",
+      "median_ms": 228.34089999378193,
+      "requests": 15,
+      "bytes": 3217775,
+      "cache_status_counts": [
+        {
+          "HIT": 15
+        },
+        {
+          "HIT": 15
+        },
+        {
+          "HIT": 15
+        },
+        {
+          "HIT": 15
+        },
+        {
+          "HIT": 15
+        }
+      ]
+    },
+    {
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "24x128x128",
+      "median_ms": 1050.0562000088394,
+      "requests": 60,
+      "bytes": 10382517,
+      "cache_status_counts": [
+        {
+          "HIT": 60
+        },
+        {
+          "HIT": 60
+        },
+        {
+          "HIT": 60
+        },
+        {
+          "HIT": 60
+        },
+        {
+          "HIT": 60
+        }
+      ]
+    },
+    {
+      "case": "aligned",
+      "window": "73h",
+      "layout": "24x32x32",
+      "median_ms": 148.04909999656957,
+      "requests": 15,
+      "bytes": 1838936,
+      "cache_status_counts": [
+        {
+          "HIT": 15
+        },
+        {
+          "HIT": 15
+        },
+        {
+          "HIT": 15
+        },
+        {
+          "HIT": 15
+        },
+        {
+          "HIT": 15
+        }
+      ]
+    },
+    {
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "24x32x32",
+      "median_ms": 231.42969999753404,
+      "requests": 50,
+      "bytes": 1188146,
+      "cache_status_counts": [
+        {
+          "HIT": 50
+        },
+        {
+          "HIT": 50
+        },
+        {
+          "HIT": 50
+        },
+        {
+          "HIT": 50
+        },
+        {
+          "HIT": 50
+        }
+      ]
+    },
+    {
+      "case": "cross_boundaries",
+      "window": "169h",
+      "layout": "legacy",
+      "median_ms": 543.0118000076618,
+      "requests": 40,
+      "bytes": 5250444,
+      "cache_status_counts": [
+        {
+          "HIT": 40
+        },
+        {
+          "HIT": 40
+        },
+        {
+          "HIT": 40
+        },
+        {
+          "HIT": 40
+        },
+        {
+          "HIT": 40
+        }
+      ]
+    },
+    {
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "legacy",
+      "median_ms": 491.62970000179484,
+      "requests": 40,
+      "bytes": 5250444,
+      "cache_status_counts": [
+        {
+          "HIT": 40
+        },
+        {
+          "HIT": 40
+        },
+        {
+          "HIT": 40
+        },
+        {
+          "HIT": 40
+        },
+        {
+          "HIT": 40
+        }
+      ]
+    },
+    {
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "legacy",
+      "median_ms": 283.84709999954794,
+      "requests": 10,
+      "bytes": 3372464,
+      "cache_status_counts": [
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        }
+      ]
+    },
+    {
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "24x32x32",
+      "median_ms": 107.96480000135489,
+      "requests": 25,
+      "bytes": 521185,
+      "cache_status_counts": [
+        {
+          "HIT": 25
+        },
+        {
+          "HIT": 25
+        },
+        {
+          "HIT": 25
+        },
+        {
+          "HIT": 25
+        },
+        {
+          "HIT": 25
+        }
+      ]
+    },
+    {
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "24x128x128",
+      "median_ms": 172.8688000002876,
+      "requests": 10,
+      "bytes": 1827853,
+      "cache_status_counts": [
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        }
+      ]
+    },
+    {
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "24x64x64",
+      "median_ms": 534.6893999958411,
+      "requests": 10,
+      "bytes": 7028180,
+      "cache_status_counts": [
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        }
+      ]
+    },
+    {
+      "case": "aligned",
+      "window": "169h",
+      "layout": "24x128x128",
+      "median_ms": 894.0837999980431,
+      "requests": 10,
+      "bytes": 11727639,
+      "cache_status_counts": [
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        }
+      ]
+    },
+    {
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "tiles",
+      "median_ms": 351.45400000328664,
+      "requests": 2,
+      "bytes": 3206492,
+      "cache_status_counts": [
+        {
+          "HIT": 2
+        },
+        {
+          "HIT": 2
+        },
+        {
+          "HIT": 2
+        },
+        {
+          "HIT": 2
+        },
+        {
+          "HIT": 2
+        }
+      ]
+    },
+    {
+      "case": "aligned",
+      "window": "169h",
+      "layout": "legacy",
+      "median_ms": 216.99780000199098,
+      "requests": 10,
+      "bytes": 3372464,
+      "cache_status_counts": [
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        }
+      ]
+    },
+    {
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "24x64x64",
+      "median_ms": 88.581099989824,
+      "requests": 10,
+      "bytes": 480859,
+      "cache_status_counts": [
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        }
+      ]
+    },
+    {
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "24x64x64",
+      "median_ms": 88.34919999935664,
+      "requests": 10,
+      "bytes": 908433,
+      "cache_status_counts": [
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        }
+      ]
+    },
+    {
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "legacy",
+      "median_ms": 2104.7721000068123,
+      "requests": 185,
+      "bytes": 27782515,
+      "cache_status_counts": [
+        {
+          "HIT": 185
+        },
+        {
+          "HIT": 185
+        },
+        {
+          "HIT": 185
+        },
+        {
+          "HIT": 185
+        },
+        {
+          "HIT": 185
+        }
+      ]
+    },
+    {
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "24x64x64",
+      "median_ms": 230.5855999875348,
+      "requests": 10,
+      "bytes": 3693724,
+      "cache_status_counts": [
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        }
+      ]
+    },
+    {
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "24x128x128",
+      "median_ms": 226.66390000085812,
+      "requests": 10,
+      "bytes": 3466604,
+      "cache_status_counts": [
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        }
+      ]
+    },
+    {
+      "case": "aligned",
+      "window": "169h",
+      "layout": "24x64x64",
+      "median_ms": 258.5563999891747,
+      "requests": 25,
+      "bytes": 2999633,
+      "cache_status_counts": [
+        {
+          "HIT": 25
+        },
+        {
+          "HIT": 25
+        },
+        {
+          "HIT": 25
+        },
+        {
+          "HIT": 25
+        },
+        {
+          "HIT": 25
+        }
+      ]
+    },
+    {
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "legacy",
+      "median_ms": 451.0269000020344,
+      "requests": 40,
+      "bytes": 5250444,
+      "cache_status_counts": [
+        {
+          "HIT": 40
+        },
+        {
+          "HIT": 40
+        },
+        {
+          "HIT": 40
+        },
+        {
+          "HIT": 40
+        },
+        {
+          "HIT": 40
+        }
+      ]
+    },
+    {
+      "case": "trajectory_corridor",
+      "window": "169h",
+      "layout": "legacy",
+      "median_ms": 2476.7090000095777,
+      "requests": 185,
+      "bytes": 27782515,
+      "cache_status_counts": [
+        {
+          "HIT": 185
+        },
+        {
+          "HIT": 185
+        },
+        {
+          "HIT": 185
+        },
+        {
+          "HIT": 185
+        },
+        {
+          "HIT": 185
+        }
+      ]
+    },
+    {
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "tiles",
+      "median_ms": 157.5336999958381,
+      "requests": 1,
+      "bytes": 1650056,
+      "cache_status_counts": [
+        {
+          "HIT": 1
+        },
+        {
+          "HIT": 1
+        },
+        {
+          "HIT": 1
+        },
+        {
+          "HIT": 1
+        },
+        {
+          "HIT": 1
+        }
+      ]
+    },
+    {
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "legacy",
+      "median_ms": 2471.131799989962,
+      "requests": 185,
+      "bytes": 27782515,
+      "cache_status_counts": [
+        {
+          "HIT": 185
+        },
+        {
+          "HIT": 185
+        },
+        {
+          "HIT": 185
+        },
+        {
+          "HIT": 185
+        },
+        {
+          "HIT": 185
+        }
+      ]
+    },
+    {
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "legacy",
+      "median_ms": 494.94240000785794,
+      "requests": 40,
+      "bytes": 5250444,
+      "cache_status_counts": [
+        {
+          "HIT": 40
+        },
+        {
+          "HIT": 40
+        },
+        {
+          "HIT": 40
+        },
+        {
+          "HIT": 40
+        },
+        {
+          "HIT": 40
+        }
+      ]
+    },
+    {
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "tiles",
+      "median_ms": 1244.830900002853,
+      "requests": 12,
+      "bytes": 17009374,
+      "cache_status_counts": [
+        {
+          "HIT": 12
+        },
+        {
+          "HIT": 12
+        },
+        {
+          "HIT": 12
+        },
+        {
+          "HIT": 12
+        },
+        {
+          "HIT": 12
+        }
+      ]
+    },
+    {
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "24x64x64",
+      "median_ms": 1146.1091999954078,
+      "requests": 75,
+      "bytes": 15523122,
+      "cache_status_counts": [
+        {
+          "HIT": 75
+        },
+        {
+          "HIT": 75
+        },
+        {
+          "HIT": 75
+        },
+        {
+          "HIT": 75
+        },
+        {
+          "HIT": 75
+        }
+      ]
+    },
+    {
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "24x64x64",
+      "median_ms": 850.4241000046022,
+      "requests": 120,
+      "bytes": 8077248,
+      "cache_status_counts": [
+        {
+          "HIT": 120
+        },
+        {
+          "HIT": 120
+        },
+        {
+          "HIT": 120
+        },
+        {
+          "HIT": 120
+        },
+        {
+          "HIT": 120
+        }
+      ]
+    },
+    {
+      "case": "cross_boundaries",
+      "window": "169h",
+      "layout": "24x64x64",
+      "median_ms": 854.0749999956461,
+      "requests": 10,
+      "bytes": 12336965,
+      "cache_status_counts": [
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        },
+        {
+          "HIT": 10
+        }
+      ]
+    },
+    {
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "tiles",
+      "median_ms": 368.8722999941092,
+      "requests": 4,
+      "bytes": 6217395,
+      "cache_status_counts": [
+        {
+          "HIT": 4
+        },
+        {
+          "HIT": 4
+        },
+        {
+          "HIT": 4
+        },
+        {
+          "HIT": 4
+        },
+        {
+          "HIT": 4
+        }
+      ]
+    }
+  ],
+  "layout_roots": {
+    "legacy": "https://tiles.driftmap2d.com/experiments/x3d-bench/20261129-full169-v1",
+    "24x64x64": "https://tiles.driftmap2d.com/experiments/x3d-bench/20261129-full169-v1",
+    "24x128x128": "https://tiles.driftmap2d.com/experiments/x3d-bench/20261129-full169-v1",
+    "24x32x32": "https://tiles.driftmap2d.com/experiments/x3d-bench/20261129-full169-32-v1"
+  },
+  "inner_shapes_tyx": {
+    "legacy": null,
+    "24x64x64": [
+      24,
+      64,
+      64
+    ],
+    "24x128x128": [
+      24,
+      128,
+      128
+    ],
+    "24x32x32": [
+      24,
+      32,
+      32
+    ]
+  },
+  "coalescing_gap_bytes": 0,
+  "coalescing_max_bytes": 8388608,
+  "method": "Actual HTTP via shared four-session proxy; metadata excluded; fresh client arrays/index caches per read; CDN state observed, not controlled. All layouts retain all 169 hours. Legacy inner/shard shape (169,16,16)/(169,128,128); custom inner shapes recorded separately, shards (192,128,128). No native x3d simulation integration. NKT1 omitted for 169h because historical daily tiles may have a different source cycle.",
+  "publication_inventory": {
+    "prefix": "experiments/x3d-bench/20261129-full169-32-v1",
+    "objects": [
+      {
+        "path": "24x32x32/Uwind_eastward/c/0/0/0",
+        "bytes": 2186384,
+        "sha256": "245957c681214dc36846fce8a277f4a3ea5a20fac4ee7e0f5adc1ce8ff224823"
+      },
+      {
+        "path": "24x32x32/Uwind_eastward/c/0/0/1",
+        "bytes": 2195330,
+        "sha256": "7f899c5f9c67ddd5fe8181a55d6ac54ea310b34f35b8f6bf307561c930604469"
+      },
+      {
+        "path": "24x32x32/Uwind_eastward/c/0/0/2",
+        "bytes": 1592197,
+        "sha256": "7b5b1befdee75132e89522bb869d956d6a6d9c62ac4c4594a2c34a72b1101d7a"
+      },
+      {
+        "path": "24x32x32/Uwind_eastward/c/0/1/0",
+        "bytes": 1850906,
+        "sha256": "2a8e47ec3fe1dba1cd658c0bd9c2f95e0fc799fb4d3d8831169c446389754922"
+      },
+      {
+        "path": "24x32x32/Uwind_eastward/c/0/1/1",
+        "bytes": 2034987,
+        "sha256": "e93aa082f34d95da4a29d21e5584d53037e0db7b6c114c7442f1833828af4174"
+      },
+      {
+        "path": "24x32x32/Uwind_eastward/c/0/1/2",
+        "bytes": 2197878,
+        "sha256": "55d535a90e89d2d705817498397a8a8c08bda72d1011247086566563a17b0156"
+      },
+      {
+        "path": "24x32x32/Uwind_eastward/zarr.json",
+        "bytes": 1298,
+        "sha256": "7cff49df61db82d62ca58c15991cd5ba39139200024f081a74c5c08db60ecd1d"
+      },
+      {
+        "path": "24x32x32/Vwind_northward/c/0/0/0",
+        "bytes": 2006378,
+        "sha256": "99426c2ff0f0c099c0441c57410ee6bcfa15a4d3a927297871c14fac72d964cf"
+      },
+      {
+        "path": "24x32x32/Vwind_northward/c/0/0/1",
+        "bytes": 2222240,
+        "sha256": "5ffa717b44eb64c0b60cd320ac4f01aa19a440ffb2c464ee6a185ccd15e82d76"
+      },
+      {
+        "path": "24x32x32/Vwind_northward/c/0/0/2",
+        "bytes": 1652822,
+        "sha256": "5d714d7c4ead37c4757d708a720ebce42ffe4906f5d5d05f9c37c4a82c02d187"
+      },
+      {
+        "path": "24x32x32/Vwind_northward/c/0/1/0",
+        "bytes": 1769264,
+        "sha256": "aa91478f940d42b0f6f3bb299b3cb62b63b729e13b18e4f55222a517bf707013"
+      },
+      {
+        "path": "24x32x32/Vwind_northward/c/0/1/1",
+        "bytes": 1961837,
+        "sha256": "612cd1e133e555d17eff0a3ecba0b3557ac3a933576779584f93819b9fdface8"
+      },
+      {
+        "path": "24x32x32/Vwind_northward/c/0/1/2",
+        "bytes": 2224756,
+        "sha256": "84f0ba7d21d9e33af562204df20aa46cd9970df7e100a27be8399cf2250201d4"
+      },
+      {
+        "path": "24x32x32/Vwind_northward/zarr.json",
+        "bytes": 1298,
+        "sha256": "7cff49df61db82d62ca58c15991cd5ba39139200024f081a74c5c08db60ecd1d"
+      },
+      {
+        "path": "24x32x32/temperature/c/0/0/0",
+        "bytes": 2959457,
+        "sha256": "966c1ffbab671a092a05b319ed714fc8f3d4e8078137dcd5544af9cd8f9b9adb"
+      },
+      {
+        "path": "24x32x32/temperature/c/0/0/1",
+        "bytes": 2769735,
+        "sha256": "c8b6d4823fc02083098883dbb1af456989463f54a88cfc9f081ba1b839c242f2"
+      },
+      {
+        "path": "24x32x32/temperature/c/0/0/2",
+        "bytes": 1881711,
+        "sha256": "43b7548ea3721b004b8236de6de1f8a267dc1ab9effa1ad51f070816b228f6c5"
+      },
+      {
+        "path": "24x32x32/temperature/c/0/1/0",
+        "bytes": 2689323,
+        "sha256": "5667493bbdbe47ef51d2924e591c2aa9c4847091d31f072de23c44e86abc040f"
+      },
+      {
+        "path": "24x32x32/temperature/c/0/1/1",
+        "bytes": 3016603,
+        "sha256": "314ce2fade61310164b3b943f9e82562ce89096092f4ec09256ce4aaba9151bc"
+      },
+      {
+        "path": "24x32x32/temperature/c/0/1/2",
+        "bytes": 3053580,
+        "sha256": "bbee01039a084ec15f56a077786068c7f4264f9df51e4981c7bd8ead37042196"
+      },
+      {
+        "path": "24x32x32/temperature/zarr.json",
+        "bytes": 1299,
+        "sha256": "11eacb37dbcd2d07a0f61d3941ff5603f9c529abbfd1a2f0d5870414253c5c26"
+      },
+      {
+        "path": "24x32x32/u_eastward/c/0/0/0",
+        "bytes": 2877737,
+        "sha256": "116ed52f1edc9e6636214c51d33e1dd2886d0ab8ac234bc3ab4f2048bd25fa05"
+      },
+      {
+        "path": "24x32x32/u_eastward/c/0/0/1",
+        "bytes": 2682046,
+        "sha256": "abf250119c77b08872a561554abbd87783fa592f051960a504c4130a7bbbac88"
+      },
+      {
+        "path": "24x32x32/u_eastward/c/0/0/2",
+        "bytes": 1831130,
+        "sha256": "92152d0711dad3b6ef225ad3e1c55e92975a28322f57ec43f52d1b1e3b8470a7"
+      },
+      {
+        "path": "24x32x32/u_eastward/c/0/1/0",
+        "bytes": 2669160,
+        "sha256": "e17351440c42d1253fc8a9e5aa922d2c41edbe5e54bddd6fe5398936b6dfddcc"
+      },
+      {
+        "path": "24x32x32/u_eastward/c/0/1/1",
+        "bytes": 3155717,
+        "sha256": "0cb9f7865f71db8a1f6063a3e7f640c17fa69596b9dc90eb2eb02b0c56c52082"
+      },
+      {
+        "path": "24x32x32/u_eastward/c/0/1/2",
+        "bytes": 3308017,
+        "sha256": "e49270ee5d0090e934954fe73743c0b125346896dd7f6ea19ff492c7390ded86"
+      },
+      {
+        "path": "24x32x32/u_eastward/zarr.json",
+        "bytes": 1299,
+        "sha256": "11eacb37dbcd2d07a0f61d3941ff5603f9c529abbfd1a2f0d5870414253c5c26"
+      },
+      {
+        "path": "24x32x32/v_northward/c/0/0/0",
+        "bytes": 3082254,
+        "sha256": "e012d41d065048591ef85a03c339c8cab50a4e4d21094316134842503c79023f"
+      },
+      {
+        "path": "24x32x32/v_northward/c/0/0/1",
+        "bytes": 2856983,
+        "sha256": "e2c5854b373e84378dfe4e3654a148cdac9fed5bf0e0a03e784e3e117a568079"
+      },
+      {
+        "path": "24x32x32/v_northward/c/0/0/2",
+        "bytes": 1816557,
+        "sha256": "f6a9419e306a9f824f109033419c4605f1d79fb5c09dc2ef4d6fb6f5a0e4a01c"
+      },
+      {
+        "path": "24x32x32/v_northward/c/0/1/0",
+        "bytes": 2692199,
+        "sha256": "4e363d37d43631978a878fae96275fc1b574729fb814f07ccbce1a20c9fbe019"
+      },
+      {
+        "path": "24x32x32/v_northward/c/0/1/1",
+        "bytes": 3223052,
+        "sha256": "6ab193dd15d7e409edb78b410af13b04019db5a9dd0905fba2a49d9479366566"
+      },
+      {
+        "path": "24x32x32/v_northward/c/0/1/2",
+        "bytes": 3293688,
+        "sha256": "d490105b70030073f33fb4b72f976dda5f648d14c7ee5e53c4e9b4e19d763338"
+      },
+      {
+        "path": "24x32x32/v_northward/zarr.json",
+        "bytes": 1299,
+        "sha256": "11eacb37dbcd2d07a0f61d3941ff5603f9c529abbfd1a2f0d5870414253c5c26"
+      },
+      {
+        "path": "24x32x32/zarr.json",
+        "bytes": 9039,
+        "sha256": "5100d1125c786a28111eb05fcb2e863768cf0292971f87f2348b5fad730eb694"
+      },
+      {
+        "path": "source.json",
+        "bytes": 5329,
+        "sha256": "c633d3062a4deaa83bf7a1d8b3e5d219d3b171e3e969cd2b482815446a59bb39"
+      }
+    ]
+  },
+  "trials": [
+    {
+      "repeat": 0,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "legacy",
+      "elapsed_ms": 1671.2922000006074,
+      "requests": 185,
+      "response_body_bytes": 27782515,
+      "range_requests": 185,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 185
+      },
+      "cf_cache_status_counts": {
+        "HIT": 185
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "tiles",
+      "elapsed_ms": 479.063299993868,
+      "requests": 6,
+      "response_body_bytes": 8792288,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 6
+      },
+      "cf_cache_status_counts": {
+        "HIT": 6
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "24x128x128",
+      "elapsed_ms": 456.9760000013048,
+      "requests": 10,
+      "response_body_bytes": 6654408,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "24x32x32",
+      "elapsed_ms": 5333.912399990368,
+      "requests": 290,
+      "response_body_bytes": 18857539,
+      "range_requests": 290,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 290
+      },
+      "cf_cache_status_counts": {
+        "MISS": 30,
+        "HIT": 260
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "24x64x64",
+      "elapsed_ms": 1897.385200005374,
+      "requests": 105,
+      "response_body_bytes": 29671636,
+      "range_requests": 105,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 105
+      },
+      "cf_cache_status_counts": {
+        "HIT": 105
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "24x32x32",
+      "elapsed_ms": 626.1811000003945,
+      "requests": 55,
+      "response_body_bytes": 4199218,
+      "range_requests": 55,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 55
+      },
+      "cf_cache_status_counts": {
+        "HIT": 55
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "tiles",
+      "elapsed_ms": 1012.2907999902964,
+      "requests": 8,
+      "response_body_bytes": 12003269,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 8
+      },
+      "cf_cache_status_counts": {
+        "HIT": 8
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "legacy",
+      "elapsed_ms": 285.1488000014797,
+      "requests": 10,
+      "response_body_bytes": 3372464,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "24x32x32",
+      "elapsed_ms": 907.0417000039015,
+      "requests": 160,
+      "response_body_bytes": 9888240,
+      "range_requests": 160,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 160
+      },
+      "cf_cache_status_counts": {
+        "HIT": 160
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "24x64x64",
+      "elapsed_ms": 157.8462000034051,
+      "requests": 15,
+      "response_body_bytes": 1709854,
+      "range_requests": 15,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 15
+      },
+      "cf_cache_status_counts": {
+        "HIT": 15
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "cross_boundaries",
+      "window": "169h",
+      "layout": "24x32x32",
+      "elapsed_ms": 759.2913999978919,
+      "requests": 85,
+      "response_body_bytes": 7330253,
+      "range_requests": 85,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 85
+      },
+      "cf_cache_status_counts": {
+        "HIT": 85
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "trajectory_corridor",
+      "window": "169h",
+      "layout": "24x128x128",
+      "elapsed_ms": 4205.561900002067,
+      "requests": 60,
+      "response_body_bytes": 67840266,
+      "range_requests": 60,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 60
+      },
+      "cf_cache_status_counts": {
+        "HIT": 60
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "24x32x32",
+      "elapsed_ms": 97.87759999744594,
+      "requests": 10,
+      "response_body_bytes": 982110,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "tiles",
+      "elapsed_ms": 393.82880000630394,
+      "requests": 3,
+      "response_body_bytes": 4910973,
+      "range_requests": 0,
+      "peak_in_flight": 3,
+      "status_counts": {
+        "200": 3
+      },
+      "cf_cache_status_counts": {
+        "HIT": 3
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "trajectory_corridor",
+      "window": "169h",
+      "layout": "24x32x32",
+      "elapsed_ms": 3174.104299992905,
+      "requests": 470,
+      "response_body_bytes": 32907162,
+      "range_requests": 470,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 470
+      },
+      "cf_cache_status_counts": {
+        "HIT": 470
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "legacy",
+      "elapsed_ms": 213.0919999908656,
+      "requests": 10,
+      "response_body_bytes": 3372464,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "24x128x128",
+      "elapsed_ms": 156.61749998980667,
+      "requests": 10,
+      "response_body_bytes": 1827853,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "tiles",
+      "elapsed_ms": 1420.0315000052797,
+      "requests": 18,
+      "response_body_bytes": 25605468,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 18
+      },
+      "cf_cache_status_counts": {
+        "HIT": 18
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "24x32x32",
+      "elapsed_ms": 212.53230000729673,
+      "requests": 30,
+      "response_body_bytes": 2217719,
+      "range_requests": 30,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 30
+      },
+      "cf_cache_status_counts": {
+        "HIT": 30
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "24x128x128",
+      "elapsed_ms": 910.2950000087731,
+      "requests": 60,
+      "response_body_bytes": 19957393,
+      "range_requests": 60,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 60
+      },
+      "cf_cache_status_counts": {
+        "HIT": 60
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "24x128x128",
+      "elapsed_ms": 285.8133999980055,
+      "requests": 10,
+      "response_body_bytes": 6654408,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "24x128x128",
+      "elapsed_ms": 251.35039999440778,
+      "requests": 10,
+      "response_body_bytes": 3466604,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "tiles",
+      "elapsed_ms": 1021.9604000012623,
+      "requests": 12,
+      "response_body_bytes": 18153307,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 12
+      },
+      "cf_cache_status_counts": {
+        "HIT": 12
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "24x128x128",
+      "elapsed_ms": 2101.5907999972114,
+      "requests": 60,
+      "response_body_bytes": 38554103,
+      "range_requests": 60,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 60
+      },
+      "cf_cache_status_counts": {
+        "HIT": 60
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "24x64x64",
+      "elapsed_ms": 199.88650000595953,
+      "requests": 25,
+      "response_body_bytes": 1950745,
+      "range_requests": 25,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 25
+      },
+      "cf_cache_status_counts": {
+        "HIT": 25
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "cross_boundaries",
+      "window": "169h",
+      "layout": "24x128x128",
+      "elapsed_ms": 645.4397000052268,
+      "requests": 10,
+      "response_body_bytes": 11727639,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "trajectory_corridor",
+      "window": "169h",
+      "layout": "24x64x64",
+      "elapsed_ms": 3387.154099997133,
+      "requests": 165,
+      "response_body_bytes": 52054773,
+      "range_requests": 165,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 165
+      },
+      "cf_cache_status_counts": {
+        "HIT": 165
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "24x32x32",
+      "elapsed_ms": 868.3837999997195,
+      "requests": 230,
+      "response_body_bytes": 5164437,
+      "range_requests": 230,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 230
+      },
+      "cf_cache_status_counts": {
+        "HIT": 230
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "aligned",
+      "window": "169h",
+      "layout": "24x32x32",
+      "elapsed_ms": 260.20810000773054,
+      "requests": 15,
+      "response_body_bytes": 3217775,
+      "range_requests": 15,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 15
+      },
+      "cf_cache_status_counts": {
+        "HIT": 15
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "24x128x128",
+      "elapsed_ms": 804.6447999950033,
+      "requests": 60,
+      "response_body_bytes": 10382517,
+      "range_requests": 60,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 60
+      },
+      "cf_cache_status_counts": {
+        "HIT": 60
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "24x32x32",
+      "elapsed_ms": 136.69820000359323,
+      "requests": 15,
+      "response_body_bytes": 1838936,
+      "range_requests": 15,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 15
+      },
+      "cf_cache_status_counts": {
+        "HIT": 15
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "24x32x32",
+      "elapsed_ms": 182.97379999421537,
+      "requests": 50,
+      "response_body_bytes": 1188146,
+      "range_requests": 50,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 50
+      },
+      "cf_cache_status_counts": {
+        "HIT": 50
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "cross_boundaries",
+      "window": "169h",
+      "layout": "legacy",
+      "elapsed_ms": 580.4773999989266,
+      "requests": 40,
+      "response_body_bytes": 5250444,
+      "range_requests": 40,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 40
+      },
+      "cf_cache_status_counts": {
+        "HIT": 40
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "legacy",
+      "elapsed_ms": 541.8080999952508,
+      "requests": 40,
+      "response_body_bytes": 5250444,
+      "range_requests": 40,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 40
+      },
+      "cf_cache_status_counts": {
+        "HIT": 40
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "legacy",
+      "elapsed_ms": 292.0442000031471,
+      "requests": 10,
+      "response_body_bytes": 3372464,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "24x32x32",
+      "elapsed_ms": 133.41370000853203,
+      "requests": 25,
+      "response_body_bytes": 521185,
+      "range_requests": 25,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 25
+      },
+      "cf_cache_status_counts": {
+        "HIT": 25
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "24x128x128",
+      "elapsed_ms": 149.49999999953434,
+      "requests": 10,
+      "response_body_bytes": 1827853,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "24x64x64",
+      "elapsed_ms": 399.42810000502504,
+      "requests": 10,
+      "response_body_bytes": 7028180,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "aligned",
+      "window": "169h",
+      "layout": "24x128x128",
+      "elapsed_ms": 894.0837999980431,
+      "requests": 10,
+      "response_body_bytes": 11727639,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "tiles",
+      "elapsed_ms": 324.951599992346,
+      "requests": 2,
+      "response_body_bytes": 3206492,
+      "range_requests": 0,
+      "peak_in_flight": 2,
+      "status_counts": {
+        "200": 2
+      },
+      "cf_cache_status_counts": {
+        "HIT": 2
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "aligned",
+      "window": "169h",
+      "layout": "legacy",
+      "elapsed_ms": 209.46670000557788,
+      "requests": 10,
+      "response_body_bytes": 3372464,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "24x64x64",
+      "elapsed_ms": 61.4285000046948,
+      "requests": 10,
+      "response_body_bytes": 480859,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "24x64x64",
+      "elapsed_ms": 76.91540000087116,
+      "requests": 10,
+      "response_body_bytes": 908433,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "legacy",
+      "elapsed_ms": 1781.7393000004813,
+      "requests": 185,
+      "response_body_bytes": 27782515,
+      "range_requests": 185,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 185
+      },
+      "cf_cache_status_counts": {
+        "HIT": 185
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "24x64x64",
+      "elapsed_ms": 210.12109999719542,
+      "requests": 10,
+      "response_body_bytes": 3693724,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "24x128x128",
+      "elapsed_ms": 187.98440000682604,
+      "requests": 10,
+      "response_body_bytes": 3466604,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "aligned",
+      "window": "169h",
+      "layout": "24x64x64",
+      "elapsed_ms": 176.0018999921158,
+      "requests": 25,
+      "response_body_bytes": 2999633,
+      "range_requests": 25,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 25
+      },
+      "cf_cache_status_counts": {
+        "HIT": 25
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "legacy",
+      "elapsed_ms": 488.58069999550935,
+      "requests": 40,
+      "response_body_bytes": 5250444,
+      "range_requests": 40,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 40
+      },
+      "cf_cache_status_counts": {
+        "HIT": 40
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "trajectory_corridor",
+      "window": "169h",
+      "layout": "legacy",
+      "elapsed_ms": 2506.3094000070123,
+      "requests": 185,
+      "response_body_bytes": 27782515,
+      "range_requests": 185,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 185
+      },
+      "cf_cache_status_counts": {
+        "HIT": 185
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "tiles",
+      "elapsed_ms": 210.83950001047924,
+      "requests": 1,
+      "response_body_bytes": 1650056,
+      "range_requests": 0,
+      "peak_in_flight": 1,
+      "status_counts": {
+        "200": 1
+      },
+      "cf_cache_status_counts": {
+        "HIT": 1
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "legacy",
+      "elapsed_ms": 2860.2345999970566,
+      "requests": 185,
+      "response_body_bytes": 27782515,
+      "range_requests": 185,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 185
+      },
+      "cf_cache_status_counts": {
+        "HIT": 185
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "legacy",
+      "elapsed_ms": 562.3207000026014,
+      "requests": 40,
+      "response_body_bytes": 5250444,
+      "range_requests": 40,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 40
+      },
+      "cf_cache_status_counts": {
+        "HIT": 40
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "tiles",
+      "elapsed_ms": 1093.6350999982096,
+      "requests": 12,
+      "response_body_bytes": 17009374,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 12
+      },
+      "cf_cache_status_counts": {
+        "HIT": 12
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "24x64x64",
+      "elapsed_ms": 1492.5710999959847,
+      "requests": 75,
+      "response_body_bytes": 15523122,
+      "range_requests": 75,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 75
+      },
+      "cf_cache_status_counts": {
+        "HIT": 75
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "24x64x64",
+      "elapsed_ms": 935.6165999924997,
+      "requests": 120,
+      "response_body_bytes": 8077248,
+      "range_requests": 120,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 120
+      },
+      "cf_cache_status_counts": {
+        "HIT": 120
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "cross_boundaries",
+      "window": "169h",
+      "layout": "24x64x64",
+      "elapsed_ms": 896.6324000066379,
+      "requests": 10,
+      "response_body_bytes": 12336965,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 0,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "tiles",
+      "elapsed_ms": 368.8722999941092,
+      "requests": 4,
+      "response_body_bytes": 6217395,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 4
+      },
+      "cf_cache_status_counts": {
+        "HIT": 4
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "24x128x128",
+      "elapsed_ms": 148.48370000254363,
+      "requests": 10,
+      "response_body_bytes": 1827853,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "aligned",
+      "window": "169h",
+      "layout": "24x128x128",
+      "elapsed_ms": 691.3944999978412,
+      "requests": 10,
+      "response_body_bytes": 11727639,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "legacy",
+      "elapsed_ms": 494.94240000785794,
+      "requests": 40,
+      "response_body_bytes": 5250444,
+      "range_requests": 40,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 40
+      },
+      "cf_cache_status_counts": {
+        "HIT": 40
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "24x32x32",
+      "elapsed_ms": 96.68110001075547,
+      "requests": 10,
+      "response_body_bytes": 982110,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "24x64x64",
+      "elapsed_ms": 1146.1091999954078,
+      "requests": 75,
+      "response_body_bytes": 15523122,
+      "range_requests": 75,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 75
+      },
+      "cf_cache_status_counts": {
+        "HIT": 75
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "24x64x64",
+      "elapsed_ms": 190.7904999970924,
+      "requests": 25,
+      "response_body_bytes": 1950745,
+      "range_requests": 25,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 25
+      },
+      "cf_cache_status_counts": {
+        "HIT": 25
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "trajectory_corridor",
+      "window": "169h",
+      "layout": "24x128x128",
+      "elapsed_ms": 4414.929599995958,
+      "requests": 60,
+      "response_body_bytes": 67840266,
+      "range_requests": 60,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 60
+      },
+      "cf_cache_status_counts": {
+        "HIT": 60
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "legacy",
+      "elapsed_ms": 3071.758999998565,
+      "requests": 185,
+      "response_body_bytes": 27782515,
+      "range_requests": 185,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 185
+      },
+      "cf_cache_status_counts": {
+        "HIT": 185
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "24x64x64",
+      "elapsed_ms": 117.74800000421237,
+      "requests": 10,
+      "response_body_bytes": 908433,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "24x32x32",
+      "elapsed_ms": 1047.9580999963218,
+      "requests": 230,
+      "response_body_bytes": 5164437,
+      "range_requests": 230,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 230
+      },
+      "cf_cache_status_counts": {
+        "HIT": 230
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "24x32x32",
+      "elapsed_ms": 293.88969999854453,
+      "requests": 50,
+      "response_body_bytes": 1188146,
+      "range_requests": 50,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 50
+      },
+      "cf_cache_status_counts": {
+        "HIT": 50
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "legacy",
+      "elapsed_ms": 552.5893999874825,
+      "requests": 40,
+      "response_body_bytes": 5250444,
+      "range_requests": 40,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 40
+      },
+      "cf_cache_status_counts": {
+        "HIT": 40
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "24x128x128",
+      "elapsed_ms": 531.8107000057353,
+      "requests": 10,
+      "response_body_bytes": 6654408,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "24x128x128",
+      "elapsed_ms": 3239.740499993786,
+      "requests": 60,
+      "response_body_bytes": 38554103,
+      "range_requests": 60,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 60
+      },
+      "cf_cache_status_counts": {
+        "HIT": 60
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "24x64x64",
+      "elapsed_ms": 138.25779999024235,
+      "requests": 15,
+      "response_body_bytes": 1709854,
+      "range_requests": 15,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 15
+      },
+      "cf_cache_status_counts": {
+        "HIT": 15
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "tiles",
+      "elapsed_ms": 312.8613000008045,
+      "requests": 3,
+      "response_body_bytes": 4910973,
+      "range_requests": 0,
+      "peak_in_flight": 3,
+      "status_counts": {
+        "200": 3
+      },
+      "cf_cache_status_counts": {
+        "HIT": 3
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "24x128x128",
+      "elapsed_ms": 1452.9088999988744,
+      "requests": 60,
+      "response_body_bytes": 10382517,
+      "range_requests": 60,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 60
+      },
+      "cf_cache_status_counts": {
+        "HIT": 60
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "tiles",
+      "elapsed_ms": 950.8613000070909,
+      "requests": 8,
+      "response_body_bytes": 12003269,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 8
+      },
+      "cf_cache_status_counts": {
+        "HIT": 8
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "cross_boundaries",
+      "window": "169h",
+      "layout": "24x128x128",
+      "elapsed_ms": 1031.880700000329,
+      "requests": 10,
+      "response_body_bytes": 11727639,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "24x32x32",
+      "elapsed_ms": 1859.7404999891296,
+      "requests": 290,
+      "response_body_bytes": 18857539,
+      "range_requests": 290,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 290
+      },
+      "cf_cache_status_counts": {
+        "HIT": 290
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "tiles",
+      "elapsed_ms": 1183.2282000104897,
+      "requests": 12,
+      "response_body_bytes": 17009374,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 12
+      },
+      "cf_cache_status_counts": {
+        "HIT": 12
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "cross_boundaries",
+      "window": "169h",
+      "layout": "24x32x32",
+      "elapsed_ms": 744.9140999960946,
+      "requests": 85,
+      "response_body_bytes": 7330253,
+      "range_requests": 85,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 85
+      },
+      "cf_cache_status_counts": {
+        "HIT": 85
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "24x64x64",
+      "elapsed_ms": 831.8472999962978,
+      "requests": 10,
+      "response_body_bytes": 7028180,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "trajectory_corridor",
+      "window": "169h",
+      "layout": "legacy",
+      "elapsed_ms": 2476.7090000095777,
+      "requests": 185,
+      "response_body_bytes": 27782515,
+      "range_requests": 185,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 185
+      },
+      "cf_cache_status_counts": {
+        "HIT": 185
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "legacy",
+      "elapsed_ms": 2559.787799997139,
+      "requests": 185,
+      "response_body_bytes": 27782515,
+      "range_requests": 185,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 185
+      },
+      "cf_cache_status_counts": {
+        "HIT": 185
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "24x32x32",
+      "elapsed_ms": 102.49010000552516,
+      "requests": 25,
+      "response_body_bytes": 521185,
+      "range_requests": 25,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 25
+      },
+      "cf_cache_status_counts": {
+        "HIT": 25
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "24x32x32",
+      "elapsed_ms": 572.3774000070989,
+      "requests": 55,
+      "response_body_bytes": 4199218,
+      "range_requests": 55,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 55
+      },
+      "cf_cache_status_counts": {
+        "HIT": 55
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "24x32x32",
+      "elapsed_ms": 208.15989999391604,
+      "requests": 15,
+      "response_body_bytes": 1838936,
+      "range_requests": 15,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 15
+      },
+      "cf_cache_status_counts": {
+        "HIT": 15
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "aligned",
+      "window": "169h",
+      "layout": "legacy",
+      "elapsed_ms": 407.4445000005653,
+      "requests": 10,
+      "response_body_bytes": 3372464,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "24x128x128",
+      "elapsed_ms": 339.9885999970138,
+      "requests": 10,
+      "response_body_bytes": 3466604,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "legacy",
+      "elapsed_ms": 282.5250000023516,
+      "requests": 10,
+      "response_body_bytes": 3372464,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "tiles",
+      "elapsed_ms": 190.26339999982156,
+      "requests": 1,
+      "response_body_bytes": 1650056,
+      "range_requests": 0,
+      "peak_in_flight": 1,
+      "status_counts": {
+        "200": 1
+      },
+      "cf_cache_status_counts": {
+        "HIT": 1
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "tiles",
+      "elapsed_ms": 708.9604000066174,
+      "requests": 4,
+      "response_body_bytes": 6217395,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 4
+      },
+      "cf_cache_status_counts": {
+        "HIT": 4
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "24x128x128",
+      "elapsed_ms": 1974.0801000007195,
+      "requests": 60,
+      "response_body_bytes": 19957393,
+      "range_requests": 60,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 60
+      },
+      "cf_cache_status_counts": {
+        "HIT": 60
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "legacy",
+      "elapsed_ms": 294.85020000720397,
+      "requests": 10,
+      "response_body_bytes": 3372464,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "aligned",
+      "window": "169h",
+      "layout": "24x64x64",
+      "elapsed_ms": 258.5563999891747,
+      "requests": 25,
+      "response_body_bytes": 2999633,
+      "range_requests": 25,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 25
+      },
+      "cf_cache_status_counts": {
+        "HIT": 25
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "24x32x32",
+      "elapsed_ms": 1218.9406999968924,
+      "requests": 160,
+      "response_body_bytes": 9888240,
+      "range_requests": 160,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 160
+      },
+      "cf_cache_status_counts": {
+        "HIT": 160
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "24x64x64",
+      "elapsed_ms": 91.41959999396931,
+      "requests": 10,
+      "response_body_bytes": 480859,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "24x64x64",
+      "elapsed_ms": 2289.09140000178,
+      "requests": 105,
+      "response_body_bytes": 29671636,
+      "range_requests": 105,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 105
+      },
+      "cf_cache_status_counts": {
+        "HIT": 105
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "trajectory_corridor",
+      "window": "169h",
+      "layout": "24x32x32",
+      "elapsed_ms": 3291.2705000053393,
+      "requests": 470,
+      "response_body_bytes": 32907162,
+      "range_requests": 470,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 470
+      },
+      "cf_cache_status_counts": {
+        "HIT": 470
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "legacy",
+      "elapsed_ms": 233.60229999525473,
+      "requests": 10,
+      "response_body_bytes": 3372464,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "cross_boundaries",
+      "window": "169h",
+      "layout": "24x64x64",
+      "elapsed_ms": 854.0749999956461,
+      "requests": 10,
+      "response_body_bytes": 12336965,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "cross_boundaries",
+      "window": "169h",
+      "layout": "legacy",
+      "elapsed_ms": 543.0118000076618,
+      "requests": 40,
+      "response_body_bytes": 5250444,
+      "range_requests": 40,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 40
+      },
+      "cf_cache_status_counts": {
+        "HIT": 40
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "tiles",
+      "elapsed_ms": 1378.8750999956392,
+      "requests": 12,
+      "response_body_bytes": 18153307,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 12
+      },
+      "cf_cache_status_counts": {
+        "HIT": 12
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "tiles",
+      "elapsed_ms": 358.1684000091627,
+      "requests": 2,
+      "response_body_bytes": 3206492,
+      "range_requests": 0,
+      "peak_in_flight": 2,
+      "status_counts": {
+        "200": 2
+      },
+      "cf_cache_status_counts": {
+        "HIT": 2
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "trajectory_corridor",
+      "window": "169h",
+      "layout": "24x64x64",
+      "elapsed_ms": 4587.851799995406,
+      "requests": 165,
+      "response_body_bytes": 52054773,
+      "range_requests": 165,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 165
+      },
+      "cf_cache_status_counts": {
+        "HIT": 165
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "24x128x128",
+      "elapsed_ms": 511.52640000509564,
+      "requests": 10,
+      "response_body_bytes": 6654408,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "24x32x32",
+      "elapsed_ms": 219.32340000057593,
+      "requests": 30,
+      "response_body_bytes": 2217719,
+      "range_requests": 30,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 30
+      },
+      "cf_cache_status_counts": {
+        "HIT": 30
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "24x64x64",
+      "elapsed_ms": 864.0078000025824,
+      "requests": 120,
+      "response_body_bytes": 8077248,
+      "range_requests": 120,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 120
+      },
+      "cf_cache_status_counts": {
+        "HIT": 120
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "24x64x64",
+      "elapsed_ms": 336.9883000123082,
+      "requests": 10,
+      "response_body_bytes": 3693724,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "legacy",
+      "elapsed_ms": 415.07869999622926,
+      "requests": 40,
+      "response_body_bytes": 5250444,
+      "range_requests": 40,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 40
+      },
+      "cf_cache_status_counts": {
+        "HIT": 40
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "tiles",
+      "elapsed_ms": 497.2530000086408,
+      "requests": 6,
+      "response_body_bytes": 8792288,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 6
+      },
+      "cf_cache_status_counts": {
+        "HIT": 6
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "aligned",
+      "window": "169h",
+      "layout": "24x32x32",
+      "elapsed_ms": 199.8843999899691,
+      "requests": 15,
+      "response_body_bytes": 3217775,
+      "range_requests": 15,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 15
+      },
+      "cf_cache_status_counts": {
+        "HIT": 15
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "24x128x128",
+      "elapsed_ms": 269.91060000727884,
+      "requests": 10,
+      "response_body_bytes": 3466604,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "tiles",
+      "elapsed_ms": 1741.7907000053674,
+      "requests": 18,
+      "response_body_bytes": 25605468,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 18
+      },
+      "cf_cache_status_counts": {
+        "HIT": 18
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "24x128x128",
+      "elapsed_ms": 243.69359998672735,
+      "requests": 10,
+      "response_body_bytes": 1827853,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "legacy",
+      "elapsed_ms": 1974.4871000002604,
+      "requests": 185,
+      "response_body_bytes": 27782515,
+      "range_requests": 185,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 185
+      },
+      "cf_cache_status_counts": {
+        "HIT": 185
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "24x64x64",
+      "elapsed_ms": 809.7849999903701,
+      "requests": 120,
+      "response_body_bytes": 8077248,
+      "range_requests": 120,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 120
+      },
+      "cf_cache_status_counts": {
+        "HIT": 120
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "24x32x32",
+      "elapsed_ms": 173.9616999984719,
+      "requests": 15,
+      "response_body_bytes": 1838936,
+      "range_requests": 15,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 15
+      },
+      "cf_cache_status_counts": {
+        "HIT": 15
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "24x32x32",
+      "elapsed_ms": 3827.0257999975,
+      "requests": 290,
+      "response_body_bytes": 18857539,
+      "range_requests": 290,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 290
+      },
+      "cf_cache_status_counts": {
+        "HIT": 290
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "24x64x64",
+      "elapsed_ms": 534.6893999958411,
+      "requests": 10,
+      "response_body_bytes": 7028180,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "24x64x64",
+      "elapsed_ms": 154.01189999829512,
+      "requests": 15,
+      "response_body_bytes": 1709854,
+      "range_requests": 15,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 15
+      },
+      "cf_cache_status_counts": {
+        "HIT": 15
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "24x64x64",
+      "elapsed_ms": 230.5855999875348,
+      "requests": 10,
+      "response_body_bytes": 3693724,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "tiles",
+      "elapsed_ms": 157.5336999958381,
+      "requests": 1,
+      "response_body_bytes": 1650056,
+      "range_requests": 0,
+      "peak_in_flight": 1,
+      "status_counts": {
+        "200": 1
+      },
+      "cf_cache_status_counts": {
+        "HIT": 1
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "legacy",
+      "elapsed_ms": 2104.7721000068123,
+      "requests": 185,
+      "response_body_bytes": 27782515,
+      "range_requests": 185,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 185
+      },
+      "cf_cache_status_counts": {
+        "HIT": 185
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "tiles",
+      "elapsed_ms": 1244.830900002853,
+      "requests": 12,
+      "response_body_bytes": 17009374,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 12
+      },
+      "cf_cache_status_counts": {
+        "HIT": 12
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "legacy",
+      "elapsed_ms": 272.60900000692345,
+      "requests": 10,
+      "response_body_bytes": 3372464,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "aligned",
+      "window": "169h",
+      "layout": "24x64x64",
+      "elapsed_ms": 227.80219999549445,
+      "requests": 25,
+      "response_body_bytes": 2999633,
+      "range_requests": 25,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 25
+      },
+      "cf_cache_status_counts": {
+        "HIT": 25
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "cross_boundaries",
+      "window": "169h",
+      "layout": "24x128x128",
+      "elapsed_ms": 712.7538000058848,
+      "requests": 10,
+      "response_body_bytes": 11727639,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "cross_boundaries",
+      "window": "169h",
+      "layout": "legacy",
+      "elapsed_ms": 400.71409998927265,
+      "requests": 40,
+      "response_body_bytes": 5250444,
+      "range_requests": 40,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 40
+      },
+      "cf_cache_status_counts": {
+        "HIT": 40
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "24x128x128",
+      "elapsed_ms": 1136.9168000092031,
+      "requests": 60,
+      "response_body_bytes": 19957393,
+      "range_requests": 60,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 60
+      },
+      "cf_cache_status_counts": {
+        "HIT": 60
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "legacy",
+      "elapsed_ms": 330.60139999724925,
+      "requests": 10,
+      "response_body_bytes": 3372464,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "24x64x64",
+      "elapsed_ms": 168.32690000592265,
+      "requests": 25,
+      "response_body_bytes": 1950745,
+      "range_requests": 25,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 25
+      },
+      "cf_cache_status_counts": {
+        "HIT": 25
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "24x128x128",
+      "elapsed_ms": 2122.860200004652,
+      "requests": 60,
+      "response_body_bytes": 38554103,
+      "range_requests": 60,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 60
+      },
+      "cf_cache_status_counts": {
+        "HIT": 60
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "24x32x32",
+      "elapsed_ms": 130.28130000748206,
+      "requests": 10,
+      "response_body_bytes": 982110,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "24x32x32",
+      "elapsed_ms": 511.61129999672994,
+      "requests": 25,
+      "response_body_bytes": 521185,
+      "range_requests": 25,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 25
+      },
+      "cf_cache_status_counts": {
+        "HIT": 25
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "24x32x32",
+      "elapsed_ms": 826.8089000048349,
+      "requests": 230,
+      "response_body_bytes": 5164437,
+      "range_requests": 230,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 230
+      },
+      "cf_cache_status_counts": {
+        "HIT": 230
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "24x128x128",
+      "elapsed_ms": 510.0516000093194,
+      "requests": 10,
+      "response_body_bytes": 6654408,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "24x128x128",
+      "elapsed_ms": 125.43410000216682,
+      "requests": 10,
+      "response_body_bytes": 1827853,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "24x64x64",
+      "elapsed_ms": 72.31240000692196,
+      "requests": 10,
+      "response_body_bytes": 480859,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "legacy",
+      "elapsed_ms": 361.1721000052057,
+      "requests": 40,
+      "response_body_bytes": 5250444,
+      "range_requests": 40,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 40
+      },
+      "cf_cache_status_counts": {
+        "HIT": 40
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "24x64x64",
+      "elapsed_ms": 1107.2528000077,
+      "requests": 75,
+      "response_body_bytes": 15523122,
+      "range_requests": 75,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 75
+      },
+      "cf_cache_status_counts": {
+        "HIT": 75
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "24x64x64",
+      "elapsed_ms": 88.34919999935664,
+      "requests": 10,
+      "response_body_bytes": 908433,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "tiles",
+      "elapsed_ms": 651.2034000043059,
+      "requests": 8,
+      "response_body_bytes": 12003269,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 8
+      },
+      "cf_cache_status_counts": {
+        "HIT": 8
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "24x32x32",
+      "elapsed_ms": 236.18870000063907,
+      "requests": 50,
+      "response_body_bytes": 1188146,
+      "range_requests": 50,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 50
+      },
+      "cf_cache_status_counts": {
+        "HIT": 50
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "cross_boundaries",
+      "window": "169h",
+      "layout": "24x64x64",
+      "elapsed_ms": 874.8272000084398,
+      "requests": 10,
+      "response_body_bytes": 12336965,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "cross_boundaries",
+      "window": "169h",
+      "layout": "24x32x32",
+      "elapsed_ms": 766.4282999903662,
+      "requests": 85,
+      "response_body_bytes": 7330253,
+      "range_requests": 85,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 85
+      },
+      "cf_cache_status_counts": {
+        "HIT": 85
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "tiles",
+      "elapsed_ms": 459.0396999992663,
+      "requests": 3,
+      "response_body_bytes": 4910973,
+      "range_requests": 0,
+      "peak_in_flight": 3,
+      "status_counts": {
+        "200": 3
+      },
+      "cf_cache_status_counts": {
+        "HIT": 3
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "tiles",
+      "elapsed_ms": 451.9173000007868,
+      "requests": 4,
+      "response_body_bytes": 6217395,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 4
+      },
+      "cf_cache_status_counts": {
+        "HIT": 4
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "tiles",
+      "elapsed_ms": 354.30759999144357,
+      "requests": 2,
+      "response_body_bytes": 3206492,
+      "range_requests": 0,
+      "peak_in_flight": 2,
+      "status_counts": {
+        "200": 2
+      },
+      "cf_cache_status_counts": {
+        "HIT": 2
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "tiles",
+      "elapsed_ms": 1127.8116999892518,
+      "requests": 12,
+      "response_body_bytes": 18153307,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 12
+      },
+      "cf_cache_status_counts": {
+        "HIT": 12
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "aligned",
+      "window": "169h",
+      "layout": "24x128x128",
+      "elapsed_ms": 788.6648999992758,
+      "requests": 10,
+      "response_body_bytes": 11727639,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "24x128x128",
+      "elapsed_ms": 1415.5981999938376,
+      "requests": 60,
+      "response_body_bytes": 10382517,
+      "range_requests": 60,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 60
+      },
+      "cf_cache_status_counts": {
+        "HIT": 60
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "24x32x32",
+      "elapsed_ms": 1185.597500007134,
+      "requests": 160,
+      "response_body_bytes": 9888240,
+      "range_requests": 160,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 160
+      },
+      "cf_cache_status_counts": {
+        "HIT": 160
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "24x128x128",
+      "elapsed_ms": 226.66390000085812,
+      "requests": 10,
+      "response_body_bytes": 3466604,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "aligned",
+      "window": "169h",
+      "layout": "legacy",
+      "elapsed_ms": 216.99780000199098,
+      "requests": 10,
+      "response_body_bytes": 3372464,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "legacy",
+      "elapsed_ms": 392.6610000053188,
+      "requests": 40,
+      "response_body_bytes": 5250444,
+      "range_requests": 40,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 40
+      },
+      "cf_cache_status_counts": {
+        "HIT": 40
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "aligned",
+      "window": "169h",
+      "layout": "24x32x32",
+      "elapsed_ms": 228.34089999378193,
+      "requests": 15,
+      "response_body_bytes": 3217775,
+      "range_requests": 15,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 15
+      },
+      "cf_cache_status_counts": {
+        "HIT": 15
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "legacy",
+      "elapsed_ms": 329.55029999720864,
+      "requests": 10,
+      "response_body_bytes": 3372464,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "tiles",
+      "elapsed_ms": 1759.6870999987004,
+      "requests": 18,
+      "response_body_bytes": 25605468,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 18
+      },
+      "cf_cache_status_counts": {
+        "HIT": 18
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "legacy",
+      "elapsed_ms": 451.0269000020344,
+      "requests": 40,
+      "response_body_bytes": 5250444,
+      "range_requests": 40,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 40
+      },
+      "cf_cache_status_counts": {
+        "HIT": 40
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "24x64x64",
+      "elapsed_ms": 1855.3909999900497,
+      "requests": 105,
+      "response_body_bytes": 29671636,
+      "range_requests": 105,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 105
+      },
+      "cf_cache_status_counts": {
+        "HIT": 105
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "24x128x128",
+      "elapsed_ms": 191.9037999905413,
+      "requests": 10,
+      "response_body_bytes": 1827853,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "trajectory_corridor",
+      "window": "169h",
+      "layout": "24x64x64",
+      "elapsed_ms": 4402.199400006793,
+      "requests": 165,
+      "response_body_bytes": 52054773,
+      "range_requests": 165,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 165
+      },
+      "cf_cache_status_counts": {
+        "HIT": 165
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "24x32x32",
+      "elapsed_ms": 388.7990999937756,
+      "requests": 55,
+      "response_body_bytes": 4199218,
+      "range_requests": 55,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 55
+      },
+      "cf_cache_status_counts": {
+        "HIT": 55
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "tiles",
+      "elapsed_ms": 547.4499999982072,
+      "requests": 6,
+      "response_body_bytes": 8792288,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 6
+      },
+      "cf_cache_status_counts": {
+        "HIT": 6
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "trajectory_corridor",
+      "window": "169h",
+      "layout": "legacy",
+      "elapsed_ms": 2220.1318000006722,
+      "requests": 185,
+      "response_body_bytes": 27782515,
+      "range_requests": 185,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 185
+      },
+      "cf_cache_status_counts": {
+        "HIT": 185
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "trajectory_corridor",
+      "window": "169h",
+      "layout": "24x32x32",
+      "elapsed_ms": 3988.3563999901526,
+      "requests": 470,
+      "response_body_bytes": 32907162,
+      "range_requests": 470,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 470
+      },
+      "cf_cache_status_counts": {
+        "HIT": 470
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "trajectory_corridor",
+      "window": "169h",
+      "layout": "24x128x128",
+      "elapsed_ms": 4696.639499990852,
+      "requests": 60,
+      "response_body_bytes": 67840266,
+      "range_requests": 60,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 60
+      },
+      "cf_cache_status_counts": {
+        "HIT": 60
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "24x128x128",
+      "elapsed_ms": 362.9229999933159,
+      "requests": 10,
+      "response_body_bytes": 3466604,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "legacy",
+      "elapsed_ms": 2471.131799989962,
+      "requests": 185,
+      "response_body_bytes": 27782515,
+      "range_requests": 185,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 185
+      },
+      "cf_cache_status_counts": {
+        "HIT": 185
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "24x128x128",
+      "elapsed_ms": 682.3492999974405,
+      "requests": 10,
+      "response_body_bytes": 6654408,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "24x32x32",
+      "elapsed_ms": 393.439399995259,
+      "requests": 30,
+      "response_body_bytes": 2217719,
+      "range_requests": 30,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 30
+      },
+      "cf_cache_status_counts": {
+        "HIT": 30
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "legacy",
+      "elapsed_ms": 2858.6056000058306,
+      "requests": 185,
+      "response_body_bytes": 27782515,
+      "range_requests": 185,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 185
+      },
+      "cf_cache_status_counts": {
+        "HIT": 185
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "24x64x64",
+      "elapsed_ms": 454.0991999965627,
+      "requests": 10,
+      "response_body_bytes": 7028180,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "24x32x32",
+      "elapsed_ms": 148.04909999656957,
+      "requests": 15,
+      "response_body_bytes": 1838936,
+      "range_requests": 15,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 15
+      },
+      "cf_cache_status_counts": {
+        "HIT": 15
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "tiles",
+      "elapsed_ms": 336.8969000002835,
+      "requests": 4,
+      "response_body_bytes": 6217395,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 4
+      },
+      "cf_cache_status_counts": {
+        "HIT": 4
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "24x128x128",
+      "elapsed_ms": 233.95419999724254,
+      "requests": 10,
+      "response_body_bytes": 3466604,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "24x64x64",
+      "elapsed_ms": 247.47390000266023,
+      "requests": 10,
+      "response_body_bytes": 3693724,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "tiles",
+      "elapsed_ms": 678.7327000056393,
+      "requests": 8,
+      "response_body_bytes": 12003269,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 8
+      },
+      "cf_cache_status_counts": {
+        "HIT": 8
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "24x128x128",
+      "elapsed_ms": 1050.0562000088394,
+      "requests": 60,
+      "response_body_bytes": 10382517,
+      "range_requests": 60,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 60
+      },
+      "cf_cache_status_counts": {
+        "HIT": 60
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "legacy",
+      "elapsed_ms": 453.30149999062996,
+      "requests": 40,
+      "response_body_bytes": 5250444,
+      "range_requests": 40,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 40
+      },
+      "cf_cache_status_counts": {
+        "HIT": 40
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "legacy",
+      "elapsed_ms": 2147.095000007539,
+      "requests": 185,
+      "response_body_bytes": 27782515,
+      "range_requests": 185,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 185
+      },
+      "cf_cache_status_counts": {
+        "HIT": 185
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "tiles",
+      "elapsed_ms": 399.59580000140704,
+      "requests": 3,
+      "response_body_bytes": 4910973,
+      "range_requests": 0,
+      "peak_in_flight": 3,
+      "status_counts": {
+        "200": 3
+      },
+      "cf_cache_status_counts": {
+        "HIT": 3
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "24x32x32",
+      "elapsed_ms": 107.96480000135489,
+      "requests": 25,
+      "response_body_bytes": 521185,
+      "range_requests": 25,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 25
+      },
+      "cf_cache_status_counts": {
+        "HIT": 25
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "legacy",
+      "elapsed_ms": 340.86609999940265,
+      "requests": 10,
+      "response_body_bytes": 3372464,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "24x128x128",
+      "elapsed_ms": 4739.358500009985,
+      "requests": 60,
+      "response_body_bytes": 38554103,
+      "range_requests": 60,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 60
+      },
+      "cf_cache_status_counts": {
+        "HIT": 60
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "24x128x128",
+      "elapsed_ms": 243.15819999901578,
+      "requests": 10,
+      "response_body_bytes": 1827853,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "aligned",
+      "window": "169h",
+      "layout": "24x128x128",
+      "elapsed_ms": 1480.104800008121,
+      "requests": 10,
+      "response_body_bytes": 11727639,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "24x64x64",
+      "elapsed_ms": 319.907900004182,
+      "requests": 25,
+      "response_body_bytes": 1950745,
+      "range_requests": 25,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 25
+      },
+      "cf_cache_status_counts": {
+        "HIT": 25
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "24x32x32",
+      "elapsed_ms": 3405.2736000012374,
+      "requests": 290,
+      "response_body_bytes": 18857539,
+      "range_requests": 290,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 290
+      },
+      "cf_cache_status_counts": {
+        "HIT": 290
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "trajectory_corridor",
+      "window": "169h",
+      "layout": "24x64x64",
+      "elapsed_ms": 3731.1419999896316,
+      "requests": 165,
+      "response_body_bytes": 52054773,
+      "range_requests": 165,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 165
+      },
+      "cf_cache_status_counts": {
+        "HIT": 165
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "24x64x64",
+      "elapsed_ms": 1128.4776999964379,
+      "requests": 75,
+      "response_body_bytes": 15523122,
+      "range_requests": 75,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 75
+      },
+      "cf_cache_status_counts": {
+        "HIT": 75
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "tiles",
+      "elapsed_ms": 1520.7960000116145,
+      "requests": 18,
+      "response_body_bytes": 25605468,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 18
+      },
+      "cf_cache_status_counts": {
+        "HIT": 18
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "cross_boundaries",
+      "window": "169h",
+      "layout": "legacy",
+      "elapsed_ms": 454.46730000548996,
+      "requests": 40,
+      "response_body_bytes": 5250444,
+      "range_requests": 40,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 40
+      },
+      "cf_cache_status_counts": {
+        "HIT": 40
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "legacy",
+      "elapsed_ms": 200.89150000421796,
+      "requests": 10,
+      "response_body_bytes": 3372464,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "aligned",
+      "window": "169h",
+      "layout": "24x32x32",
+      "elapsed_ms": 227.14970000379253,
+      "requests": 15,
+      "response_body_bytes": 3217775,
+      "range_requests": 15,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 15
+      },
+      "cf_cache_status_counts": {
+        "HIT": 15
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "cross_boundaries",
+      "window": "169h",
+      "layout": "24x32x32",
+      "elapsed_ms": 704.6465000021271,
+      "requests": 85,
+      "response_body_bytes": 7330253,
+      "range_requests": 85,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 85
+      },
+      "cf_cache_status_counts": {
+        "HIT": 85
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "tiles",
+      "elapsed_ms": 1259.1056999954162,
+      "requests": 12,
+      "response_body_bytes": 17009374,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 12
+      },
+      "cf_cache_status_counts": {
+        "HIT": 12
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "legacy",
+      "elapsed_ms": 523.7218999973265,
+      "requests": 40,
+      "response_body_bytes": 5250444,
+      "range_requests": 40,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 40
+      },
+      "cf_cache_status_counts": {
+        "HIT": 40
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "legacy",
+      "elapsed_ms": 2562.6923000090756,
+      "requests": 185,
+      "response_body_bytes": 27782515,
+      "range_requests": 185,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 185
+      },
+      "cf_cache_status_counts": {
+        "HIT": 185
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "aligned",
+      "window": "169h",
+      "layout": "24x64x64",
+      "elapsed_ms": 488.0183999921428,
+      "requests": 25,
+      "response_body_bytes": 2999633,
+      "range_requests": 25,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 25
+      },
+      "cf_cache_status_counts": {
+        "HIT": 25
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "tiles",
+      "elapsed_ms": 351.45400000328664,
+      "requests": 2,
+      "response_body_bytes": 3206492,
+      "range_requests": 0,
+      "peak_in_flight": 2,
+      "status_counts": {
+        "200": 2
+      },
+      "cf_cache_status_counts": {
+        "HIT": 2
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "legacy",
+      "elapsed_ms": 2033.362299989676,
+      "requests": 185,
+      "response_body_bytes": 27782515,
+      "range_requests": 185,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 185
+      },
+      "cf_cache_status_counts": {
+        "HIT": 185
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "tiles",
+      "elapsed_ms": 688.904900001944,
+      "requests": 6,
+      "response_body_bytes": 8792288,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 6
+      },
+      "cf_cache_status_counts": {
+        "HIT": 6
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "cross_boundaries",
+      "window": "169h",
+      "layout": "24x128x128",
+      "elapsed_ms": 861.1057999951299,
+      "requests": 10,
+      "response_body_bytes": 11727639,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "24x128x128",
+      "elapsed_ms": 1571.4122999925166,
+      "requests": 60,
+      "response_body_bytes": 19957393,
+      "range_requests": 60,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 60
+      },
+      "cf_cache_status_counts": {
+        "HIT": 60
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "24x32x32",
+      "elapsed_ms": 1005.8427000039956,
+      "requests": 160,
+      "response_body_bytes": 9888240,
+      "range_requests": 160,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 160
+      },
+      "cf_cache_status_counts": {
+        "HIT": 160
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "24x32x32",
+      "elapsed_ms": 195.90389999211766,
+      "requests": 30,
+      "response_body_bytes": 2217719,
+      "range_requests": 30,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 30
+      },
+      "cf_cache_status_counts": {
+        "HIT": 30
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "24x64x64",
+      "elapsed_ms": 850.4241000046022,
+      "requests": 120,
+      "response_body_bytes": 8077248,
+      "range_requests": 120,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 120
+      },
+      "cf_cache_status_counts": {
+        "HIT": 120
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "24x64x64",
+      "elapsed_ms": 82.52209999773186,
+      "requests": 10,
+      "response_body_bytes": 908433,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "tiles",
+      "elapsed_ms": 107.44560000603087,
+      "requests": 1,
+      "response_body_bytes": 1650056,
+      "range_requests": 0,
+      "peak_in_flight": 1,
+      "status_counts": {
+        "200": 1
+      },
+      "cf_cache_status_counts": {
+        "HIT": 1
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "24x128x128",
+      "elapsed_ms": 411.766200006241,
+      "requests": 10,
+      "response_body_bytes": 6654408,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "cross_boundaries",
+      "window": "169h",
+      "layout": "24x64x64",
+      "elapsed_ms": 841.0901000024751,
+      "requests": 10,
+      "response_body_bytes": 12336965,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "24x32x32",
+      "elapsed_ms": 880.4583999881288,
+      "requests": 230,
+      "response_body_bytes": 5164437,
+      "range_requests": 230,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 230
+      },
+      "cf_cache_status_counts": {
+        "HIT": 230
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "tiles",
+      "elapsed_ms": 1407.985899990308,
+      "requests": 12,
+      "response_body_bytes": 18153307,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 12
+      },
+      "cf_cache_status_counts": {
+        "HIT": 12
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "trajectory_corridor",
+      "window": "169h",
+      "layout": "24x32x32",
+      "elapsed_ms": 3667.322500012233,
+      "requests": 470,
+      "response_body_bytes": 32907162,
+      "range_requests": 470,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 470
+      },
+      "cf_cache_status_counts": {
+        "HIT": 470
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "24x32x32",
+      "elapsed_ms": 141.50289999088272,
+      "requests": 10,
+      "response_body_bytes": 982110,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "trajectory_corridor",
+      "window": "169h",
+      "layout": "legacy",
+      "elapsed_ms": 2800.49580000923,
+      "requests": 185,
+      "response_body_bytes": 27782515,
+      "range_requests": 185,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 185
+      },
+      "cf_cache_status_counts": {
+        "HIT": 185
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "24x32x32",
+      "elapsed_ms": 451.7898000049172,
+      "requests": 55,
+      "response_body_bytes": 4199218,
+      "range_requests": 55,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 55
+      },
+      "cf_cache_status_counts": {
+        "HIT": 55
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "24x128x128",
+      "elapsed_ms": 184.78900000627618,
+      "requests": 10,
+      "response_body_bytes": 1827853,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "24x64x64",
+      "elapsed_ms": 88.581099989824,
+      "requests": 10,
+      "response_body_bytes": 480859,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "24x64x64",
+      "elapsed_ms": 2286.3080999959493,
+      "requests": 105,
+      "response_body_bytes": 29671636,
+      "range_requests": 105,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 105
+      },
+      "cf_cache_status_counts": {
+        "HIT": 105
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "legacy",
+      "elapsed_ms": 273.6714999919059,
+      "requests": 10,
+      "response_body_bytes": 3372464,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "24x32x32",
+      "elapsed_ms": 207.97220000531524,
+      "requests": 50,
+      "response_body_bytes": 1188146,
+      "range_requests": 50,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 50
+      },
+      "cf_cache_status_counts": {
+        "HIT": 50
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "legacy",
+      "elapsed_ms": 426.8080000038026,
+      "requests": 40,
+      "response_body_bytes": 5250444,
+      "range_requests": 40,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 40
+      },
+      "cf_cache_status_counts": {
+        "HIT": 40
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "aligned",
+      "window": "169h",
+      "layout": "legacy",
+      "elapsed_ms": 236.73289999715053,
+      "requests": 10,
+      "response_body_bytes": 3372464,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "trajectory_corridor",
+      "window": "169h",
+      "layout": "24x128x128",
+      "elapsed_ms": 4063.6498000094434,
+      "requests": 60,
+      "response_body_bytes": 67840266,
+      "range_requests": 60,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 60
+      },
+      "cf_cache_status_counts": {
+        "HIT": 60
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "24x128x128",
+      "elapsed_ms": 295.75479999766685,
+      "requests": 10,
+      "response_body_bytes": 3466604,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "24x64x64",
+      "elapsed_ms": 129.06939999083988,
+      "requests": 15,
+      "response_body_bytes": 1709854,
+      "range_requests": 15,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 15
+      },
+      "cf_cache_status_counts": {
+        "HIT": 15
+      }
+    },
+    {
+      "repeat": 3,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "24x128x128",
+      "elapsed_ms": 373.61629999941215,
+      "requests": 10,
+      "response_body_bytes": 6654408,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "trajectory_corridor",
+      "window": "169h",
+      "layout": "24x128x128",
+      "elapsed_ms": 4282.58710000955,
+      "requests": 60,
+      "response_body_bytes": 67840266,
+      "range_requests": 60,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 60
+      },
+      "cf_cache_status_counts": {
+        "HIT": 60
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "legacy",
+      "elapsed_ms": 348.16049999790266,
+      "requests": 10,
+      "response_body_bytes": 3372464,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "24x128x128",
+      "elapsed_ms": 471.07539999706205,
+      "requests": 10,
+      "response_body_bytes": 6654408,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "24x64x64",
+      "elapsed_ms": 744.1447000019252,
+      "requests": 120,
+      "response_body_bytes": 8077248,
+      "range_requests": 120,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 120
+      },
+      "cf_cache_status_counts": {
+        "HIT": 120
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "legacy",
+      "elapsed_ms": 2179.7250999952666,
+      "requests": 185,
+      "response_body_bytes": 27782515,
+      "range_requests": 185,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 185
+      },
+      "cf_cache_status_counts": {
+        "HIT": 185
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "24x128x128",
+      "elapsed_ms": 250.75419999484438,
+      "requests": 10,
+      "response_body_bytes": 3466604,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "legacy",
+      "elapsed_ms": 491.62970000179484,
+      "requests": 40,
+      "response_body_bytes": 5250444,
+      "range_requests": 40,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 40
+      },
+      "cf_cache_status_counts": {
+        "HIT": 40
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "legacy",
+      "elapsed_ms": 435.32930000219494,
+      "requests": 40,
+      "response_body_bytes": 5250444,
+      "range_requests": 40,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 40
+      },
+      "cf_cache_status_counts": {
+        "HIT": 40
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "24x32x32",
+      "elapsed_ms": 405.90319999319036,
+      "requests": 55,
+      "response_body_bytes": 4199218,
+      "range_requests": 55,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 55
+      },
+      "cf_cache_status_counts": {
+        "HIT": 55
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "tiles",
+      "elapsed_ms": 270.39470001182053,
+      "requests": 2,
+      "response_body_bytes": 3206492,
+      "range_requests": 0,
+      "peak_in_flight": 2,
+      "status_counts": {
+        "200": 2
+      },
+      "cf_cache_status_counts": {
+        "HIT": 2
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "24x32x32",
+      "elapsed_ms": 860.4960999946343,
+      "requests": 230,
+      "response_body_bytes": 5164437,
+      "range_requests": 230,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 230
+      },
+      "cf_cache_status_counts": {
+        "HIT": 230
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "24x32x32",
+      "elapsed_ms": 93.1750000017928,
+      "requests": 10,
+      "response_body_bytes": 982110,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "24x128x128",
+      "elapsed_ms": 172.8688000002876,
+      "requests": 10,
+      "response_body_bytes": 1827853,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "24x64x64",
+      "elapsed_ms": 193.57570000283886,
+      "requests": 25,
+      "response_body_bytes": 1950745,
+      "range_requests": 25,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 25
+      },
+      "cf_cache_status_counts": {
+        "HIT": 25
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "legacy",
+      "elapsed_ms": 283.84709999954794,
+      "requests": 10,
+      "response_body_bytes": 3372464,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "24x64x64",
+      "elapsed_ms": 1174.9828000029083,
+      "requests": 75,
+      "response_body_bytes": 15523122,
+      "range_requests": 75,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 75
+      },
+      "cf_cache_status_counts": {
+        "HIT": 75
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "legacy",
+      "elapsed_ms": 503.569399996195,
+      "requests": 40,
+      "response_body_bytes": 5250444,
+      "range_requests": 40,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 40
+      },
+      "cf_cache_status_counts": {
+        "HIT": 40
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "24x64x64",
+      "elapsed_ms": 703.7164999928791,
+      "requests": 10,
+      "response_body_bytes": 7028180,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "24x128x128",
+      "elapsed_ms": 1376.374500003294,
+      "requests": 60,
+      "response_body_bytes": 19957393,
+      "range_requests": 60,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 60
+      },
+      "cf_cache_status_counts": {
+        "HIT": 60
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "tiles",
+      "elapsed_ms": 1417.8443999990122,
+      "requests": 12,
+      "response_body_bytes": 17009374,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 12
+      },
+      "cf_cache_status_counts": {
+        "HIT": 12
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "cross_boundaries",
+      "window": "169h",
+      "layout": "24x128x128",
+      "elapsed_ms": 1025.7866000029026,
+      "requests": 10,
+      "response_body_bytes": 11727639,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "24x64x64",
+      "elapsed_ms": 3094.87660000741,
+      "requests": 105,
+      "response_body_bytes": 29671636,
+      "range_requests": 105,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 105
+      },
+      "cf_cache_status_counts": {
+        "HIT": 105
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "cross_boundaries",
+      "window": "169h",
+      "layout": "24x32x32",
+      "elapsed_ms": 897.9820999957155,
+      "requests": 85,
+      "response_body_bytes": 7330253,
+      "range_requests": 85,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 85
+      },
+      "cf_cache_status_counts": {
+        "HIT": 85
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "aligned",
+      "window": "169h",
+      "layout": "24x128x128",
+      "elapsed_ms": 989.7146000002977,
+      "requests": 10,
+      "response_body_bytes": 11727639,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "trajectory_corridor",
+      "window": "169h",
+      "layout": "24x64x64",
+      "elapsed_ms": 4644.700799995917,
+      "requests": 165,
+      "response_body_bytes": 52054773,
+      "range_requests": 165,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 165
+      },
+      "cf_cache_status_counts": {
+        "HIT": 165
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "24x64x64",
+      "elapsed_ms": 94.49310001218691,
+      "requests": 10,
+      "response_body_bytes": 480859,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "cross_boundaries",
+      "window": "169h",
+      "layout": "legacy",
+      "elapsed_ms": 771.1592999985442,
+      "requests": 40,
+      "response_body_bytes": 5250444,
+      "range_requests": 40,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 40
+      },
+      "cf_cache_status_counts": {
+        "HIT": 40
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "aligned",
+      "window": "169h",
+      "layout": "24x64x64",
+      "elapsed_ms": 363.33969999395777,
+      "requests": 25,
+      "response_body_bytes": 2999633,
+      "range_requests": 25,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 25
+      },
+      "cf_cache_status_counts": {
+        "HIT": 25
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "tiles",
+      "elapsed_ms": 451.07280000229366,
+      "requests": 3,
+      "response_body_bytes": 4910973,
+      "range_requests": 0,
+      "peak_in_flight": 3,
+      "status_counts": {
+        "200": 3
+      },
+      "cf_cache_status_counts": {
+        "HIT": 3
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "tiles",
+      "elapsed_ms": 1418.2566999952542,
+      "requests": 18,
+      "response_body_bytes": 25605468,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 18
+      },
+      "cf_cache_status_counts": {
+        "HIT": 18
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "24x64x64",
+      "elapsed_ms": 116.45650000718888,
+      "requests": 10,
+      "response_body_bytes": 908433,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "trajectory_corridor",
+      "window": "169h",
+      "layout": "24x32x32",
+      "elapsed_ms": 3711.7071999964537,
+      "requests": 470,
+      "response_body_bytes": 32907162,
+      "range_requests": 470,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 470
+      },
+      "cf_cache_status_counts": {
+        "HIT": 470
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "24x32x32",
+      "elapsed_ms": 1870.067800002289,
+      "requests": 290,
+      "response_body_bytes": 18857539,
+      "range_requests": 290,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 290
+      },
+      "cf_cache_status_counts": {
+        "HIT": 290
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "trajectory_corridor",
+      "window": "73h",
+      "layout": "24x128x128",
+      "elapsed_ms": 2095.687299995916,
+      "requests": 60,
+      "response_body_bytes": 38554103,
+      "range_requests": 60,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 60
+      },
+      "cf_cache_status_counts": {
+        "HIT": 60
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "24x128x128",
+      "elapsed_ms": 342.60279999580234,
+      "requests": 10,
+      "response_body_bytes": 6654408,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "aligned",
+      "window": "169h",
+      "layout": "24x32x32",
+      "elapsed_ms": 234.7617000050377,
+      "requests": 15,
+      "response_body_bytes": 3217775,
+      "range_requests": 15,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 15
+      },
+      "cf_cache_status_counts": {
+        "HIT": 15
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "24x128x128",
+      "elapsed_ms": 151.82919999642763,
+      "requests": 10,
+      "response_body_bytes": 1827853,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "24x64x64",
+      "elapsed_ms": 221.8767000013031,
+      "requests": 10,
+      "response_body_bytes": 3693724,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "aligned",
+      "window": "24h_offset",
+      "layout": "24x128x128",
+      "elapsed_ms": 185.48080000618938,
+      "requests": 10,
+      "response_body_bytes": 3466604,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "24x32x32",
+      "elapsed_ms": 231.42969999753404,
+      "requests": 50,
+      "response_body_bytes": 1188146,
+      "range_requests": 50,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 50
+      },
+      "cf_cache_status_counts": {
+        "HIT": 50
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "24x128x128",
+      "elapsed_ms": 655.2688000083435,
+      "requests": 60,
+      "response_body_bytes": 10382517,
+      "range_requests": 60,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 60
+      },
+      "cf_cache_status_counts": {
+        "HIT": 60
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "tiles",
+      "elapsed_ms": 351.93030000664294,
+      "requests": 6,
+      "response_body_bytes": 8792288,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 6
+      },
+      "cf_cache_status_counts": {
+        "HIT": 6
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "24x32x32",
+      "elapsed_ms": 860.765999997966,
+      "requests": 160,
+      "response_body_bytes": 9888240,
+      "range_requests": 160,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 160
+      },
+      "cf_cache_status_counts": {
+        "HIT": 160
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "trajectory_corridor",
+      "window": "24h_aligned",
+      "layout": "legacy",
+      "elapsed_ms": 1748.319200007245,
+      "requests": 185,
+      "response_body_bytes": 27782515,
+      "range_requests": 185,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 185
+      },
+      "cf_cache_status_counts": {
+        "HIT": 185
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "trajectory_corridor",
+      "window": "169h",
+      "layout": "legacy",
+      "elapsed_ms": 1581.202499990468,
+      "requests": 185,
+      "response_body_bytes": 27782515,
+      "range_requests": 185,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 185
+      },
+      "cf_cache_status_counts": {
+        "HIT": 185
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "cross_boundaries",
+      "window": "73h",
+      "layout": "tiles",
+      "elapsed_ms": 741.7523000040092,
+      "requests": 12,
+      "response_body_bytes": 18153307,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 12
+      },
+      "cf_cache_status_counts": {
+        "HIT": 12
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "24x32x32",
+      "elapsed_ms": 130.87399999494664,
+      "requests": 15,
+      "response_body_bytes": 1838936,
+      "range_requests": 15,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 15
+      },
+      "cf_cache_status_counts": {
+        "HIT": 15
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "aligned",
+      "window": "73h",
+      "layout": "24x64x64",
+      "elapsed_ms": 116.51769999298267,
+      "requests": 15,
+      "response_body_bytes": 1709854,
+      "range_requests": 15,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 15
+      },
+      "cf_cache_status_counts": {
+        "HIT": 15
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "24x32x32",
+      "elapsed_ms": 90.91449998959433,
+      "requests": 25,
+      "response_body_bytes": 521185,
+      "range_requests": 25,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 25
+      },
+      "cf_cache_status_counts": {
+        "HIT": 25
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "aligned",
+      "window": "169h",
+      "layout": "legacy",
+      "elapsed_ms": 186.57590000657365,
+      "requests": 10,
+      "response_body_bytes": 3372464,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "tiles",
+      "elapsed_ms": 136.8064999987837,
+      "requests": 1,
+      "response_body_bytes": 1650056,
+      "range_requests": 0,
+      "peak_in_flight": 1,
+      "status_counts": {
+        "200": 1
+      },
+      "cf_cache_status_counts": {
+        "HIT": 1
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "aligned",
+      "window": "24h_aligned",
+      "layout": "legacy",
+      "elapsed_ms": 174.59900000540074,
+      "requests": 10,
+      "response_body_bytes": 3372464,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "cross_boundaries",
+      "window": "24h_aligned",
+      "layout": "tiles",
+      "elapsed_ms": 252.4626999947941,
+      "requests": 4,
+      "response_body_bytes": 6217395,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 4
+      },
+      "cf_cache_status_counts": {
+        "HIT": 4
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "24x32x32",
+      "elapsed_ms": 168.350099993404,
+      "requests": 30,
+      "response_body_bytes": 2217719,
+      "range_requests": 30,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 30
+      },
+      "cf_cache_status_counts": {
+        "HIT": 30
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "trajectory_corridor",
+      "window": "24h_offset",
+      "layout": "legacy",
+      "elapsed_ms": 1485.3463000035845,
+      "requests": 185,
+      "response_body_bytes": 27782515,
+      "range_requests": 185,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 185
+      },
+      "cf_cache_status_counts": {
+        "HIT": 185
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "cross_boundaries",
+      "window": "24h_offset",
+      "layout": "tiles",
+      "elapsed_ms": 736.5239999926416,
+      "requests": 8,
+      "response_body_bytes": 12003269,
+      "range_requests": 0,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "200": 8
+      },
+      "cf_cache_status_counts": {
+        "HIT": 8
+      }
+    },
+    {
+      "repeat": 4,
+      "case": "cross_boundaries",
+      "window": "169h",
+      "layout": "24x64x64",
+      "elapsed_ms": 664.2316000070423,
+      "requests": 10,
+      "response_body_bytes": 12336965,
+      "range_requests": 10,
+      "peak_in_flight": 4,
+      "status_counts": {
+        "206": 10
+      },
+      "cf_cache_status_counts": {
+        "HIT": 10
+      }
+    }
+  ]
+}
