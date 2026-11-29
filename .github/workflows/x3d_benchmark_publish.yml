@@ -1,4 +1,4 @@
-name: Publish isolated x3d full-169-hour benchmark
+name: Publish isolated x3d 32-cell full-169-hour benchmark
 
 on:
   push:
@@ -29,20 +29,20 @@ jobs:
           'x3d @ git+https://github.com/medeohkr/x3d.git@708b3963132c7b1f500a0a22f6fff9b8d26534b5'
           'x3d-publisher @ git+https://github.com/medeohkr/x3d-publisher.git@1d5ccd962b1096d418dbbb9d0d15f3e213d7ccb4'
       - name: Prepare bounded matching forecast window
-        run: python -u validation/x3d_access/full_horizon.py prepare
+        run: python -u validation/x3d_access/full_horizon.py prepare --add32
       - name: Publish only isolated experiment objects
         env:
           ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
           ACCESS_KEY: ${{ secrets.ACCESS_KEY }}
           SECRET_KEY: ${{ secrets.SECRET_KEY }}
-        run: python -u validation/x3d_access/full_horizon.py publish
+        run: python -u validation/x3d_access/full_horizon.py publish --add32
       - name: Record publication and provenance
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: x3d-full169-publication
+          name: x3d-full169-32-publication
           path: |
-            validation/x3d_access/runs/full169/publication.json
-            validation/x3d_access/runs/full169/publish/inventory.json
-            validation/x3d_access/runs/full169/source.json
+            validation/x3d_access/runs/full169_32/publication.json
+            validation/x3d_access/runs/full169_32/publish/inventory.json
+            validation/x3d_access/runs/full169_32/source.json
           if-no-files-found: warn
