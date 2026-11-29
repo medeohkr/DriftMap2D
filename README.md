@@ -31,7 +31,7 @@ DriftMap2D currently serves processed tiles from the following global forcing pr
         https://data.marine.copernicus.eu/product/GLOBAL_ANALYSISFORECAST_PHY_001_024/download?dataset=cmems_mod_glo_phy_anfc_merged-uv_PT1H-i_202211
 
     For Wind and Sea Temperature (10u, 10v, skt):
-        - IFS (Integrated Forecasting System). A 6-hourly, 1/4 degree global forecast by ECMWF Open Data.
+        - IFS (Integrated Forecasting System). A 6-hourly, 1/10 degree global forecast by ECMWF Open Data.
         https://www.ecmwf.int/en/forecasts/datasets/open-data
 
 There are plans to support higher-resolution regional forcing models in the future.

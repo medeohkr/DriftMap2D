@@ -269,55 +269,58 @@ fn padded_header_preserves_origins_nans_and_legacy_tiles() {
 
 #[test]
 fn one_cell_halos_interpolate_continuously_across_tile_edges() {
-    let mut loader = GlobalForcing::new("", -180.0, -80.0, UnusedFetcher);
-    for lon_idx in [28, 29] {
-        let origin = (
-            -180.0 + lon_idx as f32 * 10.0 - 1.0 / 12.0,
-            20.0 - 1.0 / 12.0,
-        );
-        let wind_origin = (-180.0 + lon_idx as f32 * 10.0 - 0.25, 19.75);
-        let field = |width: usize, step: f32, origin: (f32, f32)| -> Vec<f32> {
-            (0..width * width)
-                .map(|i| {
-                    (origin.0 + (i % width) as f32 * step) * 0.01
-                        + (origin.1 + (i / width) as f32 * step) * 0.02
-                })
-                .collect()
-        };
-        let currents = field(122, 1.0 / 12.0, origin);
-        let winds = field(42, 0.25, wind_origin);
-        loader.cache.insert(
-            TileKey {
-                lon_idx,
-                lat_idx: 10,
-                day: 1,
-            },
-            RefCell::new(Tile {
-                current_origin: Some(origin),
-                wind_origin: Some(wind_origin),
-                currents: GridData {
-                    width: 122,
-                    height: 122,
-                    sample_count: 1,
-                    fields: [currents.clone(), currents],
+    for (wind_step, wind_width) in [(0.25, 42), (0.1, 102)] {
+        let mut loader = GlobalForcing::new("", -180.0, -80.0, UnusedFetcher);
+        for lon_idx in [28, 29] {
+            let origin = (
+                -180.0 + lon_idx as f32 * 10.0 - 1.0 / 12.0,
+                20.0 - 1.0 / 12.0,
+            );
+            let wind_origin = (-180.0 + lon_idx as f32 * 10.0 - wind_step, 20.0 - wind_step);
+            let field = |width: usize, step: f32, origin: (f32, f32)| -> Vec<f32> {
+                (0..width * width)
+                    .map(|i| {
+                        (origin.0 + (i % width) as f32 * step) * 0.01
+                            + (origin.1 + (i / width) as f32 * step) * 0.02
+                    })
+                    .collect()
+            };
+            let currents = field(122, 1.0 / 12.0, origin);
+            let winds = field(wind_width, wind_step, wind_origin);
+            loader.cache.insert(
+                TileKey {
+                    lon_idx,
+                    lat_idx: 10,
+                    day: 1,
                 },
-                atmosphere: Some(GridData {
-                    width: 42,
-                    height: 42,
-                    sample_count: 1,
-                    fields: [winds.clone(), winds.clone(), winds],
+                RefCell::new(Tile {
+                    current_origin: Some(origin),
+                    wind_step,
+                    wind_origin: Some(wind_origin),
+                    currents: GridData {
+                        width: 122,
+                        height: 122,
+                        sample_count: 1,
+                        fields: [currents.clone(), currents],
+                    },
+                    atmosphere: Some(GridData {
+                        width: wind_width,
+                        height: wind_width,
+                        sample_count: 1,
+                        fields: [winds.clone(), winds.clone(), winds],
+                    }),
                 }),
-            }),
-        );
-    }
-    let positions = [(109.999, 20.01), (110.0, 20.01), (110.001, 20.01)];
-    let values = loader.get_velocities_wind_slice(&positions, 1, 0.0);
-    for ((u, v, wind_u, wind_v), (lon, lat)) in values.into_iter().zip(positions) {
-        let expected = lon * 0.01 + lat * 0.02;
-        assert!((u / meters_per_degree_lon(1.0, lat) - expected).abs() < 1e-6);
-        assert!((v / meters_per_degree_lat(1.0, lat) - expected).abs() < 1e-6);
-        assert!((wind_u - expected).abs() < 1e-6);
-        assert!((wind_v - expected).abs() < 1e-6);
+            );
+        }
+        let positions = [(109.999, 20.01), (110.0, 20.01), (110.001, 20.01)];
+        let values = loader.get_velocities_wind_slice(&positions, 1, 0.0);
+        for ((u, v, wind_u, wind_v), (lon, lat)) in values.into_iter().zip(positions) {
+            let expected = lon * 0.01 + lat * 0.02;
+            assert!((u / meters_per_degree_lon(1.0, lat) - expected).abs() < 1e-6);
+            assert!((v / meters_per_degree_lat(1.0, lat) - expected).abs() < 1e-6);
+            assert!((wind_u - expected).abs() < 1e-6);
+            assert!((wind_v - expected).abs() < 1e-6);
+        }
     }
 }
 
@@ -565,6 +568,7 @@ fn loader_batches_currents_wind_and_sst_into_output_order() {
             },
             RefCell::new(Tile {
                 current_origin: None,
+                wind_step: 0.25,
                 wind_origin: None,
                 currents: GridData {
                     width: 2,
@@ -733,4 +737,69 @@ async fn component_samples_match_tuple_outputs_and_reuse_storage() {
         &mut output,
     );
     assert!(output.components.iter().all(Vec::is_empty));
+}
+
+#[test]
+fn prt4_spacing_is_validated_and_legacy_spacing_is_preserved() {
+    let legacy = counted_global_tile(2, 2);
+    assert_eq!(Tile::parse(&legacy).unwrap().wind_step, 0.25);
+    let mut bytes = legacy.clone();
+    bytes[..4].copy_from_slice(b"PRT4");
+    bytes.splice(20..20, 0.1f32.to_le_bytes());
+    let tile = Tile::parse(&bytes).unwrap();
+    assert_eq!(tile.wind_step, 0.1);
+    assert_eq!(tile.currents.sample_count, 2);
+    assert_eq!(tile.atmosphere.unwrap().fields[0][0], 100.0);
+    for spacing in [0.0, -0.1, f32::NAN, f32::INFINITY, 11.0] {
+        bytes[20..24].copy_from_slice(&spacing.to_le_bytes());
+        assert!(Tile::parse(&bytes).is_err());
+    }
+    for length in 0..24 {
+        assert!(Tile::parse(&bytes[..length]).is_err());
+    }
+}
+
+#[test]
+fn mixed_resolution_dates_sample_wind_and_temperature_at_the_same_location() {
+    let mut loader = GlobalForcing::new("", -180.0, -80.0, UnusedFetcher);
+    for (day, spacing) in [(1, 0.25_f32), (2, 0.1_f32)] {
+        let mut bytes = counted_global_tile(25, 5);
+        if day == 2 {
+            bytes[..4].copy_from_slice(b"PRT4");
+            bytes.splice(20..20, spacing.to_le_bytes());
+        }
+        let mut tile = Tile::parse(&bytes).unwrap();
+        // Linear fields make incorrect spatial or temporal interpolation visible.
+        let grid = tile.atmosphere.as_mut().unwrap();
+        for t in 0..5 {
+            for cell in 0..4 {
+                let value =
+                    (cell % 2) as f32 * spacing + 2.0 * (cell / 2) as f32 * spacing + t as f32;
+                for field in 0..3 {
+                    grid.fields[field][t * 4 + cell] = value + field as f32 * 10.0;
+                }
+            }
+        }
+        loader.cache.insert(
+            TileKey {
+                lon_idx: 18,
+                lat_idx: 8,
+                day,
+            },
+            RefCell::new(tile),
+        );
+    }
+    for day in [1, 2] {
+        let fields = loader.sample_groups(
+            loader.group_positions_slice(&[(0.05, 0.05)], day),
+            1,
+            3.0,
+            false,
+            true,
+            true,
+        );
+        assert!((fields[0][2] - 0.65).abs() < 1e-5);
+        assert!((fields[0][3] - 10.65).abs() < 1e-5);
+        assert!((fields[0][4] - 20.65).abs() < 1e-5);
+    }
 }

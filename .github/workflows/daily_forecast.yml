@@ -40,7 +40,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libgdal-dev
-          pip install numpy xarray boto3 scipy cfgrib netCDF4 copernicusmarine ecmwf-opendata zstandard
+          pip install numpy xarray boto3 scipy cfgrib netCDF4 copernicusmarine zstandard
+          # 0p1 surface-file routing requires a current ECMWF client.
+          pip install --upgrade ecmwf-opendata
       
       - name: Run tile generation
         if: steps.forecast.outputs.ready == 'true'
@@ -50,7 +52,7 @@ jobs:
           SECRET_KEY: ${{ secrets.SECRET_KEY }}
           CMEMS_USER: ${{ secrets.CMEMS_USER }}
           CMEMS_PASS: ${{ secrets.CMEMS_PASS }}
-        run: python -u global_cron.py --check-for-update
+        run: /usr/bin/time -v python -u global_cron.py --check-for-update
       
       - name: Upload logs on failure
         if: failure()

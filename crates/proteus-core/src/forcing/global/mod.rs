@@ -26,7 +26,6 @@ pub struct GlobalForcing<F: TileFetcher> {
     min_lon: f32,
     min_lat: f32,
     step: f32,
-    step_wind: f32,
     tile_size: f32,
     base_url: String,
     fetcher: F,
@@ -70,7 +69,6 @@ impl<F: TileFetcher> GlobalForcing<F> {
             min_lon,
             min_lat,
             step: 1.0 / 12.0,
-            step_wind: 1.0 / 4.0,
             tile_size: 10.0,
             base_url: base_url.trim_end_matches('/').to_string(),
             fetcher,
@@ -183,7 +181,7 @@ impl<F: TileFetcher> GlobalForcing<F> {
                 }
             }
             if want_wind || want_sst {
-                prepare_samples(self.step_wind, tile.wind_origin, samples);
+                prepare_samples(tile.wind_step, tile.wind_origin, samples);
                 if let Some(grid) = &mut tile.atmosphere {
                     let last = (grid.sample_count - 1) as f32;
                     let time = if sample_hour <= last * 6.0 + TIME_EPSILON {

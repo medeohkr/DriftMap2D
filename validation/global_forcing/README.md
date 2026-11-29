@@ -18,17 +18,42 @@ run `python -m unittest discover -s validation/global_forcing` to check hourly
 sample validation and the actual cron writer using synthetic data and a fake
 uploader. no downloads or R2 writes occur.
 
-new global tiles use `PRT3`, followed by four little-endian float32 grid origins
-and a uint32 current sample count. the remaining grid and float16 field layout
-matches `PRT2`. hourly samples start at midnight. full days have 25 samples and
-the final day may have 2–24 samples. a 24-sample tile ends at 23:00 UTC.
+new global tiles use `PRT4`: four little-endian float32 grid origins (current
+longitude/latitude, then wind longitude/latitude), a float32 wind grid spacing
+in degrees, and a uint32 current sample count. the remaining grid and float16
+field layout matches `PRT3`. the header including the surface level is 44 bytes.
+hourly samples start at midnight; full days have 25 samples and a final partial
+day has 2?24 samples. wind and skin temperature share the recorded spacing.
 
-the loader accepts legacy unversioned and `PRT2` tiles with their original
-25-sample assumption. it rejects advances beyond the last available current or
-wind sample and loads both dates for integration stages crossing midnight.
+legacy unversioned, `PRT2`, and `PRT3` tiles retain 0.25-degree atmospheric
+spacing. the engine reads spacing per tile, so old hindcasts and new forecasts
+can coexist, including across midnight. invalid spacing and truncated headers
+are rejected. source time intervals remain hourly currents and six-hourly winds.
 
-deploy the updated CLI and WASM reader before publishing `PRT3` tiles. existing
-tiles remain readable without regeneration.
+deploy the rebuilt CLI/WASM reader before enabling the updated producer on
+main. verify the site still reads existing tiles, then publish the new producer
+and regenerate with `python global_cron.py` (without `--check-for-update`) to
+replace an already published source update. confirm the manifest reports
+`tile_format: PRT4` and `wind_grid_spacing_degrees: 0.1`. older clients cannot
+read PRT4 and need to refresh. existing historical tiles need no regeneration.
+
+ECMWF requests explicitly select IFS `resol="0p1"`, `stream="oper"`,
+`type="fc"`, and `levtype="sfc"` for `10u`, `10v`, and `skt`. the workflow
+upgrades the download client to support 0p1 surface-file routing. both the
+primary ECMWF source and AWS fallback use the same resolution. the cron checks
+the complete requested timeline and global 0.1-degree coordinates before tile
+uploads or retention cleanup. unavailable steps fail the run for a later retry.
+
+only the current day's 2?5 bracketing wind samples are decoded per field, with
+xarray caching disabled. a full day's three float32 atmospheric arrays use
+about 371 MiB (5 ? 1801 ? 3600 ? 3 ? 4 bytes), excluding decoding temporaries,
+current arrays, and upload buffers. the workflow logs actual peak RSS with `/usr/bin/time -v` on each
+Actions run; this is an array-size estimate rather than a measured peak.
+longitudes are normalized to -180?180 before geographic tiling. halos wrap
+at the antimeridian and tolerate floating-point coordinate roundoff.
+
+scheduler timing is unchanged: the producer uses yesterday's 00 UTC run, which
+already accommodates the two-hour additional delay for ECMWF 0.1-degree data.
 
 the cron reads the published SMOC timeline and requests six-hourly ECMWF samples
 through the current endpoint, including the next wind sample when needed for

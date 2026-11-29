@@ -16,13 +16,17 @@ struct Header {
     surface_layer: usize,
     current_origin: Option<(f32, f32)>,
     wind_origin: Option<(f32, f32)>,
+    wind_step: f32,
 }
 
 impl Header {
     fn parse(reader: &mut Reader<'_>) -> Result<Self, String> {
         let (mut current_origin, mut wind_origin, mut sample_count) = (None, None, 25);
-        if reader.starts_with(b"PRT2") || reader.starts_with(b"PRT3") {
-            let counted = reader.take(4)? == b"PRT3";
+        let mut wind_step = 0.25;
+        if reader.starts_with(b"PRT2") || reader.starts_with(b"PRT3") || reader.starts_with(b"PRT4")
+        {
+            let version = reader.take(4)?;
+            let counted = version != b"PRT2";
             let origin = (reader.f32()?, reader.f32()?);
             let wind = (reader.f32()?, reader.f32()?);
             if ![origin.0, origin.1, wind.0, wind.1]
@@ -33,6 +37,12 @@ impl Header {
             }
             current_origin = Some(origin);
             wind_origin = Some(wind);
+            if version == b"PRT4" {
+                wind_step = reader.f32()?;
+                if !wind_step.is_finite() || wind_step <= 0.0 || wind_step > 10.0 {
+                    return Err("invalid global wind grid spacing".into());
+                }
+            }
             if counted {
                 sample_count = reader.u32()?;
             }
@@ -72,6 +82,7 @@ impl Header {
             surface_layer,
             current_origin,
             wind_origin,
+            wind_step,
         })
     }
 }
@@ -108,6 +119,7 @@ impl Tile {
             atmosphere,
             current_origin: header.current_origin,
             wind_origin: header.wind_origin,
+            wind_step: header.wind_step,
         })
     }
 }

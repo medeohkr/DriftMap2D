@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Daily forecast update: download ECMWF once, then SMOC day by day,
+Daily forecast update: download ECMWF once, load winds and SMOC day by day,
 tile immediately, upload to R2.
 
 Temporal interpolation support:
@@ -37,6 +37,7 @@ BUCKET = "driftmap-tiles"
 HINDCAST_DAYS = 7
 SMOC_DATASET = "cmems_mod_glo_phy_anfc_merged-uv_PT1H-i"
 ECMWF_FORECAST_HOURS = 360
+WIND_RESOLUTION = 0.1
 
 TILE_SIZE = 10.0
 N_LON_TILES = 36
@@ -150,19 +151,21 @@ def download_ecmwf(reference, last_current):
     date_str = reference.strftime("%Y-%m-%d")
 
     WIND_DIR.mkdir(parents=True, exist_ok=True)
-    out_file = str(WIND_DIR / f"ecmwf_{date_str.replace('-', '')}_00z.grib2")
+    out_file = str(WIND_DIR / f"ecmwf_{date_str.replace('-', '')}_00z_0p1.grib2")
 
     print(f"📡 Downloading ECMWF forecast (initialized {date_str})...")
 
     for source in ["ecmwf", "aws"]:
         try:
-            client = Client(source=source)
+            Path(out_file).unlink(missing_ok=True)
+            client = Client(source=source, model="ifs", resol="0p1")
             client.retrieve(
                 date=date_str,
                 time="00",
                 step=ecmwf_steps(reference, last_current),
                 param=["10u", "10v", "skt"],
                 target=out_file,
+                stream="oper",
                 type="fc",
                 levtype="sfc",
             )
@@ -222,7 +225,7 @@ def halo_indices(coords, lower, upper, periodic=False):
     size = len(coords)
     if periodic and np.isclose(coords[-1] - coords[0], 360.0, rtol=0, atol=1e-4):
         size -= 1
-    core = np.flatnonzero((coords[:size] >= lower) & (coords[:size] < upper))
+    core = np.flatnonzero((coords[:size] >= lower - 1e-6) & (coords[:size] < upper - 1e-6))
     if not len(core):
         return core, 0.0
     first, last = int(core[0]) - 1, int(core[-1]) + 1
@@ -247,12 +250,50 @@ def current_sample_count(times, date):
     return len(times)
 
 
-def encode_tile_header(current_origin, wind_origin, n_lon, n_lat, n_hours):
+def encode_tile_header(current_origin, wind_origin, n_lon, n_lat, n_hours, wind_step):
     """encode padded origins and the actual hourly sample count."""
     if n_lon < 2 or n_lat < 2 or not 2 <= n_hours <= SMOC_HOURS_PER_DAY:
         raise ValueError('invalid global tile dimensions or sample count')
-    return b'PRT3' + struct.pack('<ffffIIIIf', *current_origin, *wind_origin,
+    if not np.isfinite(wind_step) or not 0 < wind_step <= TILE_SIZE:
+        raise ValueError('invalid wind grid spacing')
+    return b'PRT4' + struct.pack('<fffffIIIIf', *current_origin, *wind_origin, wind_step,
                                 n_hours, n_lon, n_lat, 1, 0.0)
+
+
+def validate_wind_dataset(dataset, reference, last_current):
+    """Validate every requested step and field/grid metadata before publication."""
+    times = dataset['valid_time'].values.astype('datetime64[s]')
+    expected = np.datetime64(reference, 's') + np.array(ecmwf_steps(reference, last_current)) * np.timedelta64(1, 'h')
+    if not np.array_equal(times, expected):
+        raise ValueError('ECMWF does not cover every requested six-hourly forecast step')
+    lons = np.sort((dataset.longitude.values + 180) % 360 - 180)
+    lats = dataset.latitude.values
+    if (len(lons) != 3600 or len(lats) != 1801
+            or not np.allclose(np.diff(lons), WIND_RESOLUTION, rtol=0, atol=1e-4)
+            or not np.allclose(np.diff(lats), -WIND_RESOLUTION, rtol=0, atol=1e-4)
+            or not np.isclose(lons[0], -180) or not np.isclose(lats[0], 90)
+            or not np.isclose(lats[-1], -90)):
+        raise ValueError('expected a global 0.1 degree ECMWF grid')
+    for name in ['u10', 'v10', 'skt']:
+        field = dataset[name]
+        if field.dims != ('step', 'latitude', 'longitude') or field.shape != (len(times), len(lats), len(lons)):
+            raise ValueError(f'invalid ECMWF field dimensions: {name}')
+    return times
+
+
+def load_wind_day(dataset, reference, date, n_hours):
+    """Decode at most five steps per field, rather than the complete forecast."""
+    start = (date - reference).days * WIND_STEPS_PER_SMOC_DAY
+    count = math.ceil((n_hours - 1) / WIND_STEP_HOURS) + 1
+    day = dataset.isel(step=slice(start, start + count))
+    day = day.assign_coords(longitude=(day.longitude + 180) % 360 - 180).sortby('longitude')
+    return {
+        'u_wind': day['u10'].values.astype(np.float32, copy=False),
+        'v_wind': day['v10'].values.astype(np.float32, copy=False),
+        'sst': day['skt'].values.astype(np.float32, copy=False),
+        'lons': day.longitude.values, 'lats': day.latitude.values,
+        'reference_date': date, 'wind_step': WIND_RESOLUTION,
+    }
 
 
 def tile_and_upload_day(date, wind_file, wind_data_cache, expected_times=None):
@@ -264,9 +305,9 @@ def tile_and_upload_day(date, wind_file, wind_data_cache, expected_times=None):
         global ECMWF timeline.
 
     Zstandard level 3 wraps the complete tile without changing its .bin URL.
-    Decompressed tile binary layout version 3:
-      [PRT3][float32 current_lon_origin][float32 current_lat_origin]
-        [float32 wind_lon_origin][float32 wind_lat_origin][uint32 n_hours]
+    Decompressed tile binary layout version 4:
+      [PRT4][float32 current_lon_origin][float32 current_lat_origin]
+        [float32 wind_lon_origin][float32 wind_lat_origin][float32 wind_step][uint32 n_hours]
       Each grid includes a one-cell halo where source data is available.
       [uint32 n_lon][uint32 n_lat][uint32 n_levels][float32 level]
         n_hours * (n_lat*n_lon float16 u, n_lat*n_lon float16 v)
@@ -359,7 +400,8 @@ def tile_and_upload_day(date, wind_file, wind_data_cache, expected_times=None):
                 with io.BytesIO() as f:
                     f.write(encode_tile_header(
                         (current_lon_origin, current_lat_origin),
-                        (wind_lon_origin, wind_lat_origin), len(lon_idx), len(lat_idx), n_hours))
+                        (wind_lon_origin, wind_lat_origin), len(lon_idx), len(lat_idx), n_hours,
+                        wind_data_cache['wind_step']))
 
                     # current slices follow the sample count in the header
                     for h in range(n_hours):
@@ -442,10 +484,6 @@ def main():
     print(f"🌊 Daily tile update: {datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')}")
     print(f"{'='*60}")
 
-    # Delete oldest day from R2
-    print("\n🗑️  Step 1: Removing days outside rolling window...")
-    delete_oldest_day()
-
     # Prepare directories
     TILES_DIR.mkdir(parents=True, exist_ok=True)
     NC_DIR.mkdir(parents=True, exist_ok=True)
@@ -465,51 +503,29 @@ def main():
         print("  ❌ Failed to get ECMWF data. Exiting.")
         sys.exit(1)
 
-    # Step 3: Load wind data
-    print("\n📂 Step 3: Loading ECMWF data into memory...")
-    ds_wind = xr.open_dataset(wind_file, engine="cfgrib")
-    u_wind_global = ds_wind['u10'].values
-    v_wind_global = ds_wind['v10'].values
-    sst_global = ds_wind['skt'].values
-    wind_lons = ds_wind['longitude'].values
-    wind_lats = ds_wind['latitude'].values
-    wind_times = ds_wind['valid_time'].values.astype('datetime64[s]')
-    expected_wind_times = np.datetime64(reference, 's') + np.arange(len(wind_times)) * np.timedelta64(WIND_STEP_HOURS, 'h')
-    if len(wind_times) < 2 or not np.array_equal(wind_times, expected_wind_times):
-        raise ValueError('wind samples must be six-hourly and start at the selected initialization')
-    if u_wind_global.shape != v_wind_global.shape or u_wind_global.shape != sst_global.shape or u_wind_global.shape[0] != len(wind_times):
-        raise ValueError('wind fields do not match the forecast timeline')
-
-    wind_data_cache = {
-        'u_wind': u_wind_global,
-        'v_wind': v_wind_global,
-        'sst': sst_global,
-        'lons': wind_lons,
-        'lats': wind_lats,
-        'reference_date': reference,
-    }
-    ds_wind.close()
-    print(f"  ✅ Wind data loaded: {u_wind_global.shape[0]} steps, {len(wind_lats)} lat, {len(wind_lons)} lon")
-
-    # Step 4: Process each day
-    wind_end = datetime.utcfromtimestamp(int(wind_times[-1].astype('int64')))
-    windows = list(forecast_windows(times, reference, wind_end))
-
+    # Validate the complete requested timeline before writing any forecast tiles.
+    # cache=False prevents xarray retaining decoded days across iterations.
     total_tiles = 0
-    print(f"\n📡 Step 4: Processing {len(windows)} days through {windows[-1][1][-1]} UTC...")
-
-    for day_offset, (day_date, samples) in enumerate(windows):
-        print(f"\n  Day {day_offset+1}/{len(windows)}: {day_date.date()}")
-
-        nc_file = download_smoc_day(day_date, datetime.utcfromtimestamp(int(samples[-1].astype('int64'))))
-        if not nc_file:
-            raise RuntimeError(f'SMOC download failed for {day_date.date()}')
-        tiles = tile_and_upload_day(day_date, wind_file, wind_data_cache, samples)
-        total_tiles += tiles
-        print(f"    Cumulative tiles: {total_tiles}")
+    with xr.open_dataset(wind_file, engine="cfgrib", cache=False,
+                         backend_kwargs={"indexpath": ""}) as ds_wind:
+        wind_times = validate_wind_dataset(ds_wind, reference, last_current)
+        wind_end = datetime.utcfromtimestamp(int(wind_times[-1].astype('int64')))
+        windows = list(forecast_windows(times, reference, wind_end))
+        delete_oldest_day()
+        print(f"Processing {len(windows)} days through {windows[-1][1][-1]} UTC...")
+        for day_date, samples in windows:
+            wind_data_cache = load_wind_day(ds_wind, reference, day_date, len(samples))
+            nc_file = download_smoc_day(day_date, datetime.utcfromtimestamp(int(samples[-1].astype('int64'))))
+            if not nc_file:
+                raise RuntimeError(f'SMOC download failed for {day_date.date()}')
+            total_tiles += tile_and_upload_day(day_date, wind_file, wind_data_cache, samples)
+            del wind_data_cache
+            print(f"Cumulative tiles: {total_tiles}")
 
     manifest = {
         'schema_version': 1,
+        'tile_format': 'PRT4',
+        'wind_grid_spacing_degrees': WIND_RESOLUTION,
         'source_update': source_update,
         'wind_forecast_reference_time': reference.isoformat() + 'Z',
         'generated_at': datetime.utcnow().isoformat(timespec='seconds') + 'Z',
