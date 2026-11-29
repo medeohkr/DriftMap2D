@@ -119,6 +119,10 @@ def forwarding_server(roots, traffic):
                 self.end_headers()
                 self.wfile.write(body)
                 self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                # The native engine cancels speculative prefetches on exit. The
+                # upstream body was already downloaded and remains traffic.
+                row["client_disconnected"] = True
             except Exception as error:
                 body = str(error).encode()
                 row = {"path": self.path, "range": byte_range, "status": 502,

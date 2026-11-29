@@ -25,9 +25,10 @@ from r2_calibrated import check_tiles
 
 RUN = "20261129T063634Z"
 START = "2026-11-29T00:00:00Z"
-PREFIX = "experiments/x3d-bench/20261129-three-day-v1"
+PREFIX = "experiments/x3d-bench/20261129-three-day-v2"
 PUBLIC = "https://tiles.driftmap2d.com/" + PREFIX
-ORIGIN = (448, 576)
+ORIGIN = (512, 640)
+SHAPE = (73, 256, 384)
 LAYOUTS = {"legacy": None, "24x64x64": (24, 64, 64), "24x128x128": (24, 128, 128)}
 CASES = {"interior": (520, 650), "cross_boundaries": (565, 693)}
 
@@ -62,7 +63,7 @@ def prepare(root):
     if len(times) != 73 or np.any(np.diff(stamps) != 3600):
         raise RuntimeError("Need 73 contiguous hourly samples")
     info = {"source_root": X3D_ROOT, "run": RUN, "model_run": START,
-            "times": times, "source_xy_origin": list(ORIGIN), "shape_tyx": [73, 256, 256],
+            "times": times, "source_xy_origin": list(ORIGIN), "shape_tyx": list(SHAPE),
             "scales": run.info["scales"], "public_root": PUBLIC,
             "scope": "Regional 72-hour forcing data; no landmask or production x3d engine integration"}
     archive = root / "source.npz"
@@ -78,7 +79,7 @@ def prepare(root):
             array = Array(Store(run.layout_location("ts")), variable, json.dumps(node),
                           scale_factor=node["attributes"]["scale_factor"], fill_value=-32768)
             values[variable] = np.asarray(array.read_raw([(start,start+73,1),
-                (ORIGIN[1],ORIGIN[1]+256,1),(ORIGIN[0],ORIGIN[0]+256,1)])).view(np.float32).reshape(73,256,256)
+                (ORIGIN[1],ORIGIN[1]+SHAPE[1],1),(ORIGIN[0],ORIGIN[0]+SHAPE[2],1)])).view(np.float32).reshape(SHAPE)
             print("Acquired", variable, flush=True)
         np.savez(archive, **values)
         dump(root/"source.json", info)
@@ -224,7 +225,7 @@ def bench(root, repeats):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("mode",choices=("prepare","publish","bench"))
-    p.add_argument("--output",type=Path,default=Path(__file__).parent/"runs/three_day")
+    p.add_argument("--output",type=Path,default=Path(__file__).parent/"runs/three_day_v2")
     p.add_argument("--repeats",type=int,default=5)
     a=p.parse_args()
     if a.repeats<1:p.error("repeats must be positive")

@@ -42,7 +42,7 @@ jobs:
         with:
           name: x3d-three-day-publication
           path: |
-            validation/x3d_access/runs/three_day/publication.json
-            validation/x3d_access/runs/three_day/publish/inventory.json
-            validation/x3d_access/runs/three_day/source.json
+            validation/x3d_access/runs/three_day_v2/publication.json
+            validation/x3d_access/runs/three_day_v2/publish/inventory.json
+            validation/x3d_access/runs/three_day_v2/source.json
           if-no-files-found: warn
