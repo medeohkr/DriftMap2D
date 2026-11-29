@@ -42,6 +42,7 @@ void main() {
 const FRAGMENT_SHADER = `#version 300 es
 precision highp float;
 uniform vec3 u_color;
+uniform float u_opacity;
 uniform float u_radius;
 uniform float u_antialias;
 uniform vec2 u_world_limits;
@@ -50,7 +51,7 @@ in float v_world_x;
 out vec4 frag_color;
 void main() {
     if (v_world_x < u_world_limits.x || v_world_x > u_world_limits.y) discard;
-    float alpha = 0.7 * (1.0 - smoothstep(
+    float alpha = u_opacity * (1.0 - smoothstep(
         max(0.0, u_radius - u_antialias), u_radius + u_antialias, length(v_offset)));
     frag_color = vec4(u_color * alpha, alpha);
 }`;
@@ -133,6 +134,8 @@ export class ParticleLayer {
     private matrix = new Float32Array(16);
     private visible = true;
     private radius = 1.5;
+    private opacity = 0.7;
+    private colors = [[1, 1, 1], [1, 59 / 255, 20 / 255]];
     private recovering = false;
 
     private contextLost = () => {
@@ -185,6 +188,12 @@ export class ParticleLayer {
         this.map?.triggerRepaint();
     }
 
+    setAppearance(active: string, stranded: string, opacity: number) {
+        this.colors = [active, stranded].map(hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255));
+        this.opacity = Math.min(1, Math.max(0, opacity / 100));
+        this.map?.triggerRepaint();
+    }
+
     clear() {
         this.setPositions(EMPTY, EMPTY);
     }
@@ -200,6 +209,7 @@ export class ParticleLayer {
         gl.uniform2f(this.uniforms.u_pixel_scale,
             2 * pixelRatio / gl.drawingBufferWidth, 2 * pixelRatio / gl.drawingBufferHeight);
         gl.uniform1f(this.uniforms.u_radius, this.radius);
+        gl.uniform1f(this.uniforms.u_opacity, this.opacity);
         gl.uniform1f(this.uniforms.u_antialias, 1 / pixelRatio);
         gl.enable(gl.BLEND);
         gl.blendEquation(gl.FUNC_ADD);
@@ -218,7 +228,7 @@ export class ParticleLayer {
             const { originX, originY, minX, maxX, count } = batch.bounds;
             if (!count) continue;
             gl.bindVertexArray(batch.vao);
-            gl.uniform3f(this.uniforms.u_color, 1, index ? 59 / 255 : 1, index ? 20 / 255 : 1);
+            gl.uniform3f(this.uniforms.u_color, this.colors[index][0], this.colors[index][1], this.colors[index][2]);
             const first = Math.ceil((repeats ? west : Math.max(0, west)) - maxX);
             const last = Math.floor((repeats ? east : Math.min(1, east)) - minX);
             for (let wrap = first; wrap <= last; wrap++) {
@@ -262,7 +272,7 @@ export class ParticleLayer {
 
     private detach() {
         this.removeListeners();
-        this.batches = [new ParticleBatch(), new ParticleBatch()];
+        // Keep owned CPU positions when a basemap switch recreates GPU resources.
         this.recovering = false;
         this.map = undefined;
     }
@@ -283,7 +293,7 @@ export class ParticleLayer {
             throw new Error(`Could not link particle shaders ${message}`);
         }
         this.program = program;
-        for (const name of ["u_matrix", "u_pixel_scale", "u_radius", "u_antialias", "u_world_limits", "u_color"]) {
+        for (const name of ["u_matrix", "u_pixel_scale", "u_radius", "u_antialias", "u_world_limits", "u_color", "u_opacity"]) {
             this.uniforms[name] = gl.getUniformLocation(program, name);
         }
         this.corners = gl.createBuffer();

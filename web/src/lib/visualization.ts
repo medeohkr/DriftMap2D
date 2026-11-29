@@ -1,3 +1,4 @@
+import { concentrationLevels, paletteColors, contourColorStops, type DisplayPreferences } from "./displaySettings";
 import { map } from "./map";
 import {
     config,
@@ -11,7 +12,7 @@ import { HeatmapCache } from "./heatmap";
 import { ParticleFrameCache } from "./particleFrame";
 import { ParticleLayer } from "./particleLayer";
 import { engineWork } from "./engineWork";
-import { getAverageReleasePosition, getTotalReleaseMass } from "./utils";
+import { getAverageReleasePosition } from "./utils";
 
 export const particleLayer = new ParticleLayer();
 const heatmapCache = new HeatmapCache();
@@ -20,6 +21,7 @@ const frameCache = new ParticleFrameCache();
 export function resetVisualizationCaches() {
     heatmapCache.clear();
     frameCache.clear();
+    displayedHeatmap = { type: "FeatureCollection", features: [] };
 }
 
 export function getParticleFrame() {
@@ -28,22 +30,19 @@ export function getParticleFrame() {
     return simulation.stepInFlight || engineWork.isBusy(source) ? frameCache.peek(source) : frameCache.get(source);
 }
 
-export const COLORS = [
-    "rgb(255, 255, 255)",
-    "rgb(123, 218, 255)",
-    "rgb(84, 152, 254)",
-    "rgb(69, 97, 255)",
-];
+let displayedHeatmap: any = { type: "FeatureCollection", features: [] };
 
-const CONCENTRATIONS = [0.008, 0.04, 0.2, 1];
-
-export const PROBABILTIES = [0.25, 0.5, 0.75, 0.95];
+export function getHeatmapColors() {
+    const count = config.tracerType === "sar" ? visualization.probabilityLevels.length : visualization.colorBands;
+    return paletteColors(visualization.palette, count);
+}
 
 export function initGridLayer() {
-    map.on("load", () => {
+    map.on("style.load", () => {
+        if (map.getSource("concentration")) return;
         map.addSource("concentration", {
             type: "geojson",
-            data: { type: "FeatureCollection", features: [] },
+            data: displayedHeatmap,
             tolerance: 0,
             maxzoom: 24,
         });
@@ -69,13 +68,15 @@ export function initGridLayer() {
         map.addLayer(particleLayer);
         particleLayer.setRadius(visualization.particleRadius);
 
+        updateConcentrationLayer();
+        updateParticleAppearance();
         toggleVisualizationMode();
+        updateParticleVisualization();
     });
 }
 
 export function getScaledConcentrations() {
-    const scale = getTotalReleaseMass() * 0.005;
-    return CONCENTRATIONS.map((c) => c * scale);
+    return concentrationLevels(visualization);
 }
 
 export function tonsPerKm2ToTonsPerCell(value: number) {
@@ -91,29 +92,22 @@ export function tonsPerKm2ToTonsPerCell(value: number) {
     return value * cellAreaKm2;
 }
 
-export function updateConcentrationLayer() {
-    const thresholds =
-        config.tracerType === "sar"
-            ? PROBABILTIES
-            : getScaledConcentrations().map(tonsPerKm2ToTonsPerCell);
-    const stops = [];
-    for (let i = 0; i < 4; i++) {
-        stops.push(thresholds[i]);
-        if (config.tracerType === "sar") {
-            stops.push(COLORS[3 - i]);
-        } else {
-            stops.push(COLORS[i]);
-        }
-    }
+export function updateConcentrationLayer(settings: DisplayPreferences = visualization, tracer = config.tracerType) {
+    if (!map?.getLayer("concentration-fill")) return;
+    const sar = tracer === "sar";
+    const thresholds = sar ? settings.probabilityLevels : concentrationLevels(settings).map(tonsPerKm2ToTonsPerCell);
+    const colors = paletteColors(settings.palette, thresholds.length);
+    if (sar) colors.reverse();
+    const stops = contourColorStops(thresholds, colors);
+    // Each contour has a discrete threshold; zero stays transparent on both scales.
     map.setPaintProperty("concentration-fill", "fill-color", [
-        "interpolate",
-        ["linear"],
-        ["get", "concentration"],
-        ...stops,
+        "step", ["get", "concentration"], "rgba(0,0,0,0)", ...stops,
     ]);
+    map.setPaintProperty("concentration-fill", "fill-opacity", settings.heatmapOpacity / 100);
 }
 
 export function toggleVisualizationMode() {
+    if (!map?.getLayer("concentration-fill")) return;
     const isHeatmap = visualization.visualizationMode === "heatmap";
     map.setLayoutProperty(
         "concentration-fill",
@@ -139,8 +133,13 @@ export function toggleHeatmapMode() {
         updateHeatmapVisualization();
 }
 
+export function updateParticleAppearance(settings: Pick<DisplayPreferences, "particleRadius" | "particleColor" | "strandedColor" | "particleOpacity"> = visualization) {
+    particleLayer.setRadius(settings.particleRadius);
+    particleLayer.setAppearance(settings.particleColor, settings.strandedColor, settings.particleOpacity);
+}
+
 export function updateParticleVisualization() {
-    particleLayer.setRadius(visualization.particleRadius);
+    updateParticleAppearance();
     if (timeline.playbackMode) {
         const snapshot = history.simulationHistory[timeline.timelineDay];
         if (snapshot) particleLayer.setPositions(snapshot.activePositions, snapshot.strandedPositions);
@@ -163,7 +162,8 @@ export function updateHeatmapVisualization() {
     const geojson = timeline.playbackMode
         ? history.simulationHistory[timeline.timelineDay]?.heatmapGeojson
         : getHeatmapGeojson();
-    map.getSource("concentration").setData(geojson ?? { type: "FeatureCollection", features: [] });
+    displayedHeatmap = geojson ?? { type: "FeatureCollection", features: [] };
+    map?.getSource("concentration")?.setData(displayedHeatmap);
 }
 
 export function captureSnapshot(day: number) {
@@ -185,7 +185,7 @@ export function getHeatmapGeojson() {
     if (!proteus) return { type: "FeatureCollection", features: [] };
     if (simulation.stepInFlight || engineWork.isBusy(proteus)) return heatmapCache.peek(proteus) ?? { type: "FeatureCollection", features: [] };
     const levels = config.tracerType === "sar"
-        ? PROBABILTIES
+        ? visualization.probabilityLevels
         : getScaledConcentrations().map(tonsPerKm2ToTonsPerCell);
     return heatmapCache.get(proteus, visualization.gridSize, visualization.smoothLevel, levels);
 }

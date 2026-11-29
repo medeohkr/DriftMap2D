@@ -6,39 +6,21 @@
         mapUi,
     } from "$lib/stores/index.svelte";
     import { roundToSigFigs, formatNumber } from "$lib/utils";
-    import {
-        getScaledConcentrations,
-        COLORS,
-        PROBABILTIES,
-    } from "$lib/visualization";
-
-    let oilScaling = $state(getScaledConcentrations());
-    const dataAvailable = $derived(
-        simulation.simulationActive && visualization.visualizationMode === "heatmap",
-    );
-
-    $effect(() => {
-        oilScaling = getScaledConcentrations();
-    });
+    import { getScaledConcentrations, getHeatmapColors } from "$lib/visualization";
+    const dataAvailable = $derived(simulation.simulationActive && visualization.visualizationMode === "heatmap");
+    const colors = $derived(getHeatmapColors().slice().reverse());
+    const values = $derived(config.tracerType === "sar" ? visualization.probabilityLevels : getScaledConcentrations().slice().reverse());
 </script>
 
 {#if mapUi.showLegend}
     <div id="concentration-legend">
         <div class="legend-bars">
-            {#each COLORS.slice().reverse() as color, i}
-                <div style="background: {color};"></div>
-            {/each}
+            {#each colors as color}<div style:background={color}></div>{/each}
         </div>
         <div class="legend-labels">
-            {#if config.tracerType === "sar"}
-                {#each PROBABILTIES.slice() as value}
-                    <div>{dataAvailable ? `${formatNumber(value * 100)}% Confidence` : "—"}</div>
-                {/each}
-            {:else}
-                {#each oilScaling.slice().reverse() as value}
-                    <div>{dataAvailable ? `${formatNumber(roundToSigFigs(value, 3))} t / km²` : "—"}</div>
-                {/each}
-            {/if}
+            {#each values as value}
+                <div>{dataAvailable ? (config.tracerType === "sar" ? `${formatNumber(value * 100)}% Coverage` : `${formatNumber(roundToSigFigs(value, 3))} t / km²`) : "—"}</div>
+            {/each}
         </div>
     </div>
 {/if}

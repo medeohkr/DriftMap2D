@@ -19,6 +19,41 @@
         mapUi,
     } from "$lib/stores/index.svelte";
     import { setMarkerVisible, updateForcingCoverage } from "$lib/map";
+    import { pickDisplayPreferences, DISPLAY_STORAGE_KEY } from "$lib/displaySettings";
+    import { updateMapStyle, refreshReleaseFootprints, updateMarkerAppearance } from "$lib/map";
+    import { updateParticleAppearance, updateConcentrationLayer, updateHeatmapVisualization } from "$lib/visualization";
+
+    $effect(() => {
+        const preferences = pickDisplayPreferences(visualization);
+        try { localStorage.setItem(DISPLAY_STORAGE_KEY, JSON.stringify(preferences)); } catch { /* Storage may be unavailable. */ }
+    });
+    $effect(() => {
+        const style = visualization.mapStyle;
+        untrack(() => updateMapStyle(style));
+    });
+    $effect(() => {
+        const appearance = { markerColor: visualization.markerColor,
+            markerOpacity: visualization.markerOpacity, markerSize: visualization.markerSize };
+        untrack(() => updateMarkerAppearance(appearance));
+    });
+    $effect(() => {
+        const appearance = {
+            particleColor: visualization.particleColor, strandedColor: visualization.strandedColor,
+            particleRadius: visualization.particleRadius, particleOpacity: visualization.particleOpacity };
+        untrack(() => updateParticleAppearance(appearance));
+    });
+    $effect(() => {
+        const show = visualization.showReleaseFootprints;
+        untrack(() => refreshReleaseFootprints(show));
+    });
+    $effect(() => {
+        const settings = pickDisplayPreferences(visualization);
+        const tracer = config.tracerType;
+        untrack(() => {
+            updateConcentrationLayer(settings, tracer);
+            if (simulation.simulationActive && visualization.visualizationMode === "heatmap") updateHeatmapVisualization();
+        });
+    });
     let appElement: HTMLDivElement;
     let uiHeight = $state(0);
     let sidebarHeight = $state<number | null>(null);

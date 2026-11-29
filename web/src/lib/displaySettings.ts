@@ -1,0 +1,107 @@
+/** Serializable display preferences shared by storage, imports and the controls. */
+export const displayDefaults = {
+    mapStyle: "dark" as "dark" | "voyager" | "satellite",
+    autoZoom: true,
+    markerColor: "#364d7d",
+    markerOpacity: 100,
+    markerSize: 37,
+    particleColor: "#ffffff",
+    strandedColor: "#ff3b14",
+    particleRadius: 1.5,
+    particleOpacity: 70,
+    showReleaseFootprints: true,
+    gridSize: 0.01,
+    smoothLevel: 2,
+    gridUpdateInterval: 10,
+    heatmapOpacity: 100,
+    palette: "blue" as "blue" | "green" | "orange" | "purple",
+    colorScale: "logarithmic" as "linear" | "logarithmic",
+    colorBands: 4,
+    concentrationMax: 1,
+    linearStep: 0.25,
+    logFactor: 5,
+    probabilityLevels: [0.25, 0.5, 0.75, 0.95],
+    snapshotInterval: 2,
+};
+export type DisplayPreferences = typeof displayDefaults;
+export const DISPLAY_STORAGE_KEY = "driftmap2d.display.v1";
+
+export function readDisplayPreferences(value: unknown): DisplayPreferences {
+    const result = { ...displayDefaults, probabilityLevels: [...displayDefaults.probabilityLevels] };
+    if (!value || typeof value !== "object") return result;
+    const input = { ...value } as Record<string, unknown>;
+    for (const key of ["autoZoom", "showReleaseFootprints"] as const)
+        if (typeof input[key] === "boolean") result[key] = input[key];
+    for (const key of ["particleColor", "strandedColor", "markerColor"] as const)
+        if (typeof input[key] === "string" && /^#[\da-f]{6}$/i.test(input[key])) result[key] = input[key];
+    if (input.mapStyle === "light") result.mapStyle = "voyager";
+    if (typeof input.palette === "string" && input.palette.endsWith("-dark")) input.palette = input.palette.slice(0, -5);
+    const choices = { mapStyle: ["dark", "voyager", "satellite"], palette: ["blue", "green", "orange", "purple"],
+        colorScale: ["linear", "logarithmic"] };
+    for (const key of Object.keys(choices) as (keyof typeof choices)[])
+        if (choices[key].includes(input[key] as string)) (result as any)[key] = input[key];
+    const limits = { markerOpacity: [0, 100], markerSize: [8, 100], particleRadius: [0, 100], particleOpacity: [0, 100], heatmapOpacity: [0, 100],
+        gridSize: [0.0001, 10], smoothLevel: [0, 100], gridUpdateInterval: [0, 60000],
+        snapshotInterval: [1, 1000], colorBands: [3, 9], linearStep: [1e-12, 1e12], logFactor: [1.01, 100],
+        concentrationMax: [1e-12, 1e12] };
+    for (const key of Object.keys(limits) as (keyof typeof limits)[]) {
+        const number = input[key];
+        if (typeof number === "number" && Number.isFinite(number)) {
+            const bounded = Math.min(limits[key][1], Math.max(limits[key][0], number));
+            result[key] = ["smoothLevel", "snapshotInterval", "colorBands"].includes(key) ? Math.round(bounded) : bounded;
+        }
+    }
+    // Older saved preferences specified endpoints rather than a step.
+    if (typeof input.concentrationMin === "number" && input.concentrationMin > 0 && input.concentrationMin < result.concentrationMax) {
+        if (input.linearStep === undefined) result.linearStep = (result.concentrationMax - input.concentrationMin) / (result.colorBands - 1);
+        if (input.logFactor === undefined) result.logFactor = Math.pow(result.concentrationMax / input.concentrationMin, 1 / (result.colorBands - 1));
+    }
+    if (!(result.linearStep * (result.colorBands - 1) < result.concentrationMax))
+        result.linearStep = result.concentrationMax / result.colorBands;
+    result.logFactor = Math.min(100, Math.max(1.01, result.logFactor));
+    if (Array.isArray(input.probabilityLevels) && input.probabilityLevels.length >= 2 && input.probabilityLevels.length <= 9 &&
+        input.probabilityLevels.every(n => typeof n === "number" && Number.isFinite(n) && n > 0 && n <= 1)) {
+        const levels = [...new Set(input.probabilityLevels)].sort((a, b) => a - b);
+        if (levels.length >= 2) result.probabilityLevels = levels;
+    }
+    return result;
+}
+
+export function pickDisplayPreferences(value: DisplayPreferences): DisplayPreferences {
+    return Object.fromEntries(Object.keys(displayDefaults).map(key => [key, value[key as keyof DisplayPreferences]])) as DisplayPreferences;
+}
+
+const palettes = {
+    blue: ["#ffffff", "#7bdaff", "#5498fe", "#4561ff"],
+    green: ["#ffffff", "#b7efb0", "#67c96f", "#229c48"],
+    orange: ["#ffffff", "#ffe0a3", "#ffb44f", "#ed8424"],
+    purple: ["#ffffff", "#e1c7ff", "#b88af2", "#8b52d1"],
+};
+
+export function paletteColors(palette: DisplayPreferences["palette"], count: number): string[] {
+    const anchors = palettes[palette];
+    return Array.from({ length: count }, (_, index) => {
+        const position = index / (count - 1) * (anchors.length - 1);
+        const left = Math.floor(position), right = Math.min(left + 1, anchors.length - 1);
+        const rgb = [1, 3, 5].map(offset => {
+            const a = parseInt(anchors[left].slice(offset, offset + 2), 16);
+            const b = parseInt(anchors[right].slice(offset, offset + 2), 16);
+            return Math.round(a + (b - a) * (position - left));
+        });
+        return `rgb(${rgb.join(", ")})`;
+    });
+}
+
+export function concentrationLevels(settings: DisplayPreferences): number[] {
+    return Array.from({ length: settings.colorBands }, (_, i) => {
+        const steps = settings.colorBands - 1 - i;
+        return settings.colorScale === "logarithmic"
+            ? settings.concentrationMax / Math.pow(settings.logFactor, steps)
+            : settings.concentrationMax - settings.linearStep * steps;
+    });
+}
+
+/** Match the float32 thresholds serialized by the WASM contour generator. */
+export function contourColorStops(thresholds: readonly number[], colors: readonly string[]): (number | string)[] {
+    return thresholds.flatMap((threshold, i) => [Math.fround(threshold), colors[i]]);
+}

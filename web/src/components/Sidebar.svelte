@@ -80,7 +80,7 @@
             >
         {/each}
     </div>
-    <fieldset disabled={simulation.simulationActive}>
+    <fieldset disabled={simulation.simulationActive && selectedTab !== "Display"}>
         <div class="sidebar-content">
             <div
                 class="inspector-panel"
@@ -139,11 +139,7 @@
                 hidden={selectedTab !== "Display"}
                 tabindex="0"
             >
-                <section class="parameter-group">
-                    <details open class="floating-container">
-                        <VisualizationConfig />
-                    </details>
-                </section>
+                <VisualizationConfig />
             </div>
         </div>
     </fieldset>
@@ -167,7 +163,7 @@
         display: flex;
         justify-content: space-between;
         gap: var(--spacing-compact);
-        padding: var(--spacing-primary) var(--spacing-primary) var(--spacing-sm);
+        padding: var(--spacing-primary) var(--spacing-primary) var(--spacing-xs);
         flex-shrink: 0;
     }
     .inspector-tabs {

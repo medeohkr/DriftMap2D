@@ -7,7 +7,7 @@ import MapDisplay from "../components/MapDisplay.svelte";
 import { simulation, config, visualization, releaseConfig } from "./stores/index.svelte";
 import { mapUi } from "./stores/mapUi.svelte";
 import { preload_forcing, cancel_marker_preloads } from "../pkg/proteus_wasm";
-import { getReleasePositions, normalizeLongitude, getReleaseBounds, getReleaseColor, renderForcingCoverage } from "./utils";
+import { getReleasePositions, normalizeLongitude, getReleaseBounds, renderForcingCoverage } from "./utils";
 import { getGraticuleSpacing, formatGraticuleLabel, hideOverlappingGraticuleLabels } from "./utils";
 import { renderReleaseFootprints } from "./releaseFootprints";
 import { engineWork } from "./engineWork";
@@ -16,20 +16,59 @@ import { engineWork } from "./engineWork";
 
 export let map: any;
 let graticule: GeoGrid | undefined;
+let graticuleAdded = false;
+let currentMapStyle: string;
+let footprintsRequested = false;
+const cartoKey = "?key=cb1_2i6g_1_acb8c049139549a1b56e3610";
+const mapStyles = {
+    dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json" + cartoKey,
+    voyager: "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json" + cartoKey,
+    satellite: {
+        version: 8,
+        glyphs: "https://fonts.openmaptiles.org/{fontstack}/{range}.pbf",
+        sources: {
+            imagery: {
+                type: "raster", tileSize: 256, maxzoom: 19,
+                tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
+                attribution: 'Source: <a href="https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9">Esri, Vantor, Earthstar Geographics, and the GIS User Community</a>',
+            },
+        },
+        layers: [{ id: "satellite-imagery", type: "raster", source: "imagery" }],
+    },
+};
+
+export function updateMapStyle(style = visualization.mapStyle) {
+    if (!map || currentMapStyle === style) return;
+    if (graticuleAdded) graticule?.remove();
+    graticuleAdded = false;
+    graticule = undefined;
+    currentMapStyle = style;
+    map.setStyle(mapStyles[style], { diff: false });
+}
+
+export function refreshReleaseFootprints(show = visualization.showReleaseFootprints) {
+    updateReleaseFootprints(footprintsRequested, show);
+}
 
 export function setGraticuleVisible(visible: boolean) {
     if (visible === mapUi.showGraticule) return;
     mapUi.showGraticule = visible;
     if (graticule) {
-        if (visible) graticule.add();
-        else graticule.remove();
+        if (visible && !graticuleAdded) {
+            graticule.add();
+            graticuleAdded = true;
+        } else if (!visible && graticuleAdded) {
+            graticule.remove();
+            graticuleAdded = false;
+        }
     }
 }
 
 export function initMap() {
+    currentMapStyle = visualization.mapStyle;
     map = new maplibregl.Map({
         container: "map",
-        style: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json?key=cb1_2i6g_1_acb8c049139549a1b56e3610",
+        style: mapStyles[visualization.mapStyle],
         center: [releaseConfig.activeRelease.lon, releaseConfig.activeRelease.lat],
         zoom: 3,
         attributionControl: false,
@@ -48,10 +87,11 @@ export function initMap() {
         map.off("mousemove", updateCoordinates);
         mapUi.pointerCoordinates = null;
         graticule = undefined;
+        graticuleAdded = false;
     });
-    map.once("load", () => {
+    map.on("style.load", () => {
         // Keep geography subdued so trajectories and concentration remain prominent.
-        for (const layer of map.getStyle().layers) {
+        for (const layer of visualization.mapStyle === "dark" ? map.getStyle().layers : []) {
             const sourceLayer = layer["source-layer"] ?? "";
             if (layer.type === "background") {
                 map.setPaintProperty(layer.id, "background-color", "#2c3238");
@@ -74,22 +114,27 @@ export function initMap() {
             beforeLayerId,
             gridDensity: getGraticuleSpacing,
             formatLabels: value => formatGraticuleLabel(value, getGraticuleSpacing(map.getZoom())),
-            gridStyle: { color: "rgba(147, 164, 179, 0.14)", width: 1 },
+            gridStyle: { color: visualization.mapStyle === "voyager" ? "rgba(48, 65, 80, 0.2)" : "rgba(147, 164, 179, 0.14)", width: 1 },
             labelStyle: {
-                color: "#93a4b3",
+                color: visualization.mapStyle === "voyager" ? "#455565" : "#93a4b3",
                 fontSize: "11px",
                 fontFamily: "Segoe UI, sans-serif",
-                textShadow: "0 1px 3px black",
+                textShadow: visualization.mapStyle === "voyager" ? "0 1px 3px white" : "0 1px 3px black",
             },
         });
         // the style is already loaded so add the grid without waiting for another load event
         map.off("load", graticule.add);
-        if (mapUi.showGraticule) graticule.add();
-        map.on("render", () => {
-            if (mapUi.showGraticule) hideOverlappingGraticuleLabels(map.getContainer());
-        });
+        graticuleAdded = false;
+        if (mapUi.showGraticule) {
+            graticule.add();
+            graticuleAdded = true;
+        }
+
     });
 
+    map.on("render", () => {
+        if (mapUi.showGraticule) hideOverlappingGraticuleLabels(map.getContainer());
+    });
     const scale = new maplibregl.ScaleControl({ maxWidth: 100, unit: "metric" });
     let display: ReturnType<typeof mount>;
     let displayContainer: HTMLDivElement;
@@ -114,7 +159,7 @@ export function initMap() {
         },
     }, "bottom-right");
     map.getCanvas().style.cursor = simulation.simulationActive ? "" : "crosshair";
-    map.on("load", updateForcingCoverage);
+    map.on("style.load", updateForcingCoverage);
     map.on("dragstart", () => {
         map.getCanvas().style.cursor = "move";
     });
@@ -141,16 +186,23 @@ let markerPreloadRevision = 0;
 let pendingLandmaskPreload: Float32Array | null = null;
 let releaseMarkers: any[] = [];
 
-export async function updateMarker() {
+export function updateMarkerAppearance(appearance: { markerColor: string; markerOpacity: number; markerSize: number }) {
+    if (map) {
+        void updateMarker(false, appearance);
+        refreshReleaseFootprints();
+    }
+}
+
+export async function updateMarker(preload = true, appearance: { markerColor: string; markerOpacity: number; markerSize: number } = visualization) {
     // A reused marker can retain its previous world-copy position through
     // MapLibre's smart wrapping. Start fresh at the unwrapped release longitude.
     releaseMarkers.forEach(marker => marker.remove());
     releaseMarkers = releaseConfig.releases.map((release, index) => {
         const active = index === releaseConfig.activeReleaseIndex;
         const marker = new maplibregl.Marker({
-            color: getReleaseColor(release),
-            scale: 0.9,
-            opacity: active ? 1 : 0.5,
+            color: appearance.markerColor,
+            scale: appearance.markerSize / 41,
+            opacity: appearance.markerOpacity / 100 * (active ? 1 : 0.5),
             draggable: !simulation.simulationActive,
         }).setLngLat([release.lon, release.lat]);
         const element = marker.getElement();
@@ -192,6 +244,7 @@ export async function updateMarker() {
     });
     updateMarkerSelection();
 
+    if (!preload) return;
     const positions = new Float32Array(getReleasePositions());
     const currentDate = parseInt(config.startDate.replace(/-/g, ""));
     if (!simulation.simulationActive) {
@@ -220,7 +273,7 @@ export function cancelMarkerPreloads() {
 export function updateMarkerSelection() {
     releaseMarkers.forEach((marker, index) => {
         const active = index === releaseConfig.activeReleaseIndex;
-        marker.setOpacity(active ? 1 : 0.5);
+        marker.setOpacity(visualization.markerOpacity / 100 * (active ? 1 : 0.5));
         const element = marker.getElement();
         element.setAttribute("aria-pressed", String(active));
     });
@@ -293,13 +346,14 @@ export function zoom() {
     });
 }
 
-export function updateReleaseFootprints(visible: boolean) {
+export function updateReleaseFootprints(visible: boolean, show = visualization.showReleaseFootprints) {
+    footprintsRequested = visible;
     if (!map) return;
-    renderReleaseFootprints(map, visible ? releaseConfig.releases.map(release => ({
+    renderReleaseFootprints(map, visible && show ? releaseConfig.releases.map(release => ({
         lon: release.lon,
         lat: release.lat,
         radius: release.radius,
-        color: getReleaseColor(release),
+        color: visualization.markerColor,
     })) : []);
 }
 

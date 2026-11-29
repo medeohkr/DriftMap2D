@@ -1,60 +1,335 @@
 <script lang="ts">
-    import { config } from "$lib/stores/index.svelte";
+    import ColorControl from "./ColorControl.svelte";
+    import { config, simulation } from "$lib/stores/index.svelte";
     import { visualization } from "$lib/stores/visualization.svelte";
-    import { numberInput } from "$lib/utils";
+    import { readDisplayPreferences, concentrationLevels, paletteColors } from "$lib/displaySettings";
+    const previewLevels = $derived(config.tracerType === "sar" ? visualization.probabilityLevels : concentrationLevels(visualization));
+    const previewColors = $derived(paletteColors(visualization.palette, previewLevels.length));
+    const previewBands = $derived(previewLevels.map((value, index) => ({
+        value,
+        color: previewColors[config.tracerType === "sar" ? previewColors.length - 1 - index : index],
+        label: config.tracerType === "sar" ? `${Number((value * 100).toPrecision(3))}%` : Number(value.toPrecision(3)).toString(),
+    })));
+    function resetDisplaySettings() {
+        if (simulation.simulationActive) return;
+        Object.assign(visualization, readDisplayPreferences(null));
+    }
+    type NumericSetting =
+        | "markerOpacity"
+        | "markerSize"
+        | "particleRadius"
+        | "particleOpacity"
+        | "gridSize"
+        | "smoothLevel"
+        | "gridUpdateInterval"
+        | "heatmapOpacity"
+        | "colorBands"
+        | "linearStep"
+        | "logFactor"
+        | "concentrationMax"
+        | "snapshotInterval";
+    function changeNumber(event: Event, key: NumericSetting) {
+        const input = event.currentTarget as HTMLInputElement;
+        input.setCustomValidity("");
+        const value = input.valueAsNumber;
+        const candidate = { ...visualization, [key]: value };
+        if (candidate.colorScale === "linear" && candidate.linearStep * (candidate.colorBands - 1) >= candidate.concentrationMax)
+            input.setCustomValidity("Maximum must be greater than step times the number of gaps between bands.");
+        if (!input.reportValidity()) return;
+        const settings = readDisplayPreferences({ ...visualization, [key]: value });
+        visualization[key] = settings[key];
+        visualization.linearStep = settings.linearStep;
+        visualization.logFactor = settings.logFactor;
+        input.value = String(visualization[key]);
+    }
+    function changeProbabilities(event: Event) {
+        const input = event.currentTarget as HTMLInputElement;
+        const values = input.value
+            .split(",")
+            .map((value) => Number(value.trim()) / 100);
+        const valid =
+            values.length >= 2 &&
+            values.length <= 9 &&
+            values.every(
+                (value) => Number.isFinite(value) && value > 0 && value <= 1,
+            ) &&
+            new Set(values).size === values.length;
+        input.setCustomValidity(
+            valid
+                ? ""
+                : "Enter 2-9 unique percentages greater than 0 and at most 100, separated by commas.",
+        );
+        if (input.reportValidity())
+            visualization.probabilityLevels = values.sort((a, b) => a - b);
+    }
 </script>
 
-<summary style="cursor: pointer; user-select: none;">Rendering parameters</summary>
-<div class="box-container">
-    <div class="container-secondary">
-        <span>Auto-Zoom</span>
-        <select bind:value={visualization.autoZoom} class="scheme-selector">
-            <option value={true}>Enabled</option>
-            <option value={false}>Disabled</option>
-        </select>
-    </div>
-    <div class="container-secondary">
-        <span>Particle Radius</span>
+{#snippet numberRow(
+    key: NumericSetting,
+    label: string,
+    unit: string,
+    min: number,
+    max: number,
+    step: number | "any",
+    locked = false,
+)}
+    <label class="container-secondary">
+        <span>{label}{unit ? ` (${unit})` : ""}</span>
         <input
             type="number"
             class="field-primary"
-            bind:value={visualization.particleRadius}
-            step="any"
-            min="0"
-            use:numberInput={{ min: 0, max: 1e3 }}
+            value={visualization[key]}
+            {min}
+            {max}
+            {step}
+            required
+            disabled={locked && simulation.simulationActive}
+            onchange={(event) => changeNumber(event, key)}
         />
-    </div>
-    <div class="container-secondary">
-        <span>Heatmap Grid Size (°)</span>
-        <input
-            type="number"
-            class="field-primary"
-            bind:value={visualization.gridSize}
-            step="any"
-            min="0"
-            use:numberInput={{ min: 0, max: 1e3 }}
-        />
-    </div>
-    <div class="container-secondary">
-        <span>Smoothing Level</span>
-        <input
-            type="number"
-            class="field-primary"
-            bind:value={visualization.smoothLevel}
-            step="any"
-            min="0"
-            use:numberInput={{ min: 1, max: 1e3 }}
-        />
-    </div>
-    <div class="container-secondary">
-        <span>Steps Per Snapshot</span>
-        <input
-            type="number"
-            class="field-primary"
-            bind:value={visualization.snapshotInterval}
-            step="any"
-            min="1"
-            use:numberInput={{ min: 1, max: 1e3 }}
-        />
-    </div>
+    </label>
+{/snippet}
+
+<section class="parameter-group display-group">
+    <details open class="floating-container">
+        <summary>Map</summary>
+        <div class="box-container">
+            <label class="container-secondary"
+                ><span>Map Style</span>
+                <select
+                    class="scheme-selector"
+                    bind:value={visualization.mapStyle}
+                >
+                    <option value="dark">Dark</option>
+                    <option value="voyager">Voyager</option>
+                    <option value="satellite">Satellite</option>
+                </select>
+            </label>
+            <label class="container-secondary"
+                ><span>Auto-Zoom</span>
+                <select
+                    class="scheme-selector"
+                    bind:value={visualization.autoZoom}
+                    ><option value={true}>Enabled</option><option value={false}
+                        >Disabled</option
+                    ></select
+                >
+            </label>
+            <div class="marker-settings box-container" role="group" aria-label="Release markers">
+                <ColorControl label="Marker Color" bind:value={visualization.markerColor} />
+                {@render numberRow("markerSize", "Marker Height", "px", 8, 100, 1)}
+                {@render numberRow("markerOpacity", "Marker Opacity", "%", 0, 100, 1)}
+            </div>
+            <label class="container-secondary"
+                ><span>Release Footprints</span>
+                <select
+                    class="scheme-selector"
+                    bind:value={visualization.showReleaseFootprints}
+                    ><option value={true}>Shown</option><option value={false}
+                        >Hidden</option
+                    ></select
+                >
+            </label>
+        </div>
+    </details>
+</section>
+<section class="parameter-group display-group">
+    <details open class="floating-container">
+        <summary>Particles</summary>
+        <div class="box-container">
+            <ColorControl
+                label="Active Color"
+                bind:value={visualization.particleColor}
+            />
+            <ColorControl
+                label="Stranded Color"
+                bind:value={visualization.strandedColor}
+            />
+            {@render numberRow("particleRadius", "Radius", "px", 0, 100, 0.1)}
+            {@render numberRow("particleOpacity", "Opacity", "%", 0, 100, 1)}
+        </div>
+    </details>
+</section>
+<section class="parameter-group display-group">
+    <details open class="floating-container">
+        <summary>Heatmap</summary>
+        <div class="box-container">
+            <label class="container-secondary"
+                ><span>Color Palette</span>
+                <select
+                    class="scheme-selector"
+                    bind:value={visualization.palette}
+                >
+                    <option value="blue">Blue</option><option value="green">Green</option>
+                    <option value="orange">Orange</option><option value="purple">Purple</option>
+                </select>
+            </label>
+            {@render numberRow("heatmapOpacity", "Opacity", "%", 0, 100, 1)}
+                <fieldset disabled={simulation.simulationActive}>
+                    <div class="box-container">
+                        {#if config.tracerType === "sar"}
+                            <label class="probability-row"
+                                ><span>Probability Coverage (%)</span>
+                                <input
+                                    class="field-primary"
+                                    type="text"
+                                    value={visualization.probabilityLevels
+                                        .map((value) =>
+                                            Number((value * 100).toFixed(2)),
+                                        )
+                                        .join(", ")}
+                                    onchange={changeProbabilities}
+                                    aria-label="Probability coverage percentages, separated by commas"
+                                />
+                            </label>
+                        {:else}
+                            <label class="container-secondary"
+                                ><span>Color Scale</span>
+                                <select
+                                    class="scheme-selector"
+                                    bind:value={visualization.colorScale}
+                                    ><option value="linear">Linear</option
+                                    ><option value="logarithmic"
+                                        >Logarithmic</option
+                                    ></select
+                                >
+                            </label>
+                            {@render numberRow(
+                                "colorBands",
+                                "Color Bands",
+                                "",
+                                3,
+                                9,
+                                1,
+                            )}
+                            {@render numberRow("concentrationMax", "Maximum", "t/km²", 1e-12, 1e12, "any")}
+                            {#if visualization.colorScale === "linear"}
+                                {@render numberRow("linearStep", "Step", "t/km²", 1e-12, 1e12, "any")}
+                            {:else}
+                                {@render numberRow("logFactor", "Step Factor", "×", 1.01, 100, "any")}
+                            {/if}
+                        {/if}
+                    </div>
+                </fieldset>
+            <figure class="band-preview">
+                <figcaption>Color bands ({config.tracerType === "sar" ? "% coverage" : "t/km²"})</figcaption>
+                <div class="band-grid">
+                    {#each previewBands as band}
+                        <div class="band-item" title={`${band.value}${config.tracerType === "sar" ? " probability" : " t/km²"}`}>
+                            <span class="band-swatch" style:background={band.color}></span>
+                            <span>{band.label}</span>
+                        </div>
+                    {/each}
+                </div>
+            </figure>
+            <details class="advanced">
+                <summary>Advanced</summary>
+                <div class="box-container">
+            {@render numberRow(
+                "gridSize",
+                "Grid Size",
+                "°",
+                0.0001,
+                10,
+                0.0001,
+                true,
+            )}
+            {@render numberRow(
+                "smoothLevel",
+                "Gaussian Smoothing",
+                "passes",
+                0,
+                100,
+                1,
+                true,
+            )}
+            {@render numberRow(
+                "gridUpdateInterval",
+                "Update Interval",
+                "ms",
+                0,
+                60000,
+                1,
+            )}
+                </div>
+            </details>
+        </div>
+    </details>
+</section>
+<section class="parameter-group display-group">
+    <details open class="floating-container">
+        <summary>Playback</summary>
+        <div class="box-container">
+            {@render numberRow(
+                "snapshotInterval",
+                "Snapshot Interval",
+                "steps",
+                1,
+                1000,
+                1,
+                true,
+            )}
+        </div>
+    </details>
+</section>
+
+<div class="display-actions">
+    <button type="button" class="reset-display" disabled={simulation.simulationActive}
+        onclick={resetDisplaySettings}>Reset Display Settings</button>
 </div>
+
+<style>
+    .display-actions {
+        padding: var(--spacing-primary);
+    }
+    .reset-display {
+        padding: 0 var(--spacing-control-x);
+        font-family: var(--font-family);
+        font-size: var(--font-size-xs);
+        color: var(--text-secondary);
+        background: transparent;
+        border: var(--border-sm) solid var(--border-color);
+        border-radius: var(--border-md);
+        cursor: pointer;
+        transition: background var(--transition-fast);
+    }
+    .reset-display:hover:enabled {
+        background: var(--bg-hover);
+    }
+    .display-group {
+        padding: var(--spacing-primary);
+        border-bottom: var(--border-sm) solid var(--border-subtle);
+    }
+    summary {
+        cursor: pointer;
+        user-select: none;
+    }
+    label {
+        cursor: default;
+    }
+    select {
+        max-width: 132px;
+    }
+    .marker-settings { margin-block: var(--spacing-xs); }
+    h3 { margin: 0; font-size: var(--font-size-xs); font-weight: inherit; color: var(--text-muted); }
+    .band-preview { margin: var(--spacing-xs) 0; }
+    figcaption { color: var(--text-muted); font-size: var(--font-size-xxs); margin-bottom: var(--spacing-xs); }
+    .band-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-xs); }
+    .band-item { display: flex; align-items: center; gap: var(--spacing-xs); min-width: 0; font: var(--font-size-xxs) var(--font-mono); }
+    .band-swatch { width: 12px; height: 12px; flex-shrink: 0; border-radius: var(--border-sm); border: var(--border-sm) solid var(--border-color); }
+    .advanced {
+        margin-top: var(--spacing-sm);
+    }
+    fieldset {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        min-width: 0;
+    }
+    .probability-row {
+        display: grid;
+        gap: var(--spacing-xs);
+    }
+    .probability-row input {
+        width: 100%;
+    }
+</style>

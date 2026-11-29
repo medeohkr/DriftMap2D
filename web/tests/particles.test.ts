@@ -148,3 +148,27 @@ test("context recovery reuploads particles and removal releases resources and li
     assert.equal(listeners.size, 0);
     assert.equal(calls.deleted, 6);
 });
+
+test("appearance controls update GPU colors and opacity without uploading positions again", () => {
+    const { gl, map, calls } = environment();
+    const colors: number[][] = [];
+    const uniforms: Record<string, number> = {};
+    gl.getUniformLocation = (_program: unknown, name: string) => name;
+    gl.uniform1f = (name: string, value: number) => { uniforms[name] = value; };
+    gl.uniform3f = (_name: string, r: number, g: number, b: number) => colors.push([r, g, b]);
+    const layer = new ParticleLayer();
+    layer.onAdd(map, gl);
+    layer.setPositions(new Float32Array([0, 0]), new Float32Array([1, 1]));
+    layer.render(gl, input);
+    const uploads = calls.uploads;
+    layer.setAppearance("#00ff00", "#0000ff", 25);
+    layer.render(gl, input);
+    assert.deepEqual(colors.slice(-2), [[0, 1, 0], [0, 0, 1]]);
+    assert.equal(uniforms.u_opacity, 0.25);
+    assert.equal(calls.uploads, uploads);
+    layer.onRemove(map, gl);
+    layer.onAdd(map, gl);
+    const before = calls.draws;
+    layer.render(gl, input);
+    assert.ok(calls.draws > before, "basemap reload keeps particle positions");
+});

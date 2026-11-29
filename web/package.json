@@ -12,6 +12,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test:particles": "node --experimental-strip-types --test tests/particles.test.ts",
+    "test:display": "node --experimental-strip-types --test tests/displaySettings.test.ts",
     "test:heatmap": "node --experimental-strip-types --test tests/heatmap.test.ts",
     "test:releases": "node --experimental-strip-types --test tests/releaseFootprints.test.ts",
     "test:tile-cancellation": "node ../validation/tile-cancellation/run.mjs",
@@ -22,6 +23,7 @@
     "@turf/circle": "^7.4.0",
     "geogrid-maplibre-gl": "^0.2.4",
     "maplibre-gl": "^6.19.0",
-    "pako": "^3.0.1"
+    "pako": "^3.0.1",
+    "svelte-awesome-color-picker": "^4.1.3"
   }
 }

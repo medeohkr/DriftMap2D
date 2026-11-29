@@ -235,7 +235,7 @@ details > summary {
     padding: var(--spacing-mini) 0;
 }
 details[open] > summary {
-    margin-bottom: var(--spacing-sm);
+    margin-bottom: var(--spacing-xxs);
     color: var(--text-primary);
 }
 .parameter-group > details > summary {

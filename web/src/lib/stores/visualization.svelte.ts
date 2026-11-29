@@ -1,29 +1,21 @@
-import { simulation } from "./simulation.svelte";
+import { displayDefaults, readDisplayPreferences, type DisplayPreferences } from "../displaySettings";
 
-export interface Visualization {
-    particleRadius: number;
-    gridUpdateInterval: number;
-    gridSize: number;
-    smoothLevel: number;
-    snapshotInterval: number;
+export interface Visualization extends DisplayPreferences {
     lastGridUpdate: number;
     visualizationMode: "particles" | "heatmap";
     boundingBox: Float32Array;
     currentMarker: any;
-    autoZoom: boolean;
 }
 
 export const visualization: Visualization = $state({
-    particleRadius: 1.5,
-    gridUpdateInterval: 10,
-    gridSize: 0.01,
-    smoothLevel: 2,
-    snapshotInterval: 2,
-
+    ...readDisplayPreferences(loadPreferences()),
     lastGridUpdate: 0,
     visualizationMode: "particles",
     boundingBox: new Float32Array(),
     currentMarker: null,
-    autoZoom: true,
-
 });
+
+function loadPreferences(): unknown {
+    try { return JSON.parse(localStorage.getItem("driftmap2d.display.v1") ?? "null"); }
+    catch { return displayDefaults; }
+}

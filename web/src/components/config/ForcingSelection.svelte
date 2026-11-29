@@ -44,7 +44,7 @@
         {/if}
     </div>
     <select bind:value={config.forcingModel} name="forcing-selector" class="selector-primary" id="forcing-selector">
-        <option value="global">Global (CMEMS 1/12°)</option>
+        <option value="global">Global (CMEMS 1/12° + ECMWF 1/10°)</option>
         <option value="norkyst">Norway (NorKyst 800m)</option>
     </select>
 </div>

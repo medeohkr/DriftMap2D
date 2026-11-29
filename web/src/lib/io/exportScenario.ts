@@ -1,3 +1,4 @@
+import { pickDisplayPreferences, type DisplayPreferences } from "../displaySettings";
 import { config } from '$lib/stores/config.svelte';
 import { releaseConfig } from '$lib/stores/releases.svelte';
 import { visualization } from '$lib/stores/visualization.svelte';
@@ -62,7 +63,7 @@ export interface DriftMap2DConfig {
     };
 
     // Visualization
-    visualization: {
+    visualization: Partial<DisplayPreferences> & {
         particleRadius: number;
         gridUpdateInterval: number;
         gridSize: number;
@@ -150,6 +151,7 @@ export function getCurrentConfig(): DriftMap2DConfig {
         },
 
         visualization: {
+            ...pickDisplayPreferences(visualization),
             particleRadius: visualization.particleRadius,
             gridUpdateInterval: visualization.gridUpdateInterval,
             gridSize: visualization.gridSize,

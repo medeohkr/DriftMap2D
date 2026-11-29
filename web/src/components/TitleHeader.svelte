@@ -10,7 +10,7 @@
               : "Generic Drift",
     );
     const forcingName = $derived(
-        config.forcingModel === "norkyst" ? "NorKyst 800m" : "CMEMS 1/12°",
+        config.forcingModel === "norkyst" ? "NorKyst 800m" : "CMEMS 1/12° + ECMWF 1/10°",
     );
 
     const pointerCoordinates = $derived.by(() => {
@@ -24,7 +24,7 @@
 <header class="workspace-header">
     <div class="identity">
         <img class="logo" src={logo} alt="" width="24" height="24" />
-        <span class="wordmark">DriftMap2D</span><span class="version">v1.0.1</span>
+        <span class="wordmark">DriftMap2D</span><span class="version">v1.1.0</span>
         <a
             class="github-link"
             href="https://github.com/medeohkr/DriftMap2D"

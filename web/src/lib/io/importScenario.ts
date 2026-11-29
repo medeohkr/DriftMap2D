@@ -1,3 +1,4 @@
+import { readDisplayPreferences } from "../displaySettings";
 import { config, simulationTimeState } from '$lib/stores/config.svelte';
 import { releaseConfig } from '$lib/stores/releases.svelte';
 import { visualization } from '$lib/stores/visualization.svelte';
@@ -73,12 +74,7 @@ export function applyConfig(cfg: DriftMap2DConfig): void {
     genericOverrides.windDeflection = cfg.generic.windDeflection;
     
     // Visualization
-    visualization.particleRadius = cfg.visualization.particleRadius;
-    visualization.gridUpdateInterval = cfg.visualization.gridUpdateInterval;
-    visualization.gridSize = cfg.visualization.gridSize;
-    visualization.smoothLevel = cfg.visualization.smoothLevel;
-    visualization.snapshotInterval = cfg.visualization.snapshotInterval;
-    visualization.autoZoom = cfg.visualization.autoZoom;
+    Object.assign(visualization, readDisplayPreferences(cfg.visualization));
 }
 
 export function loadSnapshots(geojson: DriftMap2DGeoJson): void {
