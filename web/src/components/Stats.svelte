@@ -45,7 +45,7 @@
         display: grid;
         position: absolute;
         right: var(--spacing-md);
-        top: calc(var(--workspace-header-height) + var(--spacing-overlay));
+        top: calc(var(--height-header) + var(--spacing-overlay));
         padding: var(--spacing-sm);
         border: var(--border-sm) solid var(--border-color);
         background-color: var(--bg-primary);
@@ -76,7 +76,7 @@
             min-width: 0;
         }
         .stats-container {
-            top: calc(var(--workspace-header-height) + var(--spacing-overlay));
+            top: calc(var(--height-header) + var(--spacing-overlay));
             left: var(--spacing-sm);
             right: auto;
             width: var(--width-sidebar);

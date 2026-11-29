@@ -47,7 +47,7 @@
     #concentration-legend {
         position: absolute;
         display: flex;
-        bottom: var(--spacing-bottom);
+        bottom: var(--height-header);
         right: var(--spacing-md);
         padding: var(--spacing-sm);
         column-gap: var(--spacing-sm);

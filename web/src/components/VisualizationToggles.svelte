@@ -29,7 +29,7 @@
 <style>
     .visualization-toggle-container {
         position: absolute;
-        top: calc(var(--workspace-header-height) + var(--spacing-overlay));
+        top: calc(var(--height-header) + var(--spacing-overlay));
         left: calc(var(--width-sidebar) + 17px);
         display: flex;
         gap: 0;

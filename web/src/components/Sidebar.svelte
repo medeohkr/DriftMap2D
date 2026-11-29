@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { onMount } from "svelte";
     import { sidebarState, simulation } from "$lib/stores/index.svelte";
     import UtilityBar from "./UtilityBar.svelte";
     import ModuleSelection from "./config/ModuleSelection.svelte";
@@ -12,6 +13,21 @@
 
     const tabs = ["Setup", "Physics", "Display"] as const;
     let selectedTab = $state<(typeof tabs)[number]>("Setup");
+    let viewportWidth = $state(0);
+    let sidebarWidth = $state(320);
+    let sidebarElement: HTMLElement;
+    const mobileScale = $derived(
+        viewportWidth > 0 && viewportWidth <= 768
+            ? Math.min(1, viewportWidth * 0.55 / sidebarWidth)
+            : 1,
+    );
+    onMount(() => {
+        const observer = new ResizeObserver(() => {
+            sidebarWidth = sidebarElement.offsetWidth;
+        });
+        observer.observe(sidebarElement);
+        return () => observer.disconnect();
+    });
     const collapsed = $derived(sidebarState.collapseStage !== 0);
     function toggleSidebar() {
         sidebarState.collapseStage = collapsed ? 0 : 2;
@@ -35,7 +51,15 @@
     }
 </script>
 
-<aside class="sidebar" class:collapsed aria-label="Simulation inspector">
+<svelte:window bind:innerWidth={viewportWidth} />
+
+<aside
+    class="sidebar"
+    class:collapsed
+    bind:this={sidebarElement}
+    style:--sidebar-scale={mobileScale}
+    aria-label="Simulation inspector"
+>
     <div class="utility-bar"><UtilityBar /></div>
     <div
         class="inspector-tabs"
@@ -129,7 +153,7 @@
 <style>
     .sidebar {
         position: absolute;
-        inset: var(--workspace-header-height) auto 0 0;
+        inset: var(--height-header) auto 0 0;
         width: var(--width-sidebar);
         display: flex;
         flex-direction: column;
@@ -238,19 +262,19 @@
     }
     @media (max-width: 768px) {
         .sidebar {
-            --width-sidebar: 320px;
             left: 12px;
             top: var(--mobile-sidebar-top, 102px);
             bottom: auto;
-            height: min(var(--mobile-sidebar-height, 620px), 72dvh);
-            max-width: calc(100vw - 24px);
+            height: min(
+                calc(var(--mobile-sidebar-height, 620px) / var(--sidebar-scale)),
+                calc(72dvh / var(--sidebar-scale))
+            );
+            transform: scale(var(--sidebar-scale));
+            transform-origin: top left;
             border: var(--border-sm) solid var(--border-color);
         }
         .sidebar.collapsed {
             height: auto;
-        }
-        .parameter-group {
-            padding: var(--spacing-overlay);
         }
     }
 </style>

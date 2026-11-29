@@ -3,7 +3,7 @@
 <style>
     #map {
         position: absolute;
-        top: var(--workspace-header-height);
+        top: var(--height-header);
         bottom: 0;
         width: 100%;
     }

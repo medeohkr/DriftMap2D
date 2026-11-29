@@ -25,6 +25,18 @@
     <div class="identity">
         <img class="logo" src={logo} alt="" width="24" height="24" />
         <span class="wordmark">DriftMap2D</span><span class="version">v1.0.1</span>
+        <a
+            class="github-link"
+            href="https://github.com/medeohkr/DriftMap2D"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="DriftMap2D on GitHub (opens in a new tab)"
+            title="View on GitHub"
+        >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.53-.49-.4-1.02-.98-1.29-.98-1.29-.66-.45.05-.44.05-.44.73.05 1.12.75 1.12.75.65 1.12 1.71.79 2.13.6.07-.47.25-.79.45-.97-1.6-.18-3.28-.8-3.28-3.56 0-.79.28-1.43.74-1.93-.07-.18-.32-.92.07-1.91 0 0 .61-.2 2 .74a6.9 6.9 0 0 1 1.82-.25c.62 0 1.24.08 1.82.25 1.39-.94 2-.74 2-.74.39.99.14 1.73.07 1.91.46.5.74 1.14.74 1.93 0 2.77-1.69 3.38-3.3 3.56.26.22.49.65.49 1.31 0 .95-.01 1.71-.01 1.95 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8" />
+            </svg>
+        </a>
     </div>
     <div class="header-content">
         <div class="workspace-context">
@@ -77,7 +89,7 @@
     .workspace-header {
         position: absolute;
         inset: 0 0 auto;
-        height: var(--workspace-header-height);
+        height: var(--height-header);
         display: flex;
         align-items: center;
         background: var(--bg-header);
@@ -149,7 +161,8 @@
         flex-shrink: 0;
         gap: var(--spacing-xxs);
     }
-    button {
+    button,
+    .github-link {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -161,9 +174,24 @@
         cursor: pointer;
         transition: background var(--transition-fast), color var(--transition-fast);
     }
-    button:hover {
+    button:hover,
+    .github-link:hover {
         color: var(--text-primary);
         background: var(--bg-hover);
+    }
+    .github-link {
+        height: var(--height-control);
+        flex-shrink: 0;
+        margin-left: auto;
+        text-decoration: none;
+    }
+    .github-link svg {
+        fill: currentColor;
+        stroke: none;
+    }
+    .github-link:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
     }
     button[aria-pressed="true"] {
         color: var(--accent);
@@ -200,6 +228,13 @@
         }
     }
     @media (max-width: 600px) {
+        .identity {
+            gap: var(--spacing-xs);
+            padding-inline: var(--spacing-xs);
+        }
+        .version {
+            display: none;
+        }
         .workspace-context {
             display: none;
         }

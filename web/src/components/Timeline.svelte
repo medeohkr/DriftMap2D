@@ -234,8 +234,7 @@
         display: grid;
         grid-template-columns: auto minmax(0, 1fr) auto;
         align-items: center;
-        gap: var(--spacing-lg);
-        bottom: var(--spacing-bottom);
+        bottom: var(--height-header);
         left: calc(50% + var(--map-controls-left, var(--width-sidebar)) / 3);
         transform: translateX(-50%);
         width: 720px;
@@ -254,7 +253,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 32px;
+        width: var(--height-control);
         padding: 0;
         border: 0;
         border-radius: var(--border-lg);
