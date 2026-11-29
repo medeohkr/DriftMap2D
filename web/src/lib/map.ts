@@ -6,10 +6,11 @@ import { mount, unmount } from "svelte";
 import MapDisplay from "../components/MapDisplay.svelte";
 import { simulation, config, visualization, releaseConfig } from "./stores/index.svelte";
 import { mapUi } from "./stores/mapUi.svelte";
-import { preload_forcing } from "../pkg/proteus_wasm";
+import { preload_forcing, cancel_marker_preloads } from "../pkg/proteus_wasm";
 import { getReleasePositions, normalizeLongitude, getReleaseBounds, getReleaseColor, renderForcingCoverage } from "./utils";
 import { getGraticuleSpacing, formatGraticuleLabel, hideOverlappingGraticuleLabels } from "./utils";
 import { renderReleaseFootprints } from "./releaseFootprints";
+import { engineWork } from "./engineWork";
 
 
 
@@ -136,6 +137,7 @@ export function updateForcingCoverage() {
 }
 
 let landmaskPreloadInFlight = false;
+let markerPreloadRevision = 0;
 let pendingLandmaskPreload: Float32Array | null = null;
 let releaseMarkers: any[] = [];
 
@@ -193,14 +195,26 @@ export async function updateMarker() {
     const positions = new Float32Array(getReleasePositions());
     const currentDate = parseInt(config.startDate.replace(/-/g, ""));
     if (!simulation.simulationActive) {
+        cancelMarkerPreloads();
         void preload_forcing(positions, currentDate, config.forcingModel)
-            .catch(error => console.warn("forcing preload failed", error));
+            .catch(error => {
+                if (error?.name !== "AbortError") console.warn("forcing preload failed", error);
+            });
+        queueLandmaskPreload(positions);
     }
+}
 
+function queueLandmaskPreload(positions: Float32Array) {
     pendingLandmaskPreload = positions;
     if (!landmaskPreloadInFlight) {
-        runPendingLandmaskPreload();
+        void runPendingLandmaskPreload();
     }
+}
+
+export function cancelMarkerPreloads() {
+    markerPreloadRevision++;
+    pendingLandmaskPreload = null;
+    cancel_marker_preloads();
 }
 
 export function updateMarkerSelection() {
@@ -217,13 +231,21 @@ async function runPendingLandmaskPreload() {
     landmaskPreloadInFlight = true;
     try {
         while (pendingLandmaskPreload) {
+            const revision = markerPreloadRevision;
             const positions = pendingLandmaskPreload;
             pendingLandmaskPreload = null;
 
             try {
-                await simulation.proteus?.load_landmask_tiles(positions);
+                const engine = simulation.proteus;
+                if (!engine || simulation.simulationActive) continue;
+                await engineWork.waitForIdle(engine);
+                if (revision !== markerPreloadRevision || simulation.proteus !== engine ||
+                    simulation.simulationActive || pendingLandmaskPreload) continue;
+                await engineWork.run(engine, () => engine.load_landmask_tiles(positions));
             } catch (e) {
-                console.error("Landmask preload failed:", e);
+                if (revision === markerPreloadRevision && !(e instanceof Error && e.name === "AbortError")) {
+                    console.error("Landmask preload failed:", e);
+                }
             }
         }
     } finally {
@@ -232,6 +254,9 @@ async function runPendingLandmaskPreload() {
 }
 
 export function awaitLandmaskPreload(): Promise<void> {
+    if (!simulation.simulationActive) {
+        queueLandmaskPreload(new Float32Array(getReleasePositions()));
+    }
     return new Promise(resolve => {
         const check = () => {
             if (!landmaskPreloadInFlight) {

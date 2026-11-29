@@ -249,6 +249,7 @@ impl<F: TileFetcher> GlobalForcing<F> {
             bytes
         } else {
             self.fetcher.fetch_bytes(url).await.map_err(|e| match e {
+                FetchError::Cancelled => LoaderError::Network("tile request cancelled".into()),
                 FetchError::Network(msg) => LoaderError::Network(msg),
                 FetchError::Http(code) => LoaderError::Http(code),
             })?

@@ -20,4 +20,8 @@ npm run test:simulation
 Run `npm run test:releases` to check release footprint radii in meters, marker colors,
 source replacement, reset during deferred loading, and style reloads.
 
-the simulation checks cover animation-frame scheduling, pending-step pause and resume, cancellation, errors, final rendering, queued-frame cancellation, and sharing owned frames without changing earlier snapshots. Rust heatmap tests compare direct particle binning, smoothing, probability thresholds, and contours with the previous exported-array pipeline. run them with `cargo test -p proteus-wasm heatmap` from the repository root.
+Run `npm run test:tile-cancellation` after rebuilding WASM to check actual browser
+request cancellation and Rust borrow cleanup. See
+[`validation/tile-cancellation`](../../validation/tile-cancellation/README.md).
+
+the simulation checks cover animation-frame scheduling, pending-step pause and resume, cancellation, errors, final rendering, queued-frame cancellation, and sharing owned frames without changing earlier snapshots. They also check that resetting during tile loading blocks a new start with the loading toast, preloads cannot overlap an engine borrow, validation never reads a borrowed engine, and failed requests release the loading guard. Rust heatmap tests compare direct particle binning, smoothing, probability thresholds, and contours with the previous exported-array pipeline. run them with `cargo test -p proteus-wasm heatmap` from the repository root.

@@ -53,6 +53,7 @@
 .forcing-heading { min-height: 0; }
 .zoom-btn {
     background: none;
+    height: 16px;
     border: none;
     color: var(--text-secondary);
     font-family: var(--font-family);

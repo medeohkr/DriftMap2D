@@ -19,7 +19,7 @@
         color: var(--text-primary);
         border: var(--border-sm) solid var(--border-sm);
         border-radius: var(--border-md);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        box-shadow: var(--shadow-toast);
         font-family: var(--font-family);
         font-size: var(--font-size-sm);
         animation: toast-in 0.2s ease;

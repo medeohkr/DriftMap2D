@@ -1,6 +1,7 @@
 import { awaitLandmaskPreload } from "./map";
 import { config, releaseConfig, simulation } from "./stores/index.svelte";
 import { showToast } from "./stores/toast.svelte";
+import { engineWork } from "./engineWork";
 import { getReleasesOutsideDomain, loadForcingWindow, normalizeLongitude, utcInputTimestamp, validateForcingWindow } from "./utils";
 
 function releaseMessage(releases: readonly { lon: number; lat: number }[], issue: string): string {
@@ -25,7 +26,7 @@ export async function validateSimulationStart(): Promise<boolean> {
         showToast("forcing selection changed, please start again");
         return false;
     }
-    if (!simulation.proteus) {
+    if (!simulation.proteus || engineWork.busy) {
         showToast("Please wait... The simulation is loading");
         return false;
     }

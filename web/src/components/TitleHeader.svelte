@@ -1,6 +1,7 @@
 <script lang="ts">
     import { config, mapUi } from "$lib/stores/index.svelte";
     import { setGraticuleVisible } from "$lib/map";
+    import logo from "$lib/assets/images/DriftMap2D.webp";
     const tracerName = $derived(
         config.tracerType === "oil"
             ? "Oil Weathering"
@@ -9,7 +10,7 @@
               : "Generic Drift",
     );
     const forcingName = $derived(
-        config.forcingModel === "norkyst" ? "NorKyst 800 m" : "CMEMS Global",
+        config.forcingModel === "norkyst" ? "NorKyst 800m" : "CMEMS 1/12°",
     );
 
     const pointerCoordinates = $derived.by(() => {
@@ -22,6 +23,7 @@
 
 <header class="workspace-header">
     <div class="identity">
+        <img class="logo" src={logo} alt="" width="24" height="24" />
         <span class="wordmark">DriftMap2D</span><span class="version">v1.0.0</span>
     </div>
     <div class="header-content">
@@ -78,29 +80,34 @@
         height: var(--workspace-header-height);
         display: flex;
         align-items: center;
-        background: #1b1e22;
-        border-bottom: 1px solid var(--border-color);
+        background: var(--bg-header);
+        border-bottom: var(--border-sm) solid var(--border-color);
         color: var(--text-secondary);
-        font: 12px var(--font-family);
+        font: var(--font-size-xs) var(--font-family);
     }
     .identity {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: var(--spacing-control-x);
         width: var(--width-sidebar);
         height: 100%;
-        padding: 0 18px;
+        padding: 0 var(--spacing-primary);
         flex-shrink: 0;
-        border-right: 1px solid var(--border-color);
+        border-right: var(--border-sm) solid var(--border-color);
+    }
+    .logo {
+        display: block;
+        flex-shrink: 0;
+        object-fit: contain;
     }
     .wordmark {
         color: var(--text-primary);
-        font-size: 16px;
-        font-weight: 600;
+        font-size: var(--font-size-lg);
+        font-weight: var(--weight-bold);
         letter-spacing: -0.03em;
     }
     .version {
-        font: 10px var(--font-mono);
+        font: var(--font-size-caption) var(--font-mono);
         color: var(--text-muted);
     }
     .header-content {
@@ -110,23 +117,23 @@
         flex: 1;
         min-width: 0;
         gap: var(--spacing-md);
-        padding: 0 var(--spacing-lg);
+        padding: 0 var(--spacing-primary);
         white-space: nowrap;
     }
     .workspace-context {
         display: flex;
         align-items: center;
         margin-right: auto;
-        gap: 14px;
+        gap: var(--spacing-overlay);
         white-space: nowrap;
     }
     .workspace-context strong {
         color: var(--text-primary);
-        font-weight: 500;
+        font-weight: var(--weight-primary);
     }
 
     .separator {
-        color: #59616a;
+        color: var(--text-separator);
         user-select: none;
     }
 
@@ -147,7 +154,6 @@
         align-items: center;
         justify-content: center;
         width: 30px;
-        height: 30px;
         border: var(--border-sm) solid transparent;
         border-radius: var(--border-md);
         color: var(--text-muted);
@@ -165,8 +171,8 @@
         background: var(--bg-tertiary);
     }
     svg {
-        width: 18px;
-        height: 18px;
+        width: var(--spacing-primary);
+        height: var(--spacing-primary);
         fill: none;
         stroke: currentColor;
         stroke-width: 1.4;
@@ -187,7 +193,7 @@
             border: 0;
         }
         .workspace-context {
-            font-size: 11px;
+            font-size: var(--font-size-xxs);
         }
         .workspace-context > span {
             display: none;

@@ -9,6 +9,8 @@
 
     import { untrack } from "svelte";
 
+    const multipleIntervals = $derived(releaseConfig.activeRelease.schedule.length > 1);
+
     $effect(() => {
         getReleasePositions();
         untrack(() => {
@@ -92,7 +94,7 @@
         />
     </div>
     <div class="container-secondary">
-        <label for="release-radius">Release spread, σ <span>(m)</span></label>
+        <label for="release-radius">Radius <span>(m)</span></label>
         <input
             id="release-radius"
             bind:value={releaseConfig.activeRelease.radius}
@@ -104,15 +106,20 @@
     </div>
 </div>
 {#if config.tracerType !== "sar"}
-    <div class="floating-container schedule">
-        <span class="subheading">Release schedule</span>
+    <div class="floating-container schedule" class:multiple-intervals={multipleIntervals}>
+        <div class="schedule-heading">
+            <span class="subheading">Release Schedule</span>
+            <button
+                type="button"
+                class="add-interval"
+                onclick={() => releaseConfig.addInterval({})}>+ Add Interval</button
+            >
+        </div>
         <div class="schedule-row schedule-head" aria-hidden="true">
-            <span>#</span><span>Mass (t)</span><span>Duration (h)</span><span
-            ></span>
+            <span>Mass (t)</span><span>Duration (h)</span>{#if multipleIntervals}<span></span>{/if}
         </div>
         {#each releaseConfig.activeRelease.schedule as interval, index}
             <div class="schedule-row">
-                <span class="row-index">{index + 1}</span>
                 <input
                     bind:value={interval.amount}
                     type="number"
@@ -129,44 +136,40 @@
                     aria-label={`Interval ${index + 1} duration in hours`}
                     use:numberInput={{ min: 0, max: 1e3 }}
                 />
+                {#if multipleIntervals}
                 <button
                     type="button"
                     class="remove-interval"
-                    disabled={releaseConfig.activeRelease.schedule.length === 1}
                     aria-label={`Remove interval ${index + 1}`}
                     title="Remove interval"
                     onclick={() => releaseConfig.removeInterval(index)}
                 >
-                    <svg viewBox="0 0 16 16" aria-hidden="true"
-                        ><path d="m4 4 8 8M12 4l-8 8" /></svg
-                    >
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="m4 4 8 8M12 4l-8 8" />
+                    </svg>
                 </button>
+                {/if}
             </div>
         {/each}
-        <button
-            type="button"
-            class="secondary-action add-interval"
-            onclick={() => releaseConfig.addInterval({})}>Add interval</button
-        >
     </div>
 {/if}
 
 <style>
     .release-selection {
         display: flex;
-        gap: 6px;
+        gap: var(--spacing-compact);
     }
     .release-selection select {
         flex: 1;
         min-width: 0;
     }
     .secondary-action {
-        border: 1px solid var(--border-color);
-        border-radius: 2px;
-        padding: 5px 10.25px;
+        border: var(--border-sm) solid var(--border-color);
+        border-radius: var(--border-md);
+        padding: var(--spacing-tight) 10.25px;
         color: var(--text-secondary);
         background: var(--bg-secondary);
-        font: 11px var(--font-family);
+        font: var(--font-size-xxs) var(--font-family);
         cursor: pointer;
     }
     .secondary-action:hover:enabled {
@@ -176,43 +179,62 @@
     .position-fields label span {
         color: var(--text-muted);
     }
+    .schedule-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-weight: var(--weight-bold);
+        gap: var(--spacing-xs);
+    }
     .subheading {
         color: var(--text-secondary);
-        font-size: 12px;
-        margin-top: 2px;
+        font-size: var(--font-size-xs);
     }
     .schedule {
-        gap: 6px;
+        gap: var(--spacing-compact);
     }
     .schedule-row {
         display: grid;
-        grid-template-columns: 16px minmax(0, 1fr) minmax(0, 1fr) 22px;
-        gap: 6px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: var(--spacing-compact);
         align-items: center;
     }
+    .multiple-intervals .schedule-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 22px;
+    }
     .schedule-head {
-        font: 10px var(--font-family);
+        font: var(--font-size-caption) var(--font-family);
         color: var(--text-muted);
     }
-    .schedule-head span:not(:first-child) {
-        text-align: right;
-        padding-right: 8px;
+    .schedule-head span {
+        text-align: left;
     }
     .schedule-row .field-primary {
         width: 100%;
         min-width: 0;
     }
-    .row-index {
-        color: var(--text-muted);
-        font: 10px var(--font-mono);
+
+    .add-interval {
+        flex-shrink: 0;
+        height: var(--spacing-md);
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        font-family: var(--font-family);
+        font-weight: var(--weight-secondary);
+        font-size: var(--font-size-xs);
+        cursor: pointer;
+        transition: opacity var(--transition-fast);
+    }
+    .add-interval:hover {
+        opacity: 0.6;
     }
     .remove-interval {
         display: flex;
         align-items: center;
         justify-content: center;
         width: 22px;
-        height: 28px;
-        border: 0;
+        border: none;
         background: transparent;
         color: var(--text-muted);
         cursor: pointer;
@@ -222,12 +244,9 @@
     }
     .remove-interval svg {
         width: 14px;
+        height: 14px;
         fill: none;
         stroke: currentColor;
         stroke-width: 1.2;
-    }
-    .add-interval {
-        align-self: flex-start;
-        margin-top: 3px;
     }
 </style>

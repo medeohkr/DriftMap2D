@@ -106,18 +106,18 @@
     onchange={handleFileChange}
 />
 <button class="btn-tertiary" onclick={() => exportScenario()}
-    >Export scenario</button
+    >Export Scenario</button
 >
-<button class="btn-tertiary" onclick={resetConfig}>Reset settings</button>
+<button class="btn-tertiary" onclick={resetConfig}>Reset Settings</button>
 
 <style>
     .btn-tertiary {
-        padding: 5px 10px;
+        padding: 0 var(--spacing-control-x);
         font-family: var(--font-family);
         font-size: var(--font-size-xs);
         color: var(--text-secondary);
         background-color: transparent;
-        border: 1px solid var(--border-color);
+        border: var(--border-sm) solid var(--border-color);
         border-radius: var(--border-md);
         cursor: pointer;
         transition: opacity var(--transition-fast);

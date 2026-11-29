@@ -1,0 +1,198 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { stripTypeScriptTypes } from "node:module";
+import test from "node:test";
+import { EngineWork } from "../src/lib/engineWork.ts";
+import { SimulationLoop } from "../src/lib/simulationLoop.ts";
+
+function deferred() {
+    let resolve!: () => void;
+    let reject!: (error: Error) => void;
+    const promise = new Promise<void>((yes, no) => { resolve = yes; reject = no; });
+    return { promise, resolve, reject };
+}
+
+// Execute the actual start/reset and validation functions with a deferred WASM
+// engine. Only browser, map and network dependencies are replaced.
+function loadFunctions(path: string, dependencies: Record<string, unknown>, exports: string[]) {
+    const source = stripTypeScriptTypes(readFileSync(new URL(path, import.meta.url), "utf8"))
+        .replace(/^import\s[\s\S]*?from\s+["'][^"']+["'];\s*/gm, "")
+        .replace(/^export /gm, "");
+    return new Function(...Object.keys(dependencies), source + `\nreturn {${exports.join(",")}};`)(...Object.values(dependencies));
+}
+
+function fixture() {
+    const engineWork = new EngineWork();
+    const step = deferred();
+    const toasts: string[] = [];
+    let constructions = 0;
+    let landReads = 0;
+    class Proteus {
+        constructor() { constructions++; }
+        step() { return step.promise; }
+        current_day() { return 0; }
+        current_time_str() { return "2026-11-29 00:00:00"; }
+        is_on_land() {
+            assert.equal(engineWork.isBusy(this), false, "Rust must not be read while borrowed");
+            landReads++;
+            return false;
+        }
+    }
+    const simulation = {
+        proteus: new Proteus(), simulationVersion: 0, simulationActive: false,
+        simulationRunning: false, stepInFlight: false, stepCount: 0,
+    };
+    const config = { forcingModel: "global", diffusionCoeffs: [10, 0.1], timeStepMin: 15 };
+    const releaseConfig = { releases: [{ lon: 4.5, lat: 60 }] };
+    const visualization = { particleRadius: 1.5, visualizationMode: "particles", snapshotInterval: 1 };
+    const timeline = { playbackMode: false };
+    const noop = () => {};
+    const showToast = (message: string) => toasts.push(message);
+    const network = { load: async () => ({}) };
+    const { validateSimulationStart } = loadFunctions("../src/lib/validation.ts", {
+        simulation, config, releaseConfig, engineWork, showToast,
+        awaitLandmaskPreload: async () => {},
+        loadForcingWindow: () => network.load(), getReleasesOutsideDomain: async () => [],
+        normalizeLongitude: (lon: number) => lon, utcInputTimestamp: () => 0, validateForcingWindow: noop,
+    }, ["validateSimulationStart"]);
+    const api = loadFunctions("../src/lib/simulation.ts", {
+        simulation, config, visualization, timeline, stats: {}, history: { simulationHistory: [] },
+        engineWork, Proteus, SimulationLoop, showToast, validateSimulationStart,
+        map: null, zoom: noop, updateReleaseFootprints: noop, cancelMarkerPreloads: noop,
+        updateHeatmapVisualization: noop, updateParticleVisualization: noop,
+        updateBoundingBox: noop, updateConcentrationLayer: noop, captureSnapshot: noop,
+        particleLayer: { setRadius: noop, clear: noop }, resetVisualizationCaches: noop,
+        getParticleFrame: () => null, clear_preloads: noop, getTotalDays: () => 0,
+        startDateTime: () => "", releasesToJson: () => "[]", getTracerJson: () => "{}",
+        getCentroidPosition: () => null,
+    }, ["startSimulation", "resetSimulation", "simulationStep"]);
+    return { ...api, simulation, engineWork, step, toasts, network,
+        get constructions() { return constructions; }, get landReads() { return landReads; } };
+}
+
+test("reset during an old tile-loading step keeps startup blocked until the borrow ends", async () => {
+    const app = fixture();
+    assert.equal(await app.startSimulation(), true);
+    const pending = app.simulationStep(app.simulation.simulationVersion);
+    const oldEngine = app.simulation.proteus;
+    await app.resetSimulation();
+    assert.equal(app.simulation.stepInFlight, true);
+    assert.equal(await app.startSimulation(), false);
+    assert.equal(app.toasts.at(-1), "Please wait... The simulation is loading");
+    assert.equal(app.simulation.proteus, oldEngine);
+    assert.equal(app.landReads, 1);
+    app.step.resolve();
+    await pending;
+    assert.equal(app.simulation.stepInFlight, false);
+    assert.equal(app.engineWork.busy, false);
+    assert.equal(await app.startSimulation(), true);
+    assert.notEqual(app.simulation.proteus, oldEngine);
+    await app.resetSimulation();
+});
+
+test("landmask loading shows the loading toast without reading or replacing the engine", async () => {
+    const app = fixture();
+    const gate = deferred();
+    const loading = app.engineWork.run(app.simulation.proteus, () => gate.promise);
+    const before = app.constructions;
+    assert.equal(await app.startSimulation(), false);
+    assert.equal(app.toasts.at(-1), "Please wait... The simulation is loading");
+    assert.equal(app.constructions, before);
+    assert.equal(app.landReads, 0);
+    gate.resolve();
+    await loading;
+});
+
+test("a preload starting during network validation is caught before is_on_land", async () => {
+    const app = fixture();
+    const network = deferred();
+    app.network.load = async () => { await network.promise; return {}; };
+    const starting = app.startSimulation();
+    const tiles = deferred();
+    const loading = app.engineWork.run(app.simulation.proteus, () => tiles.promise);
+    network.resolve();
+    assert.equal(await starting, false);
+    assert.equal(app.landReads, 0);
+    assert.equal(app.toasts.at(-1), "Please wait... The simulation is loading");
+    tiles.resolve();
+    await loading;
+});
+
+test("failed old requests release waiters and cannot leave startup permanently blocked", async () => {
+    const work = new EngineWork();
+    const engine = {};
+    const gate = deferred();
+    const loading = work.run(engine, () => gate.promise);
+    const failure = assert.rejects(loading, /tile failed/);
+    let idle = false;
+    const waiting = work.waitForIdle(engine).then(() => { idle = true; });
+    assert.equal(idle, false);
+    let overlapped = false;
+    await assert.rejects(work.run(engine, async () => { overlapped = true; }), /still loading/);
+    assert.equal(overlapped, false);
+    gate.reject(new Error("tile failed"));
+    await failure;
+    await waiting;
+    assert.equal(work.busy, false);
+    assert.equal(idle, true);
+    assert.equal(await work.run(engine, async () => 42), 42);
+});
+
+test("reset discards a marker preload already waiting for an old simulation step", async () => {
+    const engineWork = new EngineWork();
+    const step = deferred();
+    const calls: number[][] = [];
+    const engine = { load_landmask_tiles: async (positions: Float32Array) => { calls.push([...positions]); } };
+    const pending = engineWork.run(engine, () => step.promise);
+    const api = loadFunctions("../src/lib/map.ts", {
+        engineWork, simulation: { proteus: engine, simulationActive: false },
+        cancel_marker_preloads: () => {},
+    }, ["queueLandmaskPreload", "cancelMarkerPreloads", "get busy() { return landmaskPreloadInFlight; }"]);
+    api.queueLandmaskPreload(new Float32Array([4.5, 60]));
+    api.cancelMarkerPreloads();
+    step.resolve();
+    await pending;
+    for (let i = 0; i < 10; i++) await Promise.resolve();
+    assert.equal(api.busy, false);
+    assert.deepEqual(calls, []);
+});
+
+test("rapid marker changes preload only the latest queued location after an engine borrow", async () => {
+    const engineWork = new EngineWork();
+    const step = deferred();
+    const calls: number[][] = [];
+    const engine = { load_landmask_tiles: async (positions: Float32Array) => { calls.push([...positions]); } };
+    const pending = engineWork.run(engine, () => step.promise);
+    const api = loadFunctions("../src/lib/map.ts", {
+        engineWork, simulation: { proteus: engine, simulationActive: false },
+        cancel_marker_preloads: () => {},
+    }, ["queueLandmaskPreload", "cancelMarkerPreloads", "get busy() { return landmaskPreloadInFlight; }"]);
+    for (const longitude of [1, 2, 3]) {
+        api.cancelMarkerPreloads();
+        api.queueLandmaskPreload(new Float32Array([longitude, 60]));
+    }
+    step.resolve();
+    await pending;
+    for (let i = 0; i < 10; i++) await Promise.resolve();
+    assert.equal(api.busy, false);
+    assert.deepEqual(calls, [[3, 60]]);
+});
+
+test("validation after reset reloads the current landmask even while cancellation is settling", async () => {
+    const engineWork = new EngineWork();
+    const step = deferred();
+    const calls: number[][] = [];
+    const engine = { load_landmask_tiles: async (positions: Float32Array) => { calls.push([...positions]); } };
+    const pending = engineWork.run(engine, () => step.promise);
+    const api = loadFunctions("../src/lib/map.ts", {
+        engineWork, simulation: { proteus: engine, simulationActive: false },
+        cancel_marker_preloads: () => {}, getReleasePositions: () => [-125, 48],
+    }, ["queueLandmaskPreload", "cancelMarkerPreloads", "awaitLandmaskPreload"]);
+    api.queueLandmaskPreload(new Float32Array([4.5, 60]));
+    api.cancelMarkerPreloads();
+    const validating = api.awaitLandmaskPreload();
+    step.resolve();
+    await pending;
+    await validating;
+    assert.deepEqual(calls, [[-125, 48]]);
+});

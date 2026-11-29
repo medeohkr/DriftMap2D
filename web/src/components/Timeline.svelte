@@ -235,7 +235,7 @@
         grid-template-columns: auto minmax(0, 1fr) auto;
         align-items: center;
         gap: var(--spacing-lg);
-        bottom: 48px;
+        bottom: var(--spacing-bottom);
         left: calc(50% + var(--map-controls-left, var(--width-sidebar)) / 3);
         transform: translateX(-50%);
         width: 720px;
@@ -255,7 +255,6 @@
         align-items: center;
         justify-content: center;
         width: 32px;
-        height: 32px;
         padding: 0;
         border: 0;
         border-radius: var(--border-lg);
@@ -292,7 +291,6 @@
             var(--timeline-slider) var(--timeline-progress), var(--timeline-slider) 100%);
         width: 100%;
         min-width: 0;
-        height: 32px;
         margin: 0;
         appearance: none;
         -webkit-appearance: none;
@@ -313,7 +311,7 @@
         -webkit-appearance: none;
         width: 14px;
         height: 14px;
-        margin-top: -5px;
+        margin-top: calc(0px - var(--spacing-tight));
         border: 0;
         border-radius: 50%;
         background: var(--text-primary);

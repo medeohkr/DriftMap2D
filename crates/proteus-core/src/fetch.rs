@@ -25,6 +25,8 @@ pub trait TileFetcher {
 
 #[derive(Debug, thiserror::Error)]
 pub enum FetchError {
+    #[error("tile request cancelled")]
+    Cancelled,
     #[error("network error: {0}")]
     Network(String),
     #[error("HTTP {0}")]

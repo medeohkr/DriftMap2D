@@ -5,7 +5,7 @@
         visualization,
         mapUi,
     } from "$lib/stores/index.svelte";
-    import { roundToSigFigs } from "$lib/utils";
+    import { roundToSigFigs, formatNumber } from "$lib/utils";
     import {
         getScaledConcentrations,
         COLORS,
@@ -32,11 +32,11 @@
         <div class="legend-labels">
             {#if config.tracerType === "sar"}
                 {#each PROBABILTIES.slice() as value}
-                    <div>{dataAvailable ? `${value * 100}% Confidence` : "—"}</div>
+                    <div>{dataAvailable ? `${formatNumber(value * 100)}% Confidence` : "—"}</div>
                 {/each}
             {:else}
                 {#each oilScaling.slice().reverse() as value}
-                    <div>{dataAvailable ? `${roundToSigFigs(value, 3)} tons / km²` : "—"}</div>
+                    <div>{dataAvailable ? `${formatNumber(roundToSigFigs(value, 3))} t / km²` : "—"}</div>
                 {/each}
             {/if}
         </div>
@@ -47,15 +47,15 @@
     #concentration-legend {
         position: absolute;
         display: flex;
-        bottom: 48px;
+        bottom: var(--spacing-bottom);
         right: var(--spacing-md);
         padding: var(--spacing-sm);
         column-gap: var(--spacing-sm);
         font-family: var(--font-family);
         background-color: var(--bg-primary);
         border-radius: var(--border-md);
-        border: 1px solid var(--border-color);
-        box-shadow: var(--shadow-size-secondary) var(--shadow-secondary);
+        border: var(--border-sm) solid var(--border-color);
+        box-shadow: var(--shadow-panel);
         pointer-events: none;
     }
     @media (max-width: 768px) {

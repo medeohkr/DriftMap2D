@@ -135,31 +135,31 @@
         flex-direction: column;
         overflow: hidden;
         background: var(--bg-primary);
-        border-right: 1px solid var(--border-color);
+        border-right: var(--border-sm) solid var(--border-color);
         color: var(--text-secondary);
-        font: 12px/1.45 var(--font-family);
+        font: var(--font-size-xs)/1.45 var(--font-family);
     }
     .utility-bar {
         display: flex;
         justify-content: space-between;
-        gap: 6px;
-        padding: 18px 17px 12px;
+        gap: var(--spacing-compact);
+        padding: var(--spacing-primary) var(--spacing-primary) var(--spacing-sm);
         flex-shrink: 0;
     }
     .inspector-tabs {
         display: flex;
-        border-bottom: 1px solid var(--border-color);
+        border-bottom: var(--border-sm) solid var(--border-color);
         flex-shrink: 0;
-        padding: 0 12px;
+        padding: 0 var(--spacing-sm);
     }
     .inspector-tabs button {
         flex: 1;
-        padding: 5px 8px;
+        padding: var(--spacing-tight) var(--spacing-xs);;
         border: 0;
         border-bottom: 2px solid transparent;
         background: transparent;
         color: var(--text-muted);
-        font: 12px var(--font-family);
+        font: var(--font-size-xs) var(--font-family);
         cursor: pointer;
     }
     .inspector-tabs button:hover {
@@ -198,30 +198,30 @@
     .parameter-group {
         display: flex;
         flex-direction: column;
-        gap: 12px;
-        padding: 18px;
-        border-bottom: 1px solid var(--border-subtle);
+        gap: var(--spacing-sm);
+        padding: var(--spacing-primary);
+        border-bottom: var(--border-sm) solid var(--border-subtle);
     }
     h2 {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        font-size: 11px;
-        font-weight: 600;
+        font-size: var(--font-size-xxs);
+        font-weight: var(--weight-bold);
         color: var(--text-primary);
-        letter-spacing: 0.04em;
+        letter-spacing: var(--letter-spacing-heading);
         text-transform: uppercase;
     }
     h2 span {
         color: var(--text-muted);
-        font: 10px var(--font-mono);
+        font: var(--font-size-caption) var(--font-mono);
         letter-spacing: 0;
     }
     .action-bar {
         flex-shrink: 0;
-        padding: 17px;
-        border-top: 1px solid var(--border-color);
-        border-bottom: 1px solid var(--border-color);
+        padding: var(--spacing-primary);
+        border-top: var(--border-sm) solid var(--border-color);
+        border-bottom: var(--border-sm) solid var(--border-color);
         background: var(--bg-secondary);
     }
     .sidebar.collapsed {
@@ -244,13 +244,13 @@
             bottom: auto;
             height: min(var(--mobile-sidebar-height, 620px), 72dvh);
             max-width: calc(100vw - 24px);
-            border: 1px solid var(--border-color);
+            border: var(--border-sm) solid var(--border-color);
         }
         .sidebar.collapsed {
             height: auto;
         }
         .parameter-group {
-            padding: 14px;
+            padding: var(--spacing-overlay);
         }
     }
 </style>

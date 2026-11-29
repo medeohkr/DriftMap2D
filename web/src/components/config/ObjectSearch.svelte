@@ -80,11 +80,11 @@
     padding: 0;
     background: var(--bg-tertiary);
     border-radius: var(--border-md);
-    box-shadow: 2px 2px 5px var(--shadow-secondary);
+    box-shadow: var(--shadow-popup);
     scrollbar-width: thin;
     list-style: none;
     z-index: 10;
-    margin-top: 3.5px;
+    margin-top: var(--search-results-offset);
 }
 
 .object-results li {

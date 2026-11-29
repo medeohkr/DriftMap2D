@@ -29,32 +29,32 @@
 <style>
     .visualization-toggle-container {
         position: absolute;
-        top: calc(var(--workspace-header-height) + 14px);
-        left: calc(var(--width-sidebar) + 16px);
+        top: calc(var(--workspace-header-height) + var(--spacing-overlay));
+        left: calc(var(--width-sidebar) + 17px);
         display: flex;
         gap: 0;
-        padding: 3px;
-        background: #24282d;
-        border: 1px solid var(--border-color);
+        padding: var(--spacing-mini);
+        background: var(--bg-primary);
+        border: var(--border-sm) solid var(--border-color);
         font-family: var(--font-family);
         white-space: nowrap;
     }
     .visualization-toggle {
-        padding: 5px 14px;
-        border: 1px solid transparent;
-        border-radius: 2px;
+        padding: 0 var(--spacing-control-x);
+        border: var(--border-sm) solid transparent;
+        border-radius: var(--border-md);
         background: transparent;
         color: var(--text-muted);
-        font: 12px var(--font-family);
+        font: var(--font-size-xs) var(--font-family);
         cursor: pointer;
     }
     .visualization-toggle:hover {
         color: var(--text-primary);
     }
     .visualization-toggle.active {
-        background: #3a424b;
+        background: var(--bg-selected);
         color: var(--text-primary);
-        border-color: #515e69;
+        border-color: var(--border-selected);
     }
     @media (max-width: 768px) {
         .visualization-toggle-container {

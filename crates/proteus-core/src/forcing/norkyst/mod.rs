@@ -44,6 +44,7 @@ async fn fetch<F: TileFetcher>(fetcher: &F, url: &str) -> Result<Vec<u8>, Loader
         return Ok(bytes);
     }
     fetcher.fetch_bytes(url).await.map_err(|e| match e {
+        FetchError::Cancelled => LoaderError::Network("tile request cancelled".into()),
         FetchError::Network(message) => LoaderError::Network(format!("{url}: {message}")),
         FetchError::Http(code) => LoaderError::Http(code),
     })

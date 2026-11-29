@@ -1,5 +1,6 @@
 use super::fetch::GlooFetcher;
 use super::heatmap::simulation::SimulationHeatmap;
+use crate::cancellation::{self, Job, Kind};
 use chrono::Duration;
 use chrono::Timelike;
 use chrono::{Datelike, NaiveDateTime};
@@ -47,22 +48,35 @@ fn make_forcing(model: &str) -> Result<ForcingKind<GlooFetcher>, JsValue> {
 pub fn preload_forcing(positions: Vec<f32>, date: usize, model: &str) -> js_sys::Promise {
     let forcing = make_forcing(model);
     let revision = crate::preloader::begin_plan();
+    let job = Job::new(Kind::MarkerForcing);
     wasm_bindgen_futures::future_to_promise(async move {
-        let mut forcing = forcing?;
-        forcing
-            .plan_preload(positions, date)
-            .await
-            .map_err(|e| JsValue::from_str(&e.to_string()))?;
-        crate::preloader::finish_plan(revision, forcing.preload_urls());
-        Ok(JsValue::UNDEFINED)
+        job.run(async move {
+            let mut forcing = forcing?;
+            forcing
+                .plan_preload(positions, date)
+                .await
+                .map_err(|e| JsValue::from_str(&e.to_string()))?;
+            crate::preloader::finish_plan(revision, forcing.preload_urls());
+            Ok(JsValue::UNDEFINED)
+        })
+        .await
+        .map_err(|_| cancellation::error())?
     })
 }
 
-/// stop queued preloads and discard cached tiles when a simulation is reset
+/// Abort old run operations and downloads, retaining completed tiles for reuse.
 #[wasm_bindgen]
 pub fn clear_preloads() {
-    let revision = crate::preloader::begin_plan();
-    crate::preloader::finish_plan(revision, Vec::new());
+    cancellation::cancel_all();
+    crate::preloader::cancel_all();
+}
+
+/// Supersede marker preloads without interrupting a simulation or shared demand.
+#[wasm_bindgen]
+pub fn cancel_marker_preloads() {
+    cancellation::cancel(Kind::MarkerForcing);
+    cancellation::cancel(Kind::MarkerLandmask);
+    crate::preloader::cancel_background();
 }
 
 #[wasm_bindgen]
@@ -127,6 +141,13 @@ impl Proteus {
     }
 
     pub async fn step(&mut self, step_count: u32) -> Result<(), JsValue> {
+        Job::new(Kind::Step)
+            .run(self.step_inner(step_count))
+            .await
+            .map_err(|_| cancellation::error())?
+    }
+
+    async fn step_inner(&mut self, step_count: u32) -> Result<(), JsValue> {
         let dt_days = 1.0 / self.steps_per_day as f32;
 
         if step_count == 0 {
@@ -188,10 +209,15 @@ impl Proteus {
     }
 
     pub async fn load_landmask_tiles(&mut self, positions: Vec<f32>) -> Result<(), JsValue> {
-        self.landmask
-            .load_landmask_tiles(positions)
+        Job::new(Kind::MarkerLandmask)
+            .run(async {
+                self.landmask
+                    .load_landmask_tiles(positions)
+                    .await
+                    .map_err(|e| JsValue::from_str(&e))
+            })
             .await
-            .map_err(|e| JsValue::from_str(&e))
+            .map_err(|_| cancellation::error())?
     }
 
     /// bin current active particles without exporting and reimporting their coordinates

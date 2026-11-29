@@ -66,6 +66,7 @@ export const releaseConfig = $state({
     },
 
     removeInterval(index: number) {
+        if (releaseConfig.activeRelease.schedule.length <= 1) return;
         releaseConfig.activeRelease.schedule.splice(index, 1);
     },
 });

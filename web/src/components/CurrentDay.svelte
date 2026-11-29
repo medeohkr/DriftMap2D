@@ -13,7 +13,7 @@
         font-family: var(--font-family);
         font-size: var(--font-size-md);
         font-weight: var(--weight-primary);
-        bottom: 17px;
+        bottom: var(--spacing-primary);
         left: calc(50% + var(--map-controls-left, var(--width-sidebar)) / 3);
         transform: translateX(-50%);
     }

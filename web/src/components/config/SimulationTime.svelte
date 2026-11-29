@@ -162,10 +162,16 @@
     row-gap: var(--spacing-xs);
 }
 
+.inline-container {
+    height: var(--height-control);
+    min-height: var(--height-control);
+    padding-block: 0;
+}
+
 .availability-info {
     color: var(--text-muted);
     font-size: var(--font-size-xxs);
-    line-height: 1.4;
+    line-height: var(--line-height-body);
     margin: 0;
     padding: 0;
     white-space: normal;
@@ -173,10 +179,12 @@
 
 .date-time-container {
     display: flex;
-    column-gap: 6px
+    height: 100%;
+    column-gap: var(--spacing-compact);
 }
 
 .datetime-input {
+    height: 100%;
     background: transparent;
     border: none;
     color: var(--text-secondary);

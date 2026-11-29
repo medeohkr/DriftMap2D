@@ -79,8 +79,8 @@
         align-items: center;
         justify-content: space-between;
         width: 100%;
-        padding: 17px;
-        gap: 16px;
+        padding: var(--spacing-primary);
+        gap: var(--spacing-md);
         font-family: var(--font-family);
         font-size: var(--font-size-xs);
         pointer-events: none;
@@ -108,7 +108,7 @@
     .attribution :global(.maplibregl-ctrl-attrib) {
         margin: 0;
         color: var(--text-secondary);
-        font-size: 11px;
+        font-size: var(--font-size-xxs);
     }
 
     @media (max-width: 768px) {

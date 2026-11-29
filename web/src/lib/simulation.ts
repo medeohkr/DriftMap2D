@@ -6,7 +6,7 @@ import {
     stats,
     history,
 } from "./stores/index.svelte";
-import { map, zoom, updateReleaseFootprints } from "./map";
+import { map, zoom, updateReleaseFootprints, cancelMarkerPreloads } from "./map";
 import {
     updateHeatmapVisualization,
     updateParticleVisualization,
@@ -22,6 +22,7 @@ import { Proteus, clear_preloads } from "../pkg/proteus_wasm";
 import { showToast } from "./stores/toast.svelte";
 import { getTotalDays, startDateTime, releasesToJson, getTracerJson, getCentroidPosition } from "./utils";
 import { validateSimulationStart } from "./validation";
+import { engineWork } from "./engineWork";
 
 
 
@@ -61,9 +62,9 @@ export function simulationStep(version: number): Promise<void> {
             const step = simulation.stepCount;
             simulation.stepInFlight = true;
             try {
-                await engine.step(step);
+                await engineWork.run(engine, () => engine.step(step));
             } finally {
-                if (current()) simulation.stepInFlight = false;
+                if (simulation.proteus === engine) simulation.stepInFlight = false;
             }
             if (!current()) return true;
             simulation.stepCount = step + 1;
@@ -106,7 +107,7 @@ let startInFlight = false;
 let simulationStartedAt = 0;
 
 export async function startSimulation(): Promise<boolean> {
-    if (startInFlight) {
+    if (startInFlight || engineWork.busy) {
         showToast("Please wait... The simulation is loading");
         return false;
     }
@@ -118,6 +119,10 @@ export async function startSimulation(): Promise<boolean> {
     let started = false;
     try {
         if (!await validateSimulationStart()) return false;
+        if (engineWork.busy) {
+            showToast("Please wait... The simulation is loading");
+            return false;
+        }
         simulationStartedAt = performance.now();
         createProteus();
         simulation.simulationActive = true;
@@ -163,7 +168,7 @@ export async function resetSimulation() {
     loop?.cancel();
     loop = null;
     loopEngine = null;
-    simulation.stepInFlight = false;
+    cancelMarkerPreloads();
     clear_preloads();
     resetVisualizationCaches();
 

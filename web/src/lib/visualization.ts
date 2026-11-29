@@ -10,6 +10,7 @@ import {
 import { HeatmapCache } from "./heatmap";
 import { ParticleFrameCache } from "./particleFrame";
 import { ParticleLayer } from "./particleLayer";
+import { engineWork } from "./engineWork";
 import { getAverageReleasePosition, getTotalReleaseMass } from "./utils";
 
 export const particleLayer = new ParticleLayer();
@@ -24,7 +25,7 @@ export function resetVisualizationCaches() {
 export function getParticleFrame() {
     const source = simulation.proteus;
     if (!source) return null;
-    return simulation.stepInFlight ? frameCache.peek(source) : frameCache.get(source);
+    return simulation.stepInFlight || engineWork.isBusy(source) ? frameCache.peek(source) : frameCache.get(source);
 }
 
 export const COLORS = [
@@ -182,7 +183,7 @@ export function captureSnapshot(day: number) {
 export function getHeatmapGeojson() {
     const proteus = simulation.proteus;
     if (!proteus) return { type: "FeatureCollection", features: [] };
-    if (simulation.stepInFlight) return heatmapCache.peek(proteus) ?? { type: "FeatureCollection", features: [] };
+    if (simulation.stepInFlight || engineWork.isBusy(proteus)) return heatmapCache.peek(proteus) ?? { type: "FeatureCollection", features: [] };
     const levels = config.tracerType === "sar"
         ? PROBABILTIES
         : getScaledConcentrations().map(tonsPerKm2ToTonsPerCell);

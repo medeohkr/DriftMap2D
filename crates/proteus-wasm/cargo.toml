@@ -14,7 +14,8 @@ proteus-core = { path = "../proteus-core" }
 wasm-bindgen = { workspace = true }
 wasm-bindgen-futures = { workspace = true }
 js-sys = { workspace = true }
-web-sys = { workspace = true }
+web-sys = { workspace = true, features = ["AbortController", "AbortSignal"] }
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
 gloo-net = { workspace = true }
 console_error_panic_hook = { workspace = true }
 serde-wasm-bindgen = { workspace = true }

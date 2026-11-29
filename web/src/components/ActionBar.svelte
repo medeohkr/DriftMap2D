@@ -9,7 +9,6 @@
         simulation,
         timeline,
         sidebarState,
-        config,
     } from "$lib/stores/index.svelte";
     let { toggleSidebar }: { toggleSidebar: () => void } = $props();
     const mode = $derived(
@@ -27,18 +26,10 @@
             : mode === "running"
               ? "Pause simulation"
               : mode === "paused"
-                ? "Resume simulation"
-                : "Run simulation",
+                ? "Resume Simulation"
+                : "Run Simulation",
     );
-    const status = $derived(
-        mode === "results"
-            ? "Results available"
-            : mode === "running"
-              ? "Integrating trajectories"
-              : mode === "paused"
-                ? "Integration paused"
-                : "Simulation setup",
-    );
+
     function performAction() {
         if (mode === "results") void resetSimulation();
         else if (mode === "running") stopSimulation();
@@ -92,16 +83,15 @@
 <style>
     .run-actions {
         display: flex;
-        gap: 6px;
+        gap: var(--spacing-compact);
     }
     button {
         display: flex;
         justify-content: center;
         align-items: center;
-        height: 30px;
-        border: 1px solid var(--border-color);
-        border-radius: 3px;
-        font: 12px var(--font-family);
+        border: var(--border-sm) solid var(--border-color);
+        border-radius: var(--border-lg);
+        font: var(--font-size-xs) var(--font-family);
         cursor: pointer;
     }
     svg {
@@ -126,13 +116,13 @@
     }
     .run-button {
         flex: 1;
-        gap: 8px;
-        color: #f0f5f8;
-        background: #34566c;
-        border-color: #52778e;
-        font-weight: 500;
+        gap: var(--spacing-xs);
+        color: var(--text-on-action);
+        background: var(--bg-action);
+        border-color: var(--border-action);
+        font-weight: var(--weight-primary);
     }
     .run-button:hover {
-        background: #40667e;
+        background: var(--bg-action-hover);
     }
 </style>

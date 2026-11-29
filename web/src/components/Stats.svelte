@@ -1,5 +1,6 @@
 <script lang="ts">
     import { simulation, config, stats, mapUi } from "$lib/stores/index.svelte";
+    import { formatNumber } from "$lib/utils/numbers";
 </script>
 
 {#if mapUi.showStats}
@@ -7,24 +8,24 @@
         <div class="container-secondary">
             <span class="stats-primary-text">Active Particles</span>
             <span class="unit-text" id="total-mass"
-                >{simulation.simulationActive ? stats.activeParticles : "—"}</span
+                >{simulation.simulationActive ? formatNumber(stats.activeParticles) : "—"}</span
             >
         </div>
         <div class="container-secondary">
             <span class="stats-primary-text">Stranded</span>
-            <span class="unit-text" id="stranded">{simulation.simulationActive ? `${stats.stranded}%` : "—"}</span>
+            <span class="unit-text" id="stranded">{simulation.simulationActive ? `${formatNumber(stats.stranded)}%` : "—"}</span>
         </div>
         {#if config.tracerType === "oil"}
             <div class="container-secondary">
                 <span class="stats-primary-text">Emulsified</span>
                 <span class="unit-text" id="emulsified"
-                    >{simulation.simulationActive ? `${stats.emulsified}%` : "—"}</span
+                    >{simulation.simulationActive ? `${formatNumber(stats.emulsified)}%` : "—"}</span
                 >
             </div>
             <div class="container-secondary">
                 <span class="stats-primary-text">Evaporated</span>
                 <span class="unit-text" id="evaporated"
-                    >{simulation.simulationActive ? `${stats.evaporated}%` : "—"}</span
+                    >{simulation.simulationActive ? `${formatNumber(stats.evaporated)}%` : "—"}</span
                 >
             </div>
         {/if}
@@ -32,7 +33,7 @@
             <div class="container-secondary">
                 <span class="stats-primary-text">Floating Mass</span>
                 <span class="unit-text" id="total-mass"
-                    >{simulation.simulationActive ? `${stats.totalMass} t` : "—"}</span
+                    >{simulation.simulationActive ? `${formatNumber(stats.totalMass)} t` : "—"}</span
                 >
             </div>
         {/if}
@@ -44,24 +45,38 @@
         display: grid;
         position: absolute;
         right: var(--spacing-md);
-        top: calc(var(--workspace-header-height) + 14px);
-        padding: 12px;
-        border: 1px solid var(--border-color);
+        top: calc(var(--workspace-header-height) + var(--spacing-overlay));
+        padding: var(--spacing-sm);
+        border: var(--border-sm) solid var(--border-color);
         background-color: var(--bg-primary);
-        box-shadow: var(--shadow-size-secondary) var(--shadow-secondary);
+        box-shadow: var(--shadow-panel);
         border-radius: var(--border-md);
     }
 
+    .stats-container .container-secondary {
+        min-height: 20px;
+    }
+    .stats-container .unit-text {
+        width: auto;
+        min-width: var(--width-units);
+        white-space: nowrap;
+    }
     .stats-primary-text {
-        font-size: 11px;
+        font-size: var(--font-size-xxs);
         font-weight: var(--weight-primary);
         color: var(--text-secondary);
-        margin-right: 24px;
+        margin-right: var(--spacing-xl);
     }
 
     @media (max-width: 768px) {
+        .stats-container .container-secondary {
+            min-height: 0;
+        }
+        .stats-container .unit-text {
+            min-width: 0;
+        }
         .stats-container {
-            top: calc(var(--workspace-header-height) + 14px);
+            top: calc(var(--workspace-header-height) + var(--spacing-overlay));
             left: var(--spacing-sm);
             right: auto;
             width: var(--width-sidebar);
@@ -70,7 +85,7 @@
             grid-auto-flow: column;
             grid-auto-columns: minmax(0, 1fr);
             gap: var(--spacing-xxs) var(--spacing-xs);
-            padding: 6px var(--spacing-xs);
+            padding: var(--spacing-compact) var(--spacing-xs);
         }
         .stats-primary-text {
             margin-right: var(--spacing-xxs);

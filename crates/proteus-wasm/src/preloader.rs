@@ -40,3 +40,11 @@ pub(crate) fn begin_plan() -> u64 {
 pub(crate) fn finish_plan(revision: u64, urls: Vec<String>) {
     LOADER.with(|loader| loader.finish_plan(revision, urls));
 }
+
+pub(crate) fn cancel_all() {
+    LOADER.with(|loader| loader.cancel_all());
+}
+
+pub(crate) fn cancel_background() {
+    LOADER.with(|loader| loader.cancel_background());
+}
