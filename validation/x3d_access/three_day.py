@@ -106,12 +106,12 @@ def prepare(root):
     dump(target/"inventory.json", {"prefix": PREFIX, "objects":inventory})
 
 
-def publish(root):
+def publish(root, prefix=PREFIX):
     import boto3
     from botocore.config import Config
     target = root/"publish"
     inventory = json.loads((target/"inventory.json").read_text())
-    if inventory["prefix"] != PREFIX or not PREFIX.startswith("experiments/x3d-bench/"):
+    if inventory["prefix"] != prefix or not prefix.startswith("experiments/x3d-bench/"):
         raise RuntimeError("Refusing an unexpected upload prefix")
     client = boto3.client("s3", endpoint_url=f"https://{os.environ['ACCOUNT_ID']}.r2.cloudflarestorage.com",
                           aws_access_key_id=os.environ["ACCESS_KEY"], aws_secret_access_key=os.environ["SECRET_KEY"],
@@ -120,7 +120,7 @@ def publish(root):
     for entry in inventory["objects"] + [{"path":"inventory.json"}]:
         path = target/entry["path"]
         body = path.read_bytes()
-        key = PREFIX+"/"+entry["path"]
+        key = prefix+"/"+entry["path"]
         try:
             client.put_object(Bucket="driftmap-tiles",Key=key,Body=body,IfNoneMatch="*",
                               ContentType="application/json" if path.suffix==".json" else "application/octet-stream",
@@ -133,7 +133,7 @@ def publish(root):
             if old != body:
                 raise RuntimeError("Existing experiment object differs: "+key) from error
         print("Published",entry["path"],len(body),flush=True)
-    dump(root/"publication.json", {"root":PUBLIC,"objects":len(inventory["objects"])+1,
+    dump(root/"publication.json", {"root":"https://tiles.driftmap2d.com/"+prefix,"objects":len(inventory["objects"])+1,
          "bytes":sum(e["bytes"] for e in inventory["objects"]),"completed_utc":datetime.now(timezone.utc).isoformat()})
 
 
@@ -144,11 +144,12 @@ def tile_read(proxy, info, x, y, width, height):
     each daily object contains 25 samples. This avoids an unnecessary fourth day.
     """
     stamps = [int(datetime.fromisoformat(t.replace("Z","+00:00")).timestamp()) for t in info["times"]]
+    nt = len(stamps)
     days = {t[:10]:[] for t in info["times"][:-1]}
     for i,stamp in enumerate(stamps):
-        day = info["times"][min(i,71)][:10]
+        day = info["times"][min(i,nt-2)][:10]
         days[day].append((i,stamp))
-    output = {v:np.full((73,height,width),np.nan,dtype=np.float32) for v in FIELDS}
+    output = {v:np.full((nt,height,width),np.nan,dtype=np.float32) for v in FIELDS}
     jobs = [(date,col,row) for date in days for col in range(x//120,(x+width-1)//120+1)
             for row in range(y//120,(y+height-1)//120+1)]
     def load(job):
