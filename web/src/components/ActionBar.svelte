@@ -105,7 +105,7 @@
         flex-shrink: 0;
     }
     .icon-button {
-        width: 34px;
+        width: var(--height-control);
         flex-shrink: 0;
         color: var(--text-secondary);
         background: var(--bg-primary);

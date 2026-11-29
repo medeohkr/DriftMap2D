@@ -29,13 +29,12 @@
 <style>
     .visualization-toggle-container {
         position: absolute;
-        top: calc(var(--height-header) + var(--spacing-overlay));
-        left: calc(var(--width-sidebar) + 17px);
+        top: calc(var(--height-header) + var(--spacing-primary));
+        left: calc(var(--width-sidebar) + var(--spacing-primary));
         display: flex;
         gap: 0;
-        padding: var(--spacing-mini);
         background: var(--bg-primary);
-        border: var(--border-sm) solid var(--border-color);
+        border-radius: var(--border-lg);
         font-family: var(--font-family);
         white-space: nowrap;
     }

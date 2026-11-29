@@ -111,6 +111,7 @@
         display: block;
         flex-shrink: 0;
         object-fit: contain;
+        margin-left: var(--spacing-mini);
     }
     .wordmark {
         color: var(--text-primary);
