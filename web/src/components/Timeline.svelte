@@ -333,8 +333,12 @@
     @media (max-width: 768px) {
         .timeline-container {
             position: fixed;
+            bottom: calc(var(--spacing-md) + env(safe-area-inset-bottom, 0px));
             left: var(--spacing-sm);
             right: var(--spacing-sm);
+            width: auto;
+            margin: 0;
+            transform: none;
             grid-template-columns: auto minmax(0, 1fr);
             gap: var(--spacing-xxs) var(--spacing-xs);
             padding: var(--spacing-xs) var(--spacing-sm);

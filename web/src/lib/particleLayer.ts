@@ -248,7 +248,7 @@ export class ParticleLayer {
     }
 
     /** release GPU resources and listeners when the map removes the layer */
-    onRemove(map: ParticleMap, gl: WebGL2RenderingContext) {
+    onRemove(_map: ParticleMap, gl: WebGL2RenderingContext) {
         if (gl.isContextLost()) {
             this.contextLost();
             return;

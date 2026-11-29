@@ -1,5 +1,4 @@
 <script lang="ts">
-    import { onMount } from "svelte";
     import { sidebarState, simulation } from "$lib/stores/index.svelte";
     import UtilityBar from "./UtilityBar.svelte";
     import ModuleSelection from "./config/ModuleSelection.svelte";
@@ -13,21 +12,6 @@
 
     const tabs = ["Setup", "Physics", "Display"] as const;
     let selectedTab = $state<(typeof tabs)[number]>("Setup");
-    let viewportWidth = $state(0);
-    let sidebarWidth = $state(320);
-    let sidebarElement: HTMLElement;
-    const mobileScale = $derived(
-        viewportWidth > 0 && viewportWidth <= 768
-            ? Math.min(1, viewportWidth * 0.55 / sidebarWidth)
-            : 1,
-    );
-    onMount(() => {
-        const observer = new ResizeObserver(() => {
-            sidebarWidth = sidebarElement.offsetWidth;
-        });
-        observer.observe(sidebarElement);
-        return () => observer.disconnect();
-    });
     const collapsed = $derived(sidebarState.collapseStage !== 0);
     function toggleSidebar() {
         sidebarState.collapseStage = collapsed ? 0 : 2;
@@ -51,13 +35,9 @@
     }
 </script>
 
-<svelte:window bind:innerWidth={viewportWidth} />
-
 <aside
     class="sidebar"
     class:collapsed
-    bind:this={sidebarElement}
-    style:--sidebar-scale={mobileScale}
     aria-label="Simulation inspector"
 >
     <div class="utility-bar"><UtilityBar /></div>
@@ -241,7 +221,6 @@
         flex-shrink: 0;
         padding: var(--spacing-primary);
         border-top: var(--border-sm) solid var(--border-color);
-        border-bottom: var(--border-sm) solid var(--border-color);
         background: var(--bg-secondary);
     }
     .sidebar.collapsed {
@@ -256,15 +235,17 @@
     .collapsed .action-bar {
         border-top: 0;
     }
+    @media (min-width: 769px) {
+        .collapsed .action-bar {
+            border-bottom: var(--border-sm) solid var(--border-color);
+        }
+    }
     @media (max-width: 768px) {
         .sidebar {
-            left: 12px;
-            top: var(--mobile-sidebar-top, 102px);
+            left: var(--spacing-sm);
+            top: var(--mobile-sidebar-top, 62px);
             bottom: auto;
-            height: min(
-                calc(var(--mobile-sidebar-height, 620px) / var(--sidebar-scale)),
-                calc(72dvh / var(--sidebar-scale))
-            );
+            height: calc(var(--mobile-sidebar-height, 620px) / var(--sidebar-scale));
             transform: scale(var(--sidebar-scale));
             transform-origin: top left;
             border: var(--border-sm) solid var(--border-color);

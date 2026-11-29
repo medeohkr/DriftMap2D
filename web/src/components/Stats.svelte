@@ -3,8 +3,7 @@
     import { formatNumber } from "$lib/utils/numbers";
 </script>
 
-{#if mapUi.showStats}
-    <div class="stats-container" id="stats-container">
+    <div class="stats-container" class:stats-hidden={!mapUi.showStats} id="stats-container" aria-hidden={!mapUi.showStats}>
         <div class="container-secondary">
             <span class="stats-primary-text">Active Particles</span>
             <span class="unit-text" id="total-mass"
@@ -38,7 +37,6 @@
             </div>
         {/if}
     </div>
-{/if}
 
 <style>
     .stats-container {
@@ -51,6 +49,10 @@
         background-color: var(--bg-primary);
         box-shadow: var(--shadow-panel);
         border-radius: var(--border-md);
+    }
+    .stats-hidden {
+        visibility: hidden;
+        pointer-events: none;
     }
 
     .stats-container .container-secondary {
@@ -80,7 +82,8 @@
             left: var(--spacing-sm);
             right: auto;
             width: var(--width-sidebar);
-            max-width: calc(var(--ui-width, 100vw) - 2 * var(--spacing-sm));
+            transform: scale(var(--sidebar-scale));
+            transform-origin: top left;
             grid-template-rows: repeat(3, 14px);
             grid-auto-flow: column;
             grid-auto-columns: minmax(0, 1fr);

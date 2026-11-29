@@ -55,9 +55,16 @@
         });
     });
     let appElement: HTMLDivElement;
+    let uiWidth = $state(0);
     let uiHeight = $state(0);
+    let sidebarTop = $state<number | null>(null);
     let sidebarHeight = $state<number | null>(null);
     let sidebarBottom = $state<number | null>(null);
+    const mobileSidebarScale = $derived(
+        uiWidth > 0 && uiWidth <= 768
+            ? Math.min(1, uiWidth * 0.45 / 320)
+            : 1,
+    );
 
     $effect(() => {
         simulation.simulationActive;
@@ -67,25 +74,31 @@
         async function measureSidebar() {
             if (!appElement) return;
             const viewport = appElement.getBoundingClientRect();
+            uiWidth = viewport.width;
             uiHeight = viewport.height;
             await tick();
             if (cancelled) return;
             const sidebar = document.querySelector(".sidebar");
             const playback = document.getElementById("timeline-container");
-            if (viewport.width > 768 || !sidebar || !playback) {
+            const header = document.querySelector(".workspace-header");
+            if (viewport.width > 768 || !sidebar || !playback || !header) {
+                sidebarTop = null;
                 sidebarHeight = null;
                 sidebarBottom = null;
                 return;
             }
-            // Keep the mobile inspector above the playback controls.
-            const top = sidebar.getBoundingClientRect().top;
+            const stats = document.querySelector(".stats-container");
+            const top = stats
+                ? stats.getBoundingClientRect().bottom + 16
+                : header.getBoundingClientRect().bottom + 14;
             const bottom = playback.getBoundingClientRect().top - 24;
+            sidebarTop = Math.max(0, top - viewport.top);
             sidebarHeight = Math.max(0, bottom - top);
             sidebarBottom = Math.max(0, viewport.bottom - bottom);
         }
         tick().then(() => {
             if (cancelled) return;
-            for (const selector of [".app", "#timeline-container"]) {
+            for (const selector of [".app", "#timeline-container", ".stats-container"]) {
                 const element = document.querySelector(selector);
                 if (element) observer.observe(element);
             }
@@ -128,9 +141,10 @@
     <div
         class="map-ui"
         style:--ui-height={uiHeight ? `${uiHeight}px` : undefined}
-        style:--mobile-sidebar-top={mapUi.showStats
-            ? "142px"
-            : "62px"}
+        style:--sidebar-scale={mobileSidebarScale}
+        style:--mobile-sidebar-top={sidebarTop === null
+            ? undefined
+            : `${sidebarTop}px`}
         style:--mobile-sidebar-height={sidebarHeight === null
             ? undefined
             : `${sidebarHeight}px`}

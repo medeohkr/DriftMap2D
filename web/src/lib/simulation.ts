@@ -10,7 +10,6 @@ import { map, zoom, updateReleaseFootprints, cancelMarkerPreloads } from "./map"
 import {
     updateHeatmapVisualization,
     updateParticleVisualization,
-    updateBoundingBox,
     updateConcentrationLayer,
     captureSnapshot,
     particleLayer,
@@ -77,7 +76,6 @@ export function simulationStep(version: number): Promise<void> {
         render: force => {
             if (!current()) return;
             updateStats();
-            updateBoundingBox();
             if (visualization.visualizationMode === "heatmap") {
                 if (force || performance.now() - visualization.lastGridUpdate > visualization.gridUpdateInterval) {
                     updateHeatmapVisualization();

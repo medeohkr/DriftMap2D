@@ -16,14 +16,10 @@
         resetReleaseColors,
         DEFAULT_SIMULATION_DAYS,
     } from "$lib/utils";
-    import { showToast } from "$lib/stores/toast.svelte";
     let fileInput = $state<HTMLInputElement | undefined>(undefined);
 
     function openFilePicker() {
-        if (simulation.simulationActive) {
-            showToast("Cannot import config/scenario when simulation active");
-            return;
-        }
+        if (simulation.simulationActive) return;
         fileInput?.click();
     }
 
@@ -36,10 +32,7 @@
         input.value = "";
     }
     function resetConfig() {
-        if (simulation.simulationActive) {
-            showToast("Cannot clear settings when simulation active");
-            return;
-        }
+        if (simulation.simulationActive) return;
         config.particleCount = 10000;
         config.timeStepMin = 15;
         config.advectionScheme = "euler";
@@ -70,11 +63,6 @@
             (releaseConfig.activeReleaseIndex = 0);
         resetReleaseColors();
 
-        visualization.particleRadius = 1.5;
-        visualization.gridSize = 0.01;
-        visualization.smoothLevel = 2;
-        visualization.autoZoom = true;
-
         genericOverrides.windFactor = 2.0;
         genericOverrides.windDeflection = 0.0;
 
@@ -97,18 +85,19 @@
     }
 </script>
 
-<button class="btn-tertiary" onclick={openFilePicker}>Import...</button>
+<button class="btn-tertiary" disabled={simulation.simulationActive} onclick={openFilePicker}>Import...</button>
 <input
     bind:this={fileInput}
     type="file"
     id="import-geojson-file"
     accept=".json,.geojson"
+    disabled={simulation.simulationActive}
     onchange={handleFileChange}
 />
 <button class="btn-tertiary" onclick={() => exportScenario()}
     >Export Scenario</button
 >
-<button class="btn-tertiary" onclick={resetConfig}>Reset Settings</button>
+<button class="btn-tertiary" disabled={simulation.simulationActive} onclick={resetConfig}>Reset Config</button>
 
 <style>
     .btn-tertiary {
@@ -123,7 +112,7 @@
         transition: opacity var(--transition-fast);
     }
 
-    .btn-tertiary:hover {
+    .btn-tertiary:hover:enabled {
         background: var(--bg-hover);
     }
     #import-geojson-file {

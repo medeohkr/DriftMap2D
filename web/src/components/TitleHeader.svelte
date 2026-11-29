@@ -24,7 +24,7 @@
 <header class="workspace-header">
     <div class="identity">
         <img class="logo" src={logo} alt="" width="24" height="24" />
-        <span class="wordmark">DriftMap2D</span><span class="version">v1.1.0</span>
+        <span class="wordmark">DriftMap2D</span><span class="version">v1.1.1</span>
         <a
             class="github-link"
             href="https://github.com/medeohkr/DriftMap2D"
@@ -220,6 +220,10 @@
         .identity {
             width: auto;
             border: 0;
+            padding-left: calc(var(--spacing-sm) + var(--border-sm));
+        }
+        .logo {
+            margin-left: 0;
         }
         .workspace-context {
             font-size: var(--font-size-xxs);
@@ -231,7 +235,7 @@
     @media (max-width: 600px) {
         .identity {
             gap: var(--spacing-xs);
-            padding-inline: var(--spacing-xs);
+            padding-right: var(--spacing-xs);
         }
         .version {
             display: none;

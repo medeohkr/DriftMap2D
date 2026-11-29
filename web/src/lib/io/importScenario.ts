@@ -75,6 +75,9 @@ export function applyConfig(cfg: DriftMap2DConfig): void {
     
     // Visualization
     Object.assign(visualization, readDisplayPreferences(cfg.visualization));
+    if (cfg.visualization?.visualizationMode === "particles" || cfg.visualization?.visualizationMode === "heatmap") {
+        visualization.visualizationMode = cfg.visualization.visualizationMode;
+    }
 }
 
 export function loadSnapshots(geojson: DriftMap2DGeoJson): void {
@@ -84,10 +87,7 @@ export function loadSnapshots(geojson: DriftMap2DGeoJson): void {
 export async function importScenario(file: File): Promise<void> {
     try {
         const text = await file.text();
-        if (simulation.simulationActive) {
-            showToast("Cannot import config/scenario when simulation active");
-            return;
-        }
+        if (simulation.simulationActive) return;
         const data: DriftMap2DGeoJson = JSON.parse(text);
         
         if (data.properties?.model !== "DriftMap2D") {

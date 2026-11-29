@@ -19,7 +19,7 @@
     }
     @media (max-width: 768px) {
         #current-day {
-            top: 112px;
+            top: calc(var(--height-header) + var(--spacing-overlay) + var(--height-control) + var(--spacing-xs));
             bottom: auto;
             left: auto;
             right: var(--spacing-sm);

@@ -57,8 +57,9 @@
     }
     @media (max-width: 768px) {
         .visualization-toggle-container {
+            top: calc(var(--height-header) + var(--spacing-overlay));
             left: auto;
-            right: 12px;
+            right: var(--spacing-sm);
         }
         .visualization-toggle-container.simulation-active {
             display: none;

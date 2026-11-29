@@ -1,6 +1,7 @@
 // snapshots.ts converts compact playback arrays to and from scenario GeoJSON
 
 import type { Snapshot } from "../stores/history.svelte";
+import type { DriftMap2DGeoJson } from "./exportScenario";
 
 /** serialize particle positions only when the user exports a scenario */
 export function positionsToCoordinates(positions: Float32Array): number[][] {
@@ -40,7 +41,7 @@ export function exportSnapshot(snapshot: Snapshot) {
     };
 }
 
-export function importSnapshot(feature: ReturnType<typeof exportSnapshot>): Snapshot {
+export function importSnapshot(feature: DriftMap2DGeoJson["features"][number]): Snapshot {
     return {
         day: feature.properties.day,
         dateStr: feature.properties.date,

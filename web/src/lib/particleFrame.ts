@@ -18,7 +18,6 @@ interface FrameSource {
 export interface ParticleFrame {
     activePositions: Float32Array;
     strandedPositions: Float32Array;
-    boundingBox: Float32Array;
     stats: Stats;
 }
 
@@ -32,7 +31,6 @@ export class ParticleFrameCache {
         const frame = {
             activePositions: raw.activePositions,
             strandedPositions: raw.strandedPositions,
-            boundingBox: raw.boundingBox,
             stats: {
                 activeParticles: String(raw.summary[0]),
                 stranded: raw.summary[1].toFixed(1),

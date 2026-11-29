@@ -189,8 +189,3 @@ export function getHeatmapGeojson() {
         : getScaledConcentrations().map(tonsPerKm2ToTonsPerCell);
     return heatmapCache.get(proteus, visualization.gridSize, visualization.smoothLevel, levels);
 }
-
-export function updateBoundingBox() {
-    visualization.boundingBox =
-        getParticleFrame()?.boundingBox ?? new Float32Array();
-}

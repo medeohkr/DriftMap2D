@@ -310,7 +310,6 @@
         max-width: 132px;
     }
     .marker-settings { margin-block: var(--spacing-xs); }
-    h3 { margin: 0; font-size: var(--font-size-xs); font-weight: inherit; color: var(--text-muted); }
     .band-preview { margin: var(--spacing-xs) 0; }
     figcaption { color: var(--text-muted); font-size: var(--font-size-xxs); margin-bottom: var(--spacing-xs); }
     .band-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-xs); }
