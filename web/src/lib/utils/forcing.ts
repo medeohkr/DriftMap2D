@@ -1,5 +1,4 @@
 export type ForcingModel = "global" | "norkyst";
-export const DEFAULT_SIMULATION_DAYS = 2;
 export interface ForcingWindow {
     start: number;
     end: number;

@@ -1,3 +1,6 @@
+import { createDefaultScenario, createDefaultRelease, createDefaultSchedule } from "../scenarioSettings";
+import { config } from "./config.svelte";
+
 export interface Release {
     lat: number;
     lon: number;
@@ -12,19 +15,7 @@ export interface Schedule {
 }
 
 export const releaseConfig = $state({
-    releases: [
-        {
-            lat: 48.4,
-            lon: -125.0,
-            radius: 500,
-            schedule: [
-                {
-                    amount: 100,
-                    duration: 6,
-                },
-            ],
-        },
-    ],
+    releases: createDefaultScenario().releases,
     activeReleaseIndex: 0,
 
     get activeRelease() {
@@ -33,15 +24,10 @@ export const releaseConfig = $state({
 
     addRelease(release: any) {
         releaseConfig.releases.push({
+            ...createDefaultRelease(undefined, config.tracerType),
             lat: releaseConfig.activeRelease.lat - 0.2,
             lon: releaseConfig.activeRelease.lon - 0.2,
             radius: releaseConfig.activeRelease.radius,
-            schedule: [
-                {
-                    amount: 100,
-                    duration: 6,
-                },
-            ],
             ...release,
         });
         releaseConfig.activeReleaseIndex = releaseConfig.releases.length - 1;
@@ -59,8 +45,7 @@ export const releaseConfig = $state({
 
     addInterval(interval: any) {
         releaseConfig.activeRelease.schedule.push({
-            amount: 100,
-            duration: 6,
+            ...createDefaultSchedule(config.tracerType),
             ...interval,
         });
     },

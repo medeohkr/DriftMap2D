@@ -12,7 +12,7 @@ const root = fileURLToPath(new URL('../../web', import.meta.url)).replaceAll('\\
 const entry = `
     import { mount, flushSync } from 'svelte';
     import App from '${root}/src/App.svelte';
-    import { config, simulation } from '$lib/stores/index.svelte';
+    import { config, simulation, mapUi } from '$lib/stores/index.svelte';
     import { visualization } from '$lib/stores/visualization.svelte';
     mount(App, { target: document.body });
     const checks = [];
@@ -21,7 +21,20 @@ const entry = `
     function change(input, value) { input.value = value; input.dispatchEvent(new Event('change', {bubbles: true})); flushSync(); }
     try {
         flushSync();
-        check([...document.querySelectorAll('section > details > summary')].map(node => node.textContent).join(',') === 'Map,Particles,Heatmap,Playback', 'four display accordions');
+        check([...document.querySelectorAll('section > details > summary')].map(node => node.textContent).join(',') === 'Map,Particles,Heatmap,Trajectory,Playback', 'Trajectory accordion follows Heatmap');
+        check(row('Max Plots').querySelector('input').value === '200', 'maximum plots defaults to 200');
+        check(row('Line Thickness').querySelector('input').value === '2', 'trajectory thickness defaults to 2px');
+        check(row('Line Opacity').querySelector('input').value === '30' && row('Line Opacity').textContent.includes('%'), 'trajectory opacity defaults to 30 percent');
+        const trajectoryPanel = row('Max Plots').closest('details');
+        check(trajectoryPanel.querySelectorAll('select').length === 1 && !trajectoryPanel.textContent.includes('Color Mode'), 'trajectory age coloring needs no mode selector');
+        check(!trajectoryPanel.querySelector('.age-range'), 'age explanation removed from trajectory controls');
+        const trajectoryPalette = trajectoryPanel.querySelector('select');
+        check([...trajectoryPalette.options].map(option => option.value).join(',') === 'blue,green,orange,purple', 'trajectory palettes match heatmap choices');
+        change(trajectoryPalette, 'purple');
+        check(visualization.trajectoryPalette === 'purple', 'trajectory palette updates independently');
+        check(!document.getElementById('trajectory-toggle').hasAttribute('title'), 'trajectory tooltip removed');
+        document.getElementById('trajectory-toggle').click(); flushSync();
+        check(visualization.visualizationMode === 'trajectory' && document.getElementById('trajectory-toggle').getAttribute('aria-pressed') === 'true', 'third visualization toggle selects Trajectory');
         change(row('Map Style').querySelector('select'), 'light');
         check(visualization.mapStyle === 'light', 'Light selection updates preference');
         change(row('Marker Opacity').querySelector('input'), '40');
@@ -58,7 +71,27 @@ const entry = `
         change(row('Step (').querySelector('input'), '100');
         check(visualization.linearStep === 100, 'linear step updates with concentration units');
         flushSync(() => { simulation.simulationActive = true; });
-        check(row('Grid Size').querySelector('input').disabled, 'snapshot geometry settings lock during a run');
+        const ages = () => [...document.querySelectorAll('.age-labels span')].map(node => node.textContent).join(',');
+        check(document.querySelector('.age-legend strong').textContent === 'Particle age (h)', 'trajectory legend identifies particle age');
+        check(ages() === '48,24,0', 'trajectory legend spans the requested interval');
+        check(document.querySelector('.age-bar').style.background.includes('139, 82, 209'), 'trajectory legend uses the selected purple palette');
+        flushSync(() => { config.endDate = '2026-12-03'; });
+        check(ages() === '96,48,0', 'legend updates when the simulation interval changes');
+        flushSync(() => { config.endDate = '2026-12-01'; mapUi.legendVisibility = 'hidden'; });
+        check(!document.querySelector('#concentration-legend'), 'manual legend hiding is preserved');
+        flushSync(() => { mapUi.legendVisibility = 'automatic'; });
+        document.getElementById('heatmap-toggle').click(); flushSync();
+        check(!document.querySelector('.age-legend') && document.querySelector('.legend-labels').textContent.includes('t / km'), 'heatmap restores the concentration legend');
+        document.getElementById('particle-toggle').click(); flushSync();
+        check(!document.querySelector('#concentration-legend'), 'automatic legend hides in particle mode');
+        document.getElementById('trajectory-toggle').click(); flushSync();
+        check(ages() === '48,24,0', 'trajectory mode restores the age legend');
+        check(!row('Grid Size').querySelector('input').disabled, 'heatmap geometry remains editable during a run');
+        change(row('Max Plots').querySelector('input'), '250');
+        change(row('Line Thickness').querySelector('input'), '3');
+        change(row('Line Opacity').querySelector('input'), '40');
+        check(visualization.maxTrajectoryLines === 250 && visualization.trajectoryThickness === 3 && visualization.trajectoryOpacity === 0.4, 'trajectory settings remain editable during a run');
+        check(window.trajectoryUpdates > 0, 'live trajectory changes reach the renderer');
         check(![...document.querySelectorAll('label')].find(node => node.querySelector('span')?.textContent === 'Opacity (%)').querySelector('input').disabled, 'appearance remains editable during playback');
         const resetButton = document.querySelector('.reset-display');
         check(resetButton.disabled, 'display reset is disabled during a simulation');
@@ -91,18 +124,39 @@ const output = await build({
                 export function updateMarkerAppearance(appearance) { window.markerAppearance = appearance; }
             `;
             if (normalized === root + '/src/lib/initialize.ts') return 'export async function initialize() {}';
+            if (normalized === root + '/src/lib/utils/index.ts') return `
+                import {config} from '$lib/stores/index.svelte';
+                export {formatNumber, roundToSigFigs} from '${root}/src/lib/utils/numbers.ts';
+                export function getTotalDays() { return (Date.parse(config.endDate + 'T' + config.endTime + 'Z') - Date.parse(config.startDate + 'T' + config.startTime + 'Z')) / 86400000; }
+            `;
             if (normalized === root + '/src/lib/visualization.ts') return `
+                import { visualization } from '$lib/stores/visualization.svelte';
+                window.trajectoryUpdates = 0;
                 export function updateParticleAppearance() {}
                 export function updateConcentrationLayer() {}
                 export function updateHeatmapVisualization() {}
+                export function updateTrajectoryAppearance() {}
+                export function updateTrajectoryVisualization() { window.trajectoryUpdates++; }
+                export function toggleVisualizationMode() {}
+                export function updateSnapshotVisualization() {}
+                export function getHeatmapColors() { return ['#fff', '#f80', '#f00']; }
+                export function getScaledConcentrations() { return [0.1, 0.5, 1]; }
+                export function toggleParticleMode() { visualization.visualizationMode = 'particles'; }
+                export function toggleHeatmapMode() { visualization.visualizationMode = 'heatmap'; }
+                export function toggleTrajectoryMode() { visualization.visualizationMode = 'trajectory'; }
             `;
             if (normalized === root + '/src/components/Sidebar.svelte') return `<script>import Controls from './config/VisualizationConfig.svelte';</script><Controls />`;
-            if (['TitleHeader','MapView','VisualizationToggles','Stats','Legend','Timeline','CurrentDay','Toast'].some(name => normalized === root + '/src/components/' + name + '.svelte')) return '<div></div>';
+            if (['TitleHeader','MapView','Stats','Timeline','CurrentDay','Toast'].some(name => normalized === root + '/src/components/' + name + '.svelte')) return '<div></div>';
             if (id.replaceAll('\\', '/') === root + '/src/lib/stores/index.svelte.ts') return `
-                export const config = $state({tracerType: 'oil'});
+                import {visualization} from './visualization.svelte';
+                export const config = $state({tracerType: 'oil', startDate: '2026-11-29', startTime: '00:00', endDate: '2026-12-01', endTime: '00:00'});
                 export const simulation = $state({simulationActive: false});
                 export const sidebarState = $state({collapseStage: 0});
-                export const mapUi = $state({showStats: false});
+                export const mapUi = $state({showStats: false, legendVisibility: 'automatic', get showLegend() {
+                    return this.legendVisibility === 'automatic' ? simulation.simulationActive && ['heatmap', 'trajectory'].includes(visualization.visualizationMode) : this.legendVisibility === 'shown';
+                }});
+                export const timeline = $state({playbackMode: false});
+                export const history = {simulationHistory: []};
                 export {visualization} from './visualization.svelte';
             `;
         }

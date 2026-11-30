@@ -15,7 +15,7 @@ export const mapUi = $state({
     },
     get showLegend() {
         return this.legendVisibility === "automatic"
-            ? simulation.simulationActive && visualization.visualizationMode === "heatmap"
+            ? simulation.simulationActive && (visualization.visualizationMode === "heatmap" || visualization.visualizationMode === "trajectory")
             : this.legendVisibility === "shown";
     },
 });

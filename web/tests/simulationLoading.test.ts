@@ -5,8 +5,10 @@ import test from "node:test";
 import { EngineWork } from "../src/lib/engineWork.ts";
 import { HeatmapCache } from "../src/lib/heatmap.ts";
 import { ParticleFrameCache } from "../src/lib/particleFrame.ts";
-import { activeParticleColor, displayDefaults, concentrationLevels } from "../src/lib/displaySettings.ts";
+import { activeParticleColor, displayDefaults, concentrationLevels, paletteColors, contourColorStops, trajectoryColorExpression } from "../src/lib/displaySettings.ts";
 import { SimulationLoop } from "../src/lib/simulationLoop.ts";
+import { TrajectoryBufferCache } from "../src/lib/trajectory.ts";
+import { TrajectoryLayer } from "../src/lib/trajectoryLayer.ts";
 
 function deferred() {
     let resolve!: () => void;
@@ -68,7 +70,7 @@ function fixture(options: { frames?: { active: number; stranded: number }[]; day
         simulation, config, visualization, timeline, stats: {}, history: { simulationHistory: [] },
         engineWork, Proteus, SimulationLoop: TestLoop, showToast, validateSimulationStart,
         map: null, zoom: noop, updateReleaseFootprints: noop, cancelMarkerPreloads: noop,
-        updateHeatmapVisualization: noop, updateParticleVisualization: noop,
+        updateHeatmapVisualization: noop, updateParticleVisualization: noop, updateTrajectoryVisualization: noop,
         updateBoundingBox: noop, updateConcentrationLayer: noop,
         captureSnapshot: () => { snapshots.push(simulation.stepCount); },
         particleLayer: { setRadius: noop, clear: noop }, resetVisualizationCaches: noop,
@@ -102,6 +104,8 @@ test("snapshots store masses without contours and settings regenerate during a b
                 strandedPositions: new Float32Array([6, 61]),
                 activeMasses: new Float32Array([0.125, 0.875]),
                 strandedMasses: new Float32Array([0.5]),
+                activeIds: new Uint32Array([0, 2]),
+                strandedIds: new Uint32Array([1]),
                 summary: new Float64Array([2, 33.3, 0, 0, 1]),
             };
         },
@@ -119,7 +123,7 @@ test("snapshots store masses without contours and settings regenerate during a b
     const api = loadFunctions("../src/lib/visualization.ts", {
         config: { tracerType: "oil" }, visualization, history, timeline, stats: {},
         simulation: { proteus: engine, stepInFlight: false },
-        engineWork: { isBusy: () => busy }, HeatmapCache, ParticleFrameCache, ParticleHeatmap,
+        engineWork: { isBusy: () => busy }, HeatmapCache, ParticleFrameCache, ParticleHeatmap, TrajectoryBufferCache, TrajectoryLayer,
         ParticleLayer: class {}, getAverageReleasePosition: () => [5, 60], concentrationLevels,
     }, ["captureSnapshot", "getHeatmapGeojson"]);
     api.captureSnapshot(0);
@@ -127,6 +131,8 @@ test("snapshots store masses without contours and settings regenerate during a b
     const snapshot = history.simulationHistory[0];
     assert.deepEqual([...snapshot.activeMasses], [0.125, 0.875]);
     assert.deepEqual([...snapshot.strandedMasses], [0.5]);
+    assert.deepEqual([...snapshot.activeIds], [0, 2]);
+    assert.deepEqual([...snapshot.strandedIds], [1]);
     assert.equal("heatmapGeojson" in snapshot, false);
 
     busy = true;
@@ -349,9 +355,10 @@ test("a style reload after reset does not read particles from the old engine", (
             addSource: noop, addLayer: noop, setPaintProperty: noop, setLayoutProperty: noop,
         },
         config: { tracerType: "sar" }, timeline: { playbackMode: false }, simulation,
-        visualization: { visualizationMode: "particles", probabilityLevels: [0.5, 0.95] },
-        activeParticleColor, paletteColors: () => ["blue", "white"], contourColorStops: () => [],
-        ParticleLayer, HeatmapCache, ParticleFrameCache, engineWork: new EngineWork(),
+        visualization: { ...displayDefaults, visualizationMode: "particles", probabilityLevels: [0.5, 0.95] },
+        activeParticleColor, paletteColors, contourColorStops: () => [],
+        trajectoryColorExpression, getTotalDays: () => 2,
+        ParticleLayer, HeatmapCache, ParticleFrameCache, TrajectoryBufferCache, TrajectoryLayer, engineWork: new EngineWork(),
     }, ["initGridLayer"]);
     initGridLayer();
     styleLoaded();
@@ -362,4 +369,103 @@ test("a style reload after reset does not read particles from the old engine", (
     styleLoaded();
     assert.equal(engineReads, 1);
     assert.deepEqual(drawn, [[10, 20]]);
+});
+
+test("custom trajectory layers follow playback, appearance, style reload and reset without GeoJSON", () => {
+    const layers = new Map<string, any>(), sources = new Map<string, any>();
+    let styleLoaded = () => {};
+    class ParticleLayer {
+        id: string;
+        visible = true;
+        positions = new Float32Array();
+        appearance: unknown[] = [];
+        constructor(id = "particles") { this.id = id; }
+        setRadius() {}
+        setAppearance(...args: unknown[]) { this.appearance = args; }
+        setPositions(active: Float32Array) { this.positions = active; }
+        setVisible(value: boolean) { this.visible = value; }
+        clear() { this.positions = new Float32Array(); }
+    }
+    class TestTrajectoryLayer {
+        id = "trajectory-lines";
+        type = "custom";
+        visible = false;
+        segments: any = null;
+        time = 0;
+        appearance: unknown[] = [];
+        setData(segments: unknown, _tips: unknown, time: number) { this.segments = segments; this.time = time; }
+        setVisible(value: boolean) { this.visible = value; }
+        setAppearance(...args: unknown[]) { this.appearance = args; }
+        clear() { this.segments = null; }
+    }
+    const visualization = { ...displayDefaults, visualizationMode: "particles" };
+    const timeline = { playbackMode: true, timelineDay: 1 };
+    const history = { simulationHistory: [0, 1].map(x => ({ day: x,
+        activeIds: new Uint32Array([0, 1]), strandedIds: new Uint32Array(),
+        activePositions: new Float32Array([x, 0, 10+x, 0]), strandedPositions: new Float32Array(),
+    })) };
+    const api = loadFunctions("../src/lib/visualization.ts", {
+        map: {
+            on: (_event: string, callback: () => void) => { styleLoaded = callback; },
+            getSource: (id: string) => sources.get(id), getLayer: (id: string) => layers.get(id),
+            addSource: (id: string, source: any) => sources.set(id, { ...source, setData(data: any) { this.data = data; } }),
+            addLayer: (layer: any) => layers.set(layer.id, layer),
+            setPaintProperty: (id: string, name: string, value: unknown) => { layers.get(id).paint[name] = value; },
+            setLayoutProperty: (id: string, name: string, value: unknown) => {
+                const layer = layers.get(id); layer.layout ??= {}; layer.layout[name] = value;
+            },
+        },
+        simulation: { simulationActive: true, proteus: null }, config: { tracerType: "generic", particleCount: 2 },
+        visualization, timeline, history, stats: {}, ParticleLayer, HeatmapCache, ParticleFrameCache,
+        TrajectoryBufferCache, TrajectoryLayer: TestTrajectoryLayer,
+        activeParticleColor, concentrationLevels, paletteColors, contourColorStops,
+        getTotalDays: () => 2, getAverageReleasePosition: () => [5, 60],
+    }, ["initGridLayer", "toggleTrajectoryMode", "toggleParticleMode", "toggleVisualizationMode",
+        "updateTrajectoryVisualization", "updateParticleAppearance", "updateSnapshotVisualization",
+        "resetVisualizationCaches", "particleLayer", "trajectoryLayer", "trajectoryDots"]);
+    api.initGridLayer(); styleLoaded(); api.toggleTrajectoryMode();
+    const lines = api.trajectoryLayer, dots = api.trajectoryDots;
+    assert.equal(lines.type, "custom");
+    assert.equal(lines.visible, true);
+    assert.equal(dots.visible, true);
+    assert.equal(sources.has("trajectories"), false);
+    assert.equal(sources.has("trajectory-positions"), false);
+    assert.equal(lines.segments.count, 2);
+    assert.deepEqual([...dots.positions], [1, 0, 11, 0]);
+    assert.equal(api.particleLayer.visible, false);
+    const geometry = lines.segments;
+    visualization.trajectoryPalette = "purple";
+    visualization.trajectoryThickness = 4;
+    visualization.trajectoryOpacity = 0.4;
+    api.updateTrajectoryVisualization();
+    assert.equal(lines.segments, geometry);
+    assert.deepEqual(lines.appearance, [paletteColors("purple", 4), 4, 0.4, 2]);
+    visualization.particleColorMode = "custom";
+    visualization.particleColor = "#22d3ee";
+    visualization.strandedColor = "#ffcc00";
+    api.updateParticleAppearance();
+    assert.deepEqual(dots.appearance, ["#22d3ee", "#ffcc00", 100]);
+    visualization.particleColorMode = "auto";
+    visualization.mapStyle = "light";
+    api.updateParticleAppearance();
+    assert.deepEqual(dots.appearance, ["#000000", "#ffcc00", 100]);
+    timeline.timelineDay = 0; api.updateSnapshotVisualization();
+    assert.equal(lines.segments, geometry, "seeking retains GPU geometry");
+    assert.equal(lines.time, 0);
+    assert.deepEqual([...dots.positions], [0, 0, 10, 0]);
+    visualization.maxTrajectoryLines = 1; api.updateTrajectoryVisualization();
+    assert.equal(lines.segments.count, 1);
+    layers.clear(); sources.clear(); styleLoaded();
+    assert.equal(lines.visible, true);
+    assert.equal(layers.get("trajectory-dots"), dots);
+    api.resetVisualizationCaches();
+    assert.equal(lines.segments, null);
+    assert.equal(dots.positions.length, 0);
+    api.toggleParticleMode();
+    assert.equal(api.particleLayer.visible, true);
+    assert.equal(lines.visible, false);
+    assert.equal(dots.visible, false);
+    visualization.visualizationMode = "heatmap"; api.toggleVisualizationMode();
+    assert.equal(layers.get("concentration-fill").layout.visibility, "visible");
+    assert.equal(lines.visible, false);
 });

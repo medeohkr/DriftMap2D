@@ -21,7 +21,8 @@
     import { setMarkerVisible, updateForcingCoverage } from "$lib/map";
     import { pickDisplayPreferences, DISPLAY_STORAGE_KEY } from "$lib/displaySettings";
     import { updateMapStyle, refreshReleaseFootprints, updateMarkerAppearance } from "$lib/map";
-    import { updateParticleAppearance, updateConcentrationLayer, updateHeatmapVisualization } from "$lib/visualization";
+    import { updateParticleAppearance, updateConcentrationLayer, updateHeatmapVisualization,
+        updateTrajectoryAppearance, updateTrajectoryVisualization, toggleVisualizationMode, updateSnapshotVisualization } from "$lib/visualization";
 
     $effect(() => {
         const preferences = pickDisplayPreferences(visualization);
@@ -46,6 +47,28 @@
     $effect(() => {
         const show = visualization.showReleaseFootprints;
         untrack(() => refreshReleaseFootprints(show));
+    });
+    $effect(() => {
+        visualization.maxTrajectoryLines;
+        visualization.trajectoryPalette;
+        visualization.trajectoryThickness;
+        visualization.trajectoryOpacity;
+        config.startDate;
+        config.startTime;
+        config.endDate;
+        config.endTime;
+        untrack(() => {
+            updateTrajectoryAppearance();
+            if (simulation.simulationActive && visualization.visualizationMode === "trajectory") updateTrajectoryVisualization();
+        });
+    });
+    $effect(() => {
+        visualization.visualizationMode;
+        simulation.simulationActive;
+        untrack(() => {
+            toggleVisualizationMode();
+            updateSnapshotVisualization();
+        });
     });
     $effect(() => {
         const settings = pickDisplayPreferences(visualization);

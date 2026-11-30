@@ -1,14 +1,6 @@
 <script lang="ts">
     import { config } from "$lib/stores/config.svelte";
     import { numberInput } from "$lib/utils";
-
-    $effect(() => {
-        if (config.tracerType == "sar") {
-            config.diffusionCoeffs = [0, 0]
-        } else {
-            config.diffusionCoeffs = [10, 0.1]
-        }
-    })
 </script>
 
 <summary style="cursor: pointer; user-select: none;">Numerical integration</summary>

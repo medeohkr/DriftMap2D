@@ -2,12 +2,14 @@
     import { config } from "$lib/stores/index.svelte"
     import ObjectSearch from "./ObjectSearch.svelte";
     import OilSearch from "./OilSearch.svelte";
+    import { switchScenarioModule } from "$lib/scenarioState";
 </script>
 
 
 <div class="floating-container" id="model-selector-container-basic">
     <label for="model-selector-basic">Physics Module</label>
-    <select bind:value={config.tracerType} name="model-selector-basic" class="selector-primary" id="model-selector-basic">
+    <select value={config.tracerType} name="model-selector-basic" class="selector-primary" id="model-selector-basic"
+        onchange={event => { switchScenarioModule(event.currentTarget.value); }}>
         <option value="generic">Generic Drift</option>
         <option value="oil">Oil Weathering</option>
         <option value="sar">Search & Rescue</option>

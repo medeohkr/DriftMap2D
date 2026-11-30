@@ -28,10 +28,11 @@
         | "logFactor"
         | "concentrationMax"
         | "snapshotInterval";
-    function changeNumber(event: Event, key: NumericSetting) {
+    type TrajectorySetting = "maxTrajectoryLines" | "trajectoryThickness" | "trajectoryOpacity";
+    function changeNumber(event: Event, key: NumericSetting | TrajectorySetting) {
         const input = event.currentTarget as HTMLInputElement;
         input.setCustomValidity("");
-        const value = input.valueAsNumber;
+        const value = input.valueAsNumber / (key === "trajectoryOpacity" ? 100 : 1);
         const candidate = { ...visualization, [key]: value };
         if (candidate.colorScale === "linear" && candidate.linearStep * (candidate.colorBands - 1) >= candidate.concentrationMax)
             input.setCustomValidity("Maximum must be greater than step times the number of gaps between bands.");
@@ -40,7 +41,7 @@
         visualization[key] = settings[key];
         visualization.linearStep = settings.linearStep;
         visualization.logFactor = settings.logFactor;
-        input.value = String(visualization[key]);
+        input.value = String(visualization[key] * (key === "trajectoryOpacity" ? 100 : 1));
     }
     function changeProbabilities(event: Event) {
         const input = event.currentTarget as HTMLInputElement;
@@ -65,7 +66,7 @@
 </script>
 
 {#snippet numberRow(
-    key: NumericSetting,
+    key: NumericSetting | TrajectorySetting,
     label: string,
     unit: string,
     min: number,
@@ -78,7 +79,7 @@
         <input
             type="number"
             class="field-primary"
-            value={visualization[key]}
+            value={visualization[key] * (key === "trajectoryOpacity" ? 100 : 1)}
             {min}
             {max}
             {step}
@@ -256,6 +257,23 @@
             )}
                 </div>
             </details>
+        </div>
+    </details>
+</section>
+<section class="parameter-group display-group">
+    <details open class="floating-container">
+        <summary>Trajectory</summary>
+        <div class="box-container">
+            {@render numberRow("maxTrajectoryLines", "Max Plots", "", 1, 100000, 1)}
+                <label class="container-secondary">
+                    <span>Color Palette</span>
+                    <select class="scheme-selector" bind:value={visualization.trajectoryPalette}>
+                        <option value="blue">Blue</option><option value="green">Green</option>
+                        <option value="orange">Orange</option><option value="purple">Purple</option>
+                    </select>
+                </label>
+            {@render numberRow("trajectoryThickness", "Line Thickness", "px", 0.1, 20, 0.1)}
+            {@render numberRow("trajectoryOpacity", "Line Opacity", "%", 0, 100, 1)}
         </div>
     </details>
 </section>

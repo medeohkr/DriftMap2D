@@ -24,7 +24,7 @@
 <header class="workspace-header">
     <div class="identity">
         <img class="logo" src={logo} alt="" width="24" height="24" />
-        <span class="wordmark">DriftMap2D</span><span class="version">v1.1.2</span>
+        <span class="wordmark">DriftMap2D</span><span class="version">v1.2.0</span>
         <a
             class="github-link"
             href="https://github.com/medeohkr/DriftMap2D"
@@ -59,7 +59,7 @@
             </button>
             <button
                 type="button"
-                aria-label="Heatmap legend"
+                aria-label="Map legend"
                 aria-pressed={mapUi.showLegend}
                 title={mapUi.showLegend ? "Hide legend" : "Show legend"}
                 onclick={() => (mapUi.legendVisibility = mapUi.showLegend ? "hidden" : "shown")}

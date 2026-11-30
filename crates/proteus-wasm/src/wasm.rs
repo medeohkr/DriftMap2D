@@ -20,6 +20,7 @@ pub struct Proteus {
     heatmap: SimulationHeatmap,
     preparation_positions: Vec<f32>,
     frame: crate::frame::ParticleFrame,
+    particle_birth_days: Vec<f32>,
 }
 
 #[wasm_bindgen]
@@ -137,6 +138,7 @@ impl Proteus {
             heatmap: SimulationHeatmap::default(),
             preparation_positions: Vec::new(),
             frame: crate::frame::ParticleFrame::default(),
+            particle_birth_days: Vec::new(),
         })
     }
 
@@ -151,12 +153,12 @@ impl Proteus {
         let dt_days = 1.0 / self.steps_per_day as f32;
 
         if step_count == 0 {
-            self.simulation.release_particles(step_count);
+            self.release_particles(step_count);
             self.last_step_count = 0;
             return Ok(());
         }
 
-        self.simulation.release_particles(step_count);
+        self.release_particles(step_count);
 
         let preload_revision = crate::preloader::begin_plan();
 
@@ -220,6 +222,14 @@ impl Proteus {
             .map_err(|_| cancellation::error())?
     }
 
+    fn release_particles(&mut self, step_count: u32) {
+        self.simulation.release_particles(step_count);
+        // New particles enter at the start of this advance; step zero only seeds.
+        let birth_day = step_count.saturating_sub(1) as f32 / self.steps_per_day as f32;
+        self.particle_birth_days
+            .resize(self.simulation.particles.len, birth_day);
+    }
+
     /// bin current active particles without exporting and reimporting their coordinates
     pub fn generate_heatmap(&mut self, cell_size: f64, smoothing: f64, levels: &[f32]) -> String {
         self.heatmap
@@ -232,6 +242,7 @@ impl Proteus {
             &self.simulation.particles,
             self.simulation.release_manager.initial_mass_per_particle(),
         );
+        self.frame.set_birth_days(&self.particle_birth_days);
         self.frame.to_js()
     }
 

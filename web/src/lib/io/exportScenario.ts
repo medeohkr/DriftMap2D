@@ -6,61 +6,13 @@ import { oilOverrides } from '$lib/stores/oil-overrides.svelte';
 import { objectOverrides } from '$lib/stores/object-overrides.svelte';
 import { genericOverrides } from '$lib/stores/generic-overrides.svelte';
 import { history } from '$lib/stores/history.svelte';
+import type { ScenarioSettings } from "../scenarioSettings";
+import { getTotalDays } from "../utils/datetime";
+import { getModuleProfiles } from "../scenarioState";
 import { exportSnapshot } from './snapshots';
 
-export interface DriftMap2DConfig {
-    // Tracer
-    tracerType: string;
-    forcingModel?: "global" | "norkyst";
-
-    // Simulation
-    particleCount: number;
-    timeStepMin: number;
-    advectionScheme: string;
-    diffusionScheme: string;
-    diffusionCoeffs: number[];
-
-    // Time
-    startDate: string;
-    startTime: string;
-    endDate: string;
-    endTime: string;
-    totalDays: number;
-
-    // Releases
-    releases: Array<{
-        lat: number;
-        lon: number;
-        /** gaussian release standard deviation in meters */
-        radius: number;
-        schedule: Array<{ amount: number; duration: number }>;
-    }>;
-
-    // Tracer-specific overrides
-    oil: {
-        id: string;
-        query: string;
-        windFactor: number;
-        deflectionScheme: string;
-        windDeflection: number | null;
-        emulOnset: string;
-        bullwinkleFrac: number;
-        bulltime: number;
-    };
-
-    sar: {
-        id: string;
-        jibeProbability: number;
-        capsizing: boolean;
-        capsizeThreshold: number;
-        capsizeFraction: number;
-        capsizeSigma: number;
-    };
-
-    generic: {
-        windFactor: number;
-        windDeflection: number;
-    };
+export interface DriftMap2DConfig extends Omit<ScenarioSettings, "sar"> {
+    sar: Omit<ScenarioSettings["sar"], "query"> & { query?: string };
 
     // Visualization
     visualization: Partial<DisplayPreferences> & {
@@ -92,6 +44,10 @@ export interface DriftMap2DGeoJson {
             /** Tonnes, or unit weights for SAR, in the same order as each MultiPoint group. */
             activeMasses?: number[];
             strandedMasses?: number[];
+            activeIds?: number[];
+            strandedIds?: number[];
+            activeBirthDays?: number[];
+            strandedBirthDays?: number[];
         };
         geometry: {
             type: "GeometryCollection";
@@ -110,12 +66,13 @@ export function getCurrentConfig(): DriftMap2DConfig {
         advectionScheme: config.advectionScheme,
         diffusionScheme: config.diffusionScheme,
         diffusionCoeffs: [...config.diffusionCoeffs],
+        moduleProfiles: getModuleProfiles(),
 
         startDate: config.startDate,
         startTime: config.startTime,
         endDate: config.endDate,
         endTime: config.endTime,
-        totalDays: config.totalDays,
+        totalDays: getTotalDays(),
 
         releases: releaseConfig.releases.map(r => ({
             lat: r.lat,
@@ -140,6 +97,7 @@ export function getCurrentConfig(): DriftMap2DConfig {
 
         sar: {
             id: objectOverrides.id,
+            query: objectOverrides.query,
             jibeProbability: objectOverrides.jibeProbability,
             capsizing: objectOverrides.capsizing,
             capsizeThreshold: objectOverrides.capsizeThreshold,
@@ -203,7 +161,7 @@ export function exportScenario(filename?: string): void {
         type: "FeatureCollection",
         properties: {
             model: "DriftMap2D",
-            version: "0.3",
+            version: "0.6",
             date: new Date().toISOString(),
             includesSnapshots: hasSnapshots,
             config,

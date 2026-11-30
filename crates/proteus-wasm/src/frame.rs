@@ -9,6 +9,10 @@ pub(crate) struct ParticleFrame {
     stranded: Vec<f32>,
     active_masses: Vec<f32>,
     stranded_masses: Vec<f32>,
+    active_ids: Vec<u32>,
+    stranded_ids: Vec<u32>,
+    active_birth_days: Vec<f32>,
+    stranded_birth_days: Vec<f32>,
     bounds: [f32; 4],
     // active count, stranded percent, evaporation percent, emulsification percent, floating tons
     summary: [f64; 5],
@@ -20,6 +24,10 @@ impl ParticleFrame {
         self.stranded.clear();
         self.active_masses.clear();
         self.stranded_masses.clear();
+        self.active_ids.clear();
+        self.stranded_ids.clear();
+        self.active_birth_days.clear();
+        self.stranded_birth_days.clear();
         self.bounds = [f32::MAX, f32::MIN, f32::MAX, f32::MIN];
         let (mut total_mass, mut total_initial, mut evaporated, mut emulsified) =
             (0.0_f32, 0.0_f32, 0.0_f32, 0.0_f32);
@@ -33,10 +41,12 @@ impl ParticleFrame {
             if particles.stranded[i] {
                 self.stranded.extend_from_slice(&pair);
                 self.stranded_masses.push(mass);
+                self.stranded_ids.push(i as u32);
                 continue;
             }
             self.active.extend_from_slice(&pair);
             self.active_masses.push(mass);
+            self.active_ids.push(i as u32);
             self.bounds[0] = self.bounds[0].min(pair[0]);
             self.bounds[1] = self.bounds[1].max(pair[0]);
             self.bounds[2] = self.bounds[2].min(pair[1]);
@@ -73,10 +83,40 @@ impl ParticleFrame {
         ];
     }
 
+    /// Reorder release times into the same stable groups as coordinates and masses.
+    pub fn set_birth_days(&mut self, birth_days: &[f32]) {
+        self.active_birth_days.clear();
+        self.stranded_birth_days.clear();
+        self.active_birth_days
+            .extend(self.active_ids.iter().map(|&id| birth_days[id as usize]));
+        self.stranded_birth_days
+            .extend(self.stranded_ids.iter().map(|&id| birth_days[id as usize]));
+    }
+
     /// typed arrays own their data so later Rust buffer reuse cannot alter saved snapshots
     pub fn to_js(&self) -> JsValue {
         let object = js_sys::Object::new();
         for (name, value) in [
+            (
+                "activeBirthDays",
+                JsValue::from(js_sys::Float32Array::from(
+                    self.active_birth_days.as_slice(),
+                )),
+            ),
+            (
+                "strandedBirthDays",
+                JsValue::from(js_sys::Float32Array::from(
+                    self.stranded_birth_days.as_slice(),
+                )),
+            ),
+            (
+                "activeIds",
+                JsValue::from(js_sys::Uint32Array::from(self.active_ids.as_slice())),
+            ),
+            (
+                "strandedIds",
+                JsValue::from(js_sys::Uint32Array::from(self.stranded_ids.as_slice())),
+            ),
             (
                 "activeMasses",
                 JsValue::from(js_sys::Float32Array::from(self.active_masses.as_slice())),
@@ -154,6 +194,11 @@ mod tests {
         assert_eq!(frame.stranded, [5.0, 60.0]);
         assert_eq!(frame.active_masses, [0.25, 0.25]);
         assert_eq!(frame.stranded_masses, [0.25]);
+        assert_eq!(frame.active_ids, [0, 2]);
+        assert_eq!(frame.stranded_ids, [1]);
+        frame.set_birth_days(&[0.0, 0.25, 0.5]);
+        assert_eq!(frame.active_birth_days, [0.0, 0.5]);
+        assert_eq!(frame.stranded_birth_days, [0.25]);
         assert_eq!(frame.bounds, particles.bounding_box_array().as_slice());
         assert_eq!(
             frame.summary,
@@ -167,7 +212,14 @@ mod tests {
         assert!(frame.active.is_empty());
         assert!(frame.active_masses.is_empty());
         assert_eq!(frame.stranded_masses, [0.25; 3]);
+        assert!(frame.active_ids.is_empty());
+        assert_eq!(frame.stranded_ids, [0, 1, 2]);
         assert_eq!(frame.summary, [0.0, 100.0, 0.0, 0.0, 0.0]);
+        particles.add_particle(6.0, 60.0);
+        frame.collect(&particles, 0.25);
+        assert_eq!(frame.active_ids, [3]);
+        assert_eq!(frame.stranded_ids, [0, 1, 2]);
+        assert_eq!(frame.summary, [1.0, 75.0, 0.0, 0.0, 0.25]);
         frame.collect(
             &Particles::new(
                 0,

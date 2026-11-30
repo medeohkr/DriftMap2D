@@ -28,12 +28,13 @@ layout(location = 1) in vec2 a_position;
 uniform mat4 u_matrix;
 uniform vec2 u_pixel_scale;
 uniform float u_radius;
+uniform float u_border;
 uniform float u_antialias;
 uniform vec2 u_world_limits;
 out vec2 v_offset;
 out float v_world_x;
 void main() {
-    v_offset = a_corner * (u_radius + u_antialias);
+    v_offset = a_corner * (u_radius + u_border + u_antialias);
     v_world_x = a_position.x;
     gl_Position = u_matrix * vec4(a_position, 0.0, 1.0);
     gl_Position.xy += v_offset * u_pixel_scale * gl_Position.w;
@@ -44,6 +45,7 @@ precision highp float;
 uniform vec3 u_color;
 uniform float u_opacity;
 uniform float u_radius;
+uniform float u_border;
 uniform float u_antialias;
 uniform vec2 u_world_limits;
 in vec2 v_offset;
@@ -51,9 +53,15 @@ in float v_world_x;
 out vec4 frag_color;
 void main() {
     if (v_world_x < u_world_limits.x || v_world_x > u_world_limits.y) discard;
-    float alpha = u_opacity * (1.0 - smoothstep(
-        max(0.0, u_radius - u_antialias), u_radius + u_antialias, length(v_offset)));
-    frag_color = vec4(u_color * alpha, alpha);
+    float distance = length(v_offset);
+    float edge = u_radius + u_border;
+    float alpha = u_opacity * (1.0 - smoothstep(max(0.0, edge-u_antialias), edge+u_antialias, distance));
+    vec3 color = u_color;
+    if (u_border > 0.0) {
+        float fill = 1.0 - smoothstep(max(0.0, u_radius-u_antialias), u_radius+u_antialias, distance);
+        color = mix(vec3(1.0)-u_color, u_color, fill);
+    }
+    frag_color = vec4(color * alpha, alpha);
 }`;
 
 /** project coordinates relative to a nearby origin to preserve precision at high zoom */
@@ -123,7 +131,7 @@ class ParticleBatch {
 
 /** render active and stranded particles without GeoJSON or source workers */
 export class ParticleLayer {
-    readonly id = "particles";
+    readonly id: string;
     readonly type = "custom";
     readonly renderingMode = "2d";
     private map?: ParticleMap;
@@ -137,6 +145,13 @@ export class ParticleLayer {
     private opacity = 0.7;
     private colors = [[1, 1, 1], [1, 59 / 255, 20 / 255]];
     private recovering = false;
+
+    private borderWidth: number;
+
+    constructor(id = "particles", borderWidth = 0) {
+        this.id = id;
+        this.borderWidth = borderWidth;
+    }
 
     private contextLost = () => {
         this.recovering = true;
@@ -209,6 +224,7 @@ export class ParticleLayer {
         gl.uniform2f(this.uniforms.u_pixel_scale,
             2 * pixelRatio / gl.drawingBufferWidth, 2 * pixelRatio / gl.drawingBufferHeight);
         gl.uniform1f(this.uniforms.u_radius, this.radius);
+        gl.uniform1f(this.uniforms.u_border, this.borderWidth);
         gl.uniform1f(this.uniforms.u_opacity, this.opacity);
         gl.uniform1f(this.uniforms.u_antialias, 1 / pixelRatio);
         gl.enable(gl.BLEND);
@@ -216,7 +232,7 @@ export class ParticleLayer {
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
         const bounds = map.getBounds();
-        const padding = (this.radius + 1) / (512 * 2 ** map.getZoom()) /
+        const padding = (this.radius + this.borderWidth + 1) / (512 * 2 ** map.getZoom()) /
             Math.max(0.01, Math.cos(map.getPitch() * Math.PI / 180));
         const west = (bounds.getWest() + 180) / 360 - padding;
         const east = (bounds.getEast() + 180) / 360 + padding;
@@ -293,7 +309,7 @@ export class ParticleLayer {
             throw new Error(`Could not link particle shaders ${message}`);
         }
         this.program = program;
-        for (const name of ["u_matrix", "u_pixel_scale", "u_radius", "u_antialias", "u_world_limits", "u_color", "u_opacity"]) {
+        for (const name of ["u_matrix", "u_pixel_scale", "u_radius", "u_border", "u_antialias", "u_world_limits", "u_color", "u_opacity"]) {
             this.uniforms[name] = gl.getUniformLocation(program, name);
         }
         this.corners = gl.createBuffer();

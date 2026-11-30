@@ -1,4 +1,5 @@
 export * from "./datetime";
+export { DEFAULT_SIMULATION_DAYS } from "../scenarioSettings";
 export * from "./releases";
 export * from "./coordinates";
 export * from "./tracers";

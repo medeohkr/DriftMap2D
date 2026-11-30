@@ -3,6 +3,10 @@
 import type { Stats } from "./stores/stats.svelte";
 
 interface RawFrame {
+    activeBirthDays: Float32Array;
+    strandedBirthDays: Float32Array;
+    activeIds: Uint32Array;
+    strandedIds: Uint32Array;
     activePositions: Float32Array;
     strandedPositions: Float32Array;
     activeMasses: Float32Array;
@@ -18,6 +22,11 @@ interface FrameSource {
 }
 
 export interface ParticleFrame {
+    day: number;
+    activeBirthDays: Float32Array | null;
+    strandedBirthDays: Float32Array | null;
+    activeIds: Uint32Array;
+    strandedIds: Uint32Array;
     activePositions: Float32Array;
     strandedPositions: Float32Array;
     activeMasses: Float32Array;
@@ -33,6 +42,11 @@ export class ParticleFrameCache {
         if (this.cached?.source === source && this.cached.day === day) return this.cached.frame;
         const raw = source.get_particle_frame();
         const frame = {
+            day,
+            activeBirthDays: raw.activeBirthDays ?? null,
+            strandedBirthDays: raw.strandedBirthDays ?? null,
+            activeIds: raw.activeIds,
+            strandedIds: raw.strandedIds,
             activePositions: raw.activePositions,
             strandedPositions: raw.strandedPositions,
             activeMasses: raw.activeMasses,

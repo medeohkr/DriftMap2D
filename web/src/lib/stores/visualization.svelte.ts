@@ -2,7 +2,7 @@ import { displayDefaults, readDisplayPreferences, type DisplayPreferences } from
 
 export interface Visualization extends DisplayPreferences {
     lastGridUpdate: number;
-    visualizationMode: "particles" | "heatmap";
+    visualizationMode: "particles" | "heatmap" | "trajectory";
     currentMarker: any;
 }
 

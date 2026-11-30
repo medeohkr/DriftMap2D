@@ -1,3 +1,5 @@
+import { createDefaultScenario } from "../scenarioSettings";
+
 export interface OilOverrides {
     query: string;
     id: string;
@@ -9,13 +11,4 @@ export interface OilOverrides {
     bulltime: number;
 }
 
-export const oilOverrides: OilOverrides = $state({
-    query: "Generic Light Crude",
-    id: "GN00006",
-    windFactor: 3,
-    windDeflection: 0.0,
-    deflectionScheme: "constant",
-    emulOnset: "oil",
-    bullwinkleFrac: 0,
-    bulltime: 0
-});
+export const oilOverrides: OilOverrides = $state(createDefaultScenario().oil);

@@ -12,20 +12,28 @@ import { HeatmapCache } from "./heatmap";
 import { ParticleHeatmap } from "../pkg/proteus_wasm";
 import { ParticleFrameCache } from "./particleFrame";
 import { ParticleLayer } from "./particleLayer";
+import { TrajectoryBufferCache } from "./trajectory";
+import { TrajectoryLayer } from "./trajectoryLayer";
 import { engineWork } from "./engineWork";
-import { getAverageReleasePosition } from "./utils";
+import { getAverageReleasePosition, getTotalDays } from "./utils";
 
 export const particleLayer = new ParticleLayer();
+export const trajectoryLayer = new TrajectoryLayer();
+export const trajectoryDots = new ParticleLayer("trajectory-dots", 1);
 let contourGenerator: ParticleHeatmap | null = null;
 const heatmapCache = new HeatmapCache((...args) =>
     (contourGenerator ??= new ParticleHeatmap()).generate(...args));
 const frameCache = new ParticleFrameCache();
+const trajectoryCache = new TrajectoryBufferCache();
 
 export function resetVisualizationCaches() {
     heatmapCache.clear();
     contourGenerator?.free();
     contourGenerator = null;
     frameCache.clear();
+    trajectoryCache.clear();
+    trajectoryLayer.clear();
+    trajectoryDots.clear();
     displayedHeatmap = { type: "FeatureCollection", features: [] };
 }
 
@@ -70,13 +78,16 @@ export function initGridLayer() {
             maxzoom: 24,
         });
 
+        map.addLayer(trajectoryLayer);
+        map.addLayer(trajectoryDots);
         map.addLayer(particleLayer);
         particleLayer.setRadius(visualization.particleRadius);
 
         updateConcentrationLayer();
         updateParticleAppearance();
+        updateTrajectoryAppearance();
         toggleVisualizationMode();
-        updateParticleVisualization();
+        updateSnapshotVisualization();
     });
 }
 
@@ -119,7 +130,9 @@ export function toggleVisualizationMode() {
         "visibility",
         isHeatmap ? "visible" : "none",
     );
-    particleLayer.setVisible(!isHeatmap);
+    trajectoryLayer.setVisible(visualization.visualizationMode === "trajectory");
+    trajectoryDots.setVisible(visualization.visualizationMode === "trajectory");
+    particleLayer.setVisible(visualization.visualizationMode === "particles");
 }
 
 export function toggleParticleMode() {
@@ -138,9 +151,34 @@ export function toggleHeatmapMode() {
         updateHeatmapVisualization();
 }
 
+export function toggleTrajectoryMode() {
+    if (visualization.visualizationMode === "trajectory") return;
+    visualization.visualizationMode = "trajectory";
+    toggleVisualizationMode();
+    if (simulation.simulationActive) updateTrajectoryVisualization();
+}
+
+export function updateTrajectoryAppearance() {
+    trajectoryLayer.setAppearance(paletteColors(visualization.trajectoryPalette, 4),
+        visualization.trajectoryThickness, visualization.trajectoryOpacity, getTotalDays());
+    trajectoryDots.setRadius(Math.max(3, visualization.trajectoryThickness + 1));
+    trajectoryDots.setAppearance(activeParticleColor(visualization), visualization.strandedColor, 100);
+}
+
+export function updateTrajectoryVisualization() {
+    updateTrajectoryAppearance();
+    if (!simulation.simulationActive) return;
+    const display = trajectoryCache.update(history.simulationHistory, visualization.maxTrajectoryLines,
+        config.particleCount, timeline.playbackMode ? timeline.timelineDay : history.simulationHistory.length - 1,
+        timeline.playbackMode ? null : getParticleFrame());
+    trajectoryLayer.setData(display.segments, display.tips, display.time);
+    trajectoryDots.setPositions(display.activePositions, display.strandedPositions);
+}
+
 export function updateParticleAppearance(settings: Pick<DisplayPreferences, "mapStyle" | "particleColorMode" | "particleRadius" | "particleColor" | "strandedColor" | "particleOpacity"> = visualization) {
     particleLayer.setRadius(settings.particleRadius);
     particleLayer.setAppearance(activeParticleColor(settings), settings.strandedColor, settings.particleOpacity);
+    trajectoryDots.setAppearance(activeParticleColor(settings), settings.strandedColor, 100);
 }
 
 export function updateParticleVisualization() {
@@ -160,8 +198,10 @@ export function updateParticleVisualization() {
 
 /** update only the visible view when changing the playback snapshot */
 export function updateSnapshotVisualization() {
+    if (!simulation.simulationActive) return;
     if (visualization.visualizationMode === "particles") updateParticleVisualization();
-    else updateHeatmapVisualization();
+    else if (visualization.visualizationMode === "heatmap") updateHeatmapVisualization();
+    else updateTrajectoryVisualization();
 }
 
 export function updateHeatmapVisualization() {
@@ -179,6 +219,10 @@ export function captureSnapshot(day: number) {
         strandedPositions: frame?.strandedPositions ?? new Float32Array(),
         activeMasses: frame?.activeMasses ?? new Float32Array(),
         strandedMasses: frame?.strandedMasses ?? new Float32Array(),
+        activeIds: frame?.activeIds ?? null,
+        strandedIds: frame?.strandedIds ?? null,
+        activeBirthDays: frame?.activeBirthDays ?? null,
+        strandedBirthDays: frame?.strandedBirthDays ?? null,
         stats: {
             ...(frame?.stats ?? stats),
         },

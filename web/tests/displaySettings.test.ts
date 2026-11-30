@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { activeParticleColor, displayDefaults, readDisplayPreferences, pickDisplayPreferences, concentrationLevels, paletteColors, contourColorStops } from "../src/lib/displaySettings.ts";
+import { activeParticleColor, displayDefaults, readDisplayPreferences, pickDisplayPreferences, concentrationLevels, paletteColors, contourColorStops, trajectoryColorExpression } from "../src/lib/displaySettings.ts";
+import { createPropertyExpression, latest, Color } from "@maplibre/maplibre-gl-style-spec";
 
 test("old scenarios gain defaults and malformed preferences cannot reach the renderer", () => {
     const old = readDisplayPreferences({ particleRadius: 3, gridSize: 0.02, autoZoom: false });
@@ -28,6 +29,39 @@ test("linear and logarithmic bands use equal differences and ratios with positiv
     const automatic = concentrationLevels(displayDefaults);
     automatic.forEach((level, i) => assert.ok(Math.abs(level - [0.008, 0.04, 0.2, 1][i]) < 1e-12));
     assert.ok(concentrationLevels(displayDefaults).every(level => Number.isFinite(level) && level > 0));
+});
+
+test("trajectory defaults and saved preferences preserve valid rendering limits", () => {
+    assert.equal(displayDefaults.maxTrajectoryLines, 200);
+    assert.equal(displayDefaults.trajectoryThickness, 2);
+    assert.equal(displayDefaults.trajectoryOpacity, 0.3);
+    const settings = readDisplayPreferences({ maxTrajectoryLines: 50.6, trajectoryPalette: "purple",
+        trajectoryThickness: -1, trajectoryOpacity: 10 });
+    assert.equal(settings.maxTrajectoryLines, 51);
+    assert.equal(settings.trajectoryPalette, "purple");
+    assert.equal(settings.trajectoryThickness, 0.1);
+    assert.equal(settings.trajectoryOpacity, 1);
+    assert.deepEqual(readDisplayPreferences(JSON.parse(JSON.stringify(pickDisplayPreferences(settings)))), settings);
+});
+
+test("trajectory age colors use the requested interval and valid MapLibre paint expressions", () => {
+    for (const palette of ["blue", "green", "orange", "purple"] as const) {
+        const settings = { ...displayDefaults, trajectoryPalette: palette };
+        const expression = trajectoryColorExpression(settings, 2);
+        const compiled = createPropertyExpression(expression, "line-color", latest.paint_line["line-color"]);
+        assert.equal(compiled.result, "success");
+        if (compiled.result !== "success") throw new Error("Invalid trajectory color expression");
+        const evaluate = (ageDays: number) => compiled.value.evaluate({ zoom: 0 }, { type: "Point", properties: { ageDays } });
+        const colors = paletteColors(palette, 4);
+        assert.deepEqual(evaluate(0), Color.parse(colors[0]));
+        assert.deepEqual(evaluate(2), Color.parse(colors[3]), "48 hours reaches the most saturated color");
+        assert.deepEqual(evaluate(3), evaluate(2), "ages beyond the interval stay saturated");
+        assert.notDeepEqual(evaluate(1), evaluate(2), "finishing at 24 hours does not rescale a 48 hour interval");
+    }
+    const legacy = readDisplayPreferences({ trajectoryColorMode: "custom", trajectoryColor: "#22d3ee" });
+    assert.equal("trajectoryColorMode" in legacy, false);
+    assert.equal("trajectoryColor" in legacy, false);
+    assert.ok(Array.isArray(trajectoryColorExpression(legacy, 2)));
 });
 
 test("storage and scenario preferences round trip without engine or transient UI state", () => {

@@ -1,9 +1,12 @@
 <script lang="ts">
-    import { visualization, simulation } from "$lib/stores/index.svelte";
+    import { visualization, simulation, timeline, history } from "$lib/stores/index.svelte";
     import {
         toggleParticleMode,
         toggleHeatmapMode,
+        toggleTrajectoryMode,
     } from "../lib/visualization";
+    const trajectoriesAvailable = $derived(!timeline.playbackMode || history.simulationHistory.every(
+        snapshot => snapshot.activeIds !== null && snapshot.strandedIds !== null));
 </script>
 
 <div
@@ -23,6 +26,15 @@
         class:active={visualization.visualizationMode === "heatmap"}
         aria-pressed={visualization.visualizationMode === "heatmap"}
         onclick={toggleHeatmapMode}>Heatmap</button
+    >
+    <button
+        class="visualization-toggle"
+        id="trajectory-toggle"
+        class:active={visualization.visualizationMode === "trajectory"}
+        aria-pressed={visualization.visualizationMode === "trajectory"}
+        disabled={!trajectoriesAvailable}
+        aria-label={trajectoriesAvailable ? "Trajectory" : "Trajectory requires a scenario saved with particle IDs"}
+        onclick={toggleTrajectoryMode}>Trajectory</button
     >
 </div>
 

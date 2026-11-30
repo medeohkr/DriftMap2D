@@ -23,6 +23,10 @@ export const displayDefaults = {
     logFactor: 5,
     probabilityLevels: [0.25, 0.5, 0.75, 0.95],
     snapshotInterval: 2,
+    maxTrajectoryLines: 200,
+    trajectoryPalette: "orange" as "blue" | "green" | "orange" | "purple",
+    trajectoryThickness: 2,
+    trajectoryOpacity: 0.3,
 };
 export type DisplayPreferences = typeof displayDefaults;
 export const DISPLAY_STORAGE_KEY = "driftmap2d.display.v1";
@@ -49,18 +53,20 @@ export function readDisplayPreferences(value: unknown): DisplayPreferences {
     if (input.mapStyle === "voyager") result.mapStyle = "light";
     if (typeof input.palette === "string" && input.palette.endsWith("-dark")) input.palette = input.palette.slice(0, -5);
     const choices = { mapStyle: ["dark", "light", "satellite"], palette: ["blue", "green", "orange", "purple"],
+        trajectoryPalette: ["blue", "green", "orange", "purple"],
         colorScale: ["linear", "logarithmic"] };
     for (const key of Object.keys(choices) as (keyof typeof choices)[])
         if (choices[key].includes(input[key] as string)) (result as any)[key] = input[key];
     const limits = { markerOpacity: [0, 100], markerSize: [8, 100], particleRadius: [0, 100], particleOpacity: [0, 100], heatmapOpacity: [0, 100],
         gridSize: [0.0001, 10], smoothLevel: [0, 100], gridUpdateInterval: [0, 60000],
         snapshotInterval: [1, 1000], colorBands: [3, 9], linearStep: [1e-12, 1e12], logFactor: [1.01, 100],
-        concentrationMax: [1e-12, 1e12] };
+        concentrationMax: [1e-12, 1e12], maxTrajectoryLines: [1, 100000],
+        trajectoryThickness: [0.1, 20], trajectoryOpacity: [0, 1] };
     for (const key of Object.keys(limits) as (keyof typeof limits)[]) {
         const number = input[key];
         if (typeof number === "number" && Number.isFinite(number)) {
             const bounded = Math.min(limits[key][1], Math.max(limits[key][0], number));
-            result[key] = ["smoothLevel", "snapshotInterval", "colorBands"].includes(key) ? Math.round(bounded) : bounded;
+            result[key] = ["smoothLevel", "snapshotInterval", "colorBands", "maxTrajectoryLines"].includes(key) ? Math.round(bounded) : bounded;
         }
     }
     // Older saved preferences specified endpoints rather than a step.
@@ -102,6 +108,14 @@ export function paletteColors(palette: DisplayPreferences["palette"], count: num
         });
         return `rgb(${rgb.join(", ")})`;
     });
+}
+
+/** Absolute particle age is normalized to the requested interval, including early completion. */
+export function trajectoryColorExpression(settings: DisplayPreferences, durationDays: number): any {
+    const colors = paletteColors(settings.trajectoryPalette, 4);
+    const duration = Number.isFinite(durationDays) && durationDays > 0 ? durationDays : 1;
+    return ["interpolate", ["linear"], ["min", 1, ["max", 0, ["/", ["get", "ageDays"], duration]]],
+        ...colors.flatMap((color, i) => [i / (colors.length - 1), color])];
 }
 
 export function concentrationLevels(settings: DisplayPreferences): number[] {

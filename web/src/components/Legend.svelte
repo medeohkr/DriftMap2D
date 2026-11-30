@@ -5,15 +5,32 @@
         visualization,
         mapUi,
     } from "$lib/stores/index.svelte";
-    import { roundToSigFigs, formatNumber } from "$lib/utils";
+    import { roundToSigFigs, formatNumber, getTotalDays } from "$lib/utils";
+    import { paletteColors } from "$lib/displaySettings";
     import { getScaledConcentrations, getHeatmapColors } from "$lib/visualization";
     const dataAvailable = $derived(simulation.simulationActive && visualization.visualizationMode === "heatmap");
     const colors = $derived(getHeatmapColors().slice().reverse());
     const values = $derived(config.tracerType === "sar" ? visualization.probabilityLevels : getScaledConcentrations().slice().reverse());
+    const isTrajectory = $derived(visualization.visualizationMode === "trajectory");
+    const durationHours = $derived(getTotalDays() * 24);
+    const ageColors = $derived(paletteColors(visualization.trajectoryPalette, 4));
 </script>
 
 {#if mapUi.showLegend}
     <div id="concentration-legend">
+        {#if isTrajectory}
+            <div class="age-legend" aria-label="Particle age in hours">
+                <strong>Particle age (h)</strong>
+                <div class="age-scale">
+                    <div class="age-bar" style:background={`linear-gradient(to top, ${ageColors.join(", ")})`}></div>
+                    <div class="age-labels">
+                        {#each [durationHours, durationHours / 2, 0] as age}
+                            <span>{formatNumber(roundToSigFigs(age, 3))}</span>
+                        {/each}
+                    </div>
+                </div>
+            </div>
+        {:else}
         <div class="legend-bars">
             {#each colors as color}<div style:background={color}></div>{/each}
         </div>
@@ -22,10 +39,17 @@
                 <div>{dataAvailable ? (config.tracerType === "sar" ? `${formatNumber(value * 100)}% Coverage` : `${formatNumber(roundToSigFigs(value, 3))} t / km²`) : "—"}</div>
             {/each}
         </div>
+        {/if}
     </div>
 {/if}
 
 <style>
+    .age-legend { display: flex; flex-direction: column; gap: var(--spacing-xs); }
+    .age-legend strong { font-size: var(--font-size-xs); font-weight: var(--weight-primary); color: var(--text-secondary); }
+    .age-scale { display: flex; gap: var(--spacing-sm); height: 64px; }
+    .age-bar { width: 30px; border-radius: var(--border-sm); }
+    .age-labels { display: flex; flex: 1; flex-direction: column; justify-content: space-between; text-align: right;
+        font-size: var(--font-size-xs); color: var(--text-secondary); }
     #concentration-legend {
         position: absolute;
         display: flex;

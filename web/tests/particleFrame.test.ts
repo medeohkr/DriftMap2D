@@ -8,6 +8,7 @@ function source(){
     return {day:0,calls:0,current_day(){return this.day;},get_particle_frame(){
         this.calls++;
         return {activePositions:new Float32Array([this.day,60]),strandedPositions:new Float32Array([5,61]),
+            activeIds:new Uint32Array([0]),strandedIds:new Uint32Array([1]),
             activeMasses:new Float32Array([2.5-this.day]),strandedMasses:new Float32Array([3]),
             boundingBox:new Float32Array([this.day,this.day,60,60]),summary:new Float64Array([1,50,10,20,2.5])};
     }};
@@ -24,6 +25,8 @@ test("statistics, snapshots, and rendering share one export per step",()=>{
     assert.deepEqual([...saved.activeMasses],[2.5]);
     assert.deepEqual([...next.activeMasses],[1.5]);
     assert.deepEqual([...saved.strandedMasses],[3]);
+    assert.deepEqual([...saved.activeIds],[0]);
+    assert.deepEqual([...saved.strandedIds],[1]);
 });
 
 test("new engines and resets invalidate frames and peeking never calls WASM",()=>{

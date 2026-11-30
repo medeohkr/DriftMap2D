@@ -10,6 +10,7 @@ import { map, zoom, updateReleaseFootprints, cancelMarkerPreloads } from "./map"
 import {
     updateHeatmapVisualization,
     updateParticleVisualization,
+    updateTrajectoryVisualization,
     updateConcentrationLayer,
     captureSnapshot,
     particleLayer,
@@ -86,6 +87,8 @@ export function simulationStep(version: number): Promise<void> {
                     updateHeatmapVisualization();
                     visualization.lastGridUpdate = performance.now();
                 }
+            } else if (visualization.visualizationMode === "trajectory") {
+                updateTrajectoryVisualization();
             } else {
                 updateParticleVisualization();
             }

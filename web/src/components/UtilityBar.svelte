@@ -1,19 +1,8 @@
 <script lang="ts">
     import { exportScenario } from "$lib/io/exportScenario";
     import { importScenario } from "$lib/io/importScenario";
-    import {
-        config,
-        simulationTimeState,
-        releaseConfig,
-        genericOverrides,
-        objectOverrides,
-        oilOverrides,
-        simulation,
-    } from "$lib/stores/index.svelte";
-    import {
-        dateOffset,
-        DEFAULT_SIMULATION_DAYS,
-    } from "$lib/utils";
+    import { simulation } from "$lib/stores/index.svelte";
+    import { resetScenarioConfig } from "$lib/scenarioState";
     let fileInput = $state<HTMLInputElement | undefined>(undefined);
 
     function openFilePicker() {
@@ -29,57 +18,6 @@
         }
         input.value = "";
     }
-    function resetConfig() {
-        if (simulation.simulationActive) return;
-        config.particleCount = 10000;
-        config.timeStepMin = 15;
-        config.advectionScheme = "euler";
-        config.diffusionScheme = "constant";
-        config.diffusionCoeffs = [10, 0.1];
-        config.startDate = dateOffset(0);
-        config.startTime = "00:00";
-        config.endDate = dateOffset(DEFAULT_SIMULATION_DAYS);
-        config.endTime = "00:00";
-        config.totalDays = DEFAULT_SIMULATION_DAYS;
-        simulationTimeState.version++;
-        config.tracerType = "generic";
-        config.forcingModel = "global";
-
-        (releaseConfig.releases = [
-            {
-                lat: 48.4,
-                lon: -125.0,
-                radius: 500,
-                schedule: [
-                    {
-                        amount: 100,
-                        duration: 6,
-                    },
-                ],
-            },
-        ]),
-            (releaseConfig.activeReleaseIndex = 0);
-
-        genericOverrides.windFactor = 2.0;
-        genericOverrides.windDeflection = 0.0;
-
-        oilOverrides.query = "Generic Light Crude";
-        oilOverrides.id = "GN00006";
-        oilOverrides.windFactor = 3.0;
-        oilOverrides.windDeflection = 0.0;
-        oilOverrides.deflectionScheme = "constant";
-        oilOverrides.emulOnset = "oil";
-        oilOverrides.bullwinkleFrac = 0;
-        oilOverrides.bulltime = 0;
-
-        objectOverrides.query = "Person in water, unknown state (mean values)";
-        objectOverrides.id = "Person in water, unknown state (mean values)";
-        objectOverrides.jibeProbability = 4;
-        objectOverrides.capsizing = false;
-        objectOverrides.capsizeThreshold = 30;
-        objectOverrides.capsizeFraction = 40;
-        objectOverrides.capsizeSigma = 5;
-    }
 </script>
 
 <button class="btn-tertiary" disabled={simulation.simulationActive} onclick={openFilePicker}>Import...</button>
@@ -94,7 +32,7 @@
 <button class="btn-tertiary" onclick={() => exportScenario()}
     >Export Scenario</button
 >
-<button class="btn-tertiary" disabled={simulation.simulationActive} onclick={resetConfig}>Reset Config</button>
+<button class="btn-tertiary" disabled={simulation.simulationActive} onclick={() => resetScenarioConfig()}>Reset Config</button>
 
 <style>
     .btn-tertiary {

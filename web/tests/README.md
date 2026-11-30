@@ -1,5 +1,20 @@
 # visualization and simulation checks
 
+Scenario defaults live in `src/lib/scenarioSettings.ts`. Startup, release/schedule creation,
+and Reset Config share these values; reset creates fresh nested settings and dates in UTC
+at the time it is clicked. Imports fill missing settings from these defaults and reject
+invalid supplied values before resetting the current setup. Exports retain the complete
+configured scenario and derive its duration from the stored start/end timestamps.
+
+Run `npm run test:scenario` for defaults, resets, validation, legacy-radius migration and
+configuration round trips. Run `node validation/scenario/run.mjs` from the repository root
+for browser checks of the real Svelte stores, Reset Config button and module selection.
+
+Generic and Oil share diffusion settings and release schedules. SAR remembers a separate
+profile, defaulting to zero diffusion and instantaneous releases. Release geometry and
+selection remain shared. Scenario format 0.6 saves both profiles; older files initialize
+the active profile from their existing settings and the other profile from defaults.
+
 run the array conversion, projection, buffer reuse, and resource lifecycle tests with Node 24 or newer
 
 ```sh
@@ -25,6 +40,35 @@ Scenario format 0.3 saves active and stranded particle masses alongside their co
 and excludes heatmap contours. Live frames and playback snapshots generate contours on demand
 with the current grid, smoothing and contour levels; only four recent results are cached.
 Older scenario files remain importable; missing particle masses are estimated.
+
+Scenario format 0.4 also saves stable particle IDs in each active and stranded group.
+Trajectory mode joins these IDs through saved snapshots, with a temporary live endpoint
+between snapshots. Tracks stop at stranding, respect the playback cursor, and split at
+the antimeridian. Older files without IDs support particles and heatmaps; their Trajectory
+toggle is disabled because exact tracks cannot be reconstructed.
+
+Format 0.5 includes release times in days since simulation start. Trajectory segments
+and current-position dots share an age palette normalized to the requested simulation
+duration. Older ID-based snapshots without release times use first saved appearance as
+the birth time. Current dots include the sampled particles before they have a drawable
+trail and remain at the stranding location after stranding.
+
+Trajectory mode automatically shows a continuous particle-age legend, from zero to the
+selected simulation duration in hours. The same legend control retains manual show/hide
+preferences and switches back to concentration or probability in heatmap mode.
+
+Trajectory lines now use a custom WebGL layer with append-only position/time buffers.
+Playback, age colors and width changes use shader uniforms; only the live tips and sampled
+position dots need fresh data. Dots use the same WebGL particle renderer: normal particles
+have borderless edges, while trajectory dots have borders that invert their fill color.
+`npm run test:trajectory` checks buffer
+reuse, incremental uploads and GPU resource lifecycle in addition to trajectory identity.
+Run `node validation/trajectory/run.mjs` from the repository root for real WebGL pixel
+checks and a synthetic CPU playback-preparation comparison with the previous GeoJSON path.
+
+Run `npm run test:trajectory` for identity, sampling, playback and dateline checks, and
+`node validation/display/run.mjs` from the repository root for browser checks of the
+Trajectory toggle, accordion and live display controls.
 
 Run `npm run test:releases` to check release footprint radii in meters, marker colors,
 source replacement, reset during deferred loading, and style reloads.

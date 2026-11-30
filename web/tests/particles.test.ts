@@ -30,6 +30,10 @@ test("snapshot roundtrip preserves individual masses and excludes heatmaps", () 
         strandedPositions: new Float32Array([5, 60]),
         activeMasses: new Float32Array([0.125, 0.875]),
         strandedMasses: new Float32Array([0.5]),
+        activeIds: new Uint32Array([0, 2]),
+        strandedIds: new Uint32Array([1]),
+        activeBirthDays: new Float32Array([0, 0.5]),
+        strandedBirthDays: new Float32Array([0.25]),
         stats: { activeParticles: "2", stranded: "33.3", emulsified: "0", evaporated: "0", totalMass: "1" },
     };
     const file = JSON.parse(JSON.stringify(exportSnapshot(snapshot)));
@@ -39,6 +43,8 @@ test("snapshot roundtrip preserves individual masses and excludes heatmaps", () 
     assert.equal("heatmap" in file.properties, false);
     file.geometry.geometries[0].coordinates = [];
     file.properties.activeMasses = [];
+    file.properties.activeIds = [];
+    file.properties.activeBirthDays = [];
     assert.equal(importSnapshot(file).activePositions.length, 0);
 });
 
@@ -51,6 +57,8 @@ test("legacy snapshots estimate masses and discard stored heatmaps", () => {
     assert.deepEqual([...snapshot.activeMasses], [0.5, 0.5]);
     assert.deepEqual([...snapshot.strandedMasses], [0.75]);
     assert.equal("heatmapGeojson" in snapshot, false);
+    assert.equal(snapshot.activeIds, null);
+    assert.equal(snapshot.strandedIds, null);
     assert.deepEqual([...importSnapshot(feature, 1, true).activeMasses], [1, 1]);
 });
 
@@ -67,6 +75,31 @@ test("snapshot import rejects invalid coordinates", () => {
     assert.throws(() => importSnapshot({
         properties: {}, geometry: { geometries: [{ coordinates: [[null, 60]] }, { coordinates: [] }] },
     } as any), /Invalid particle coordinates/);
+});
+
+test("snapshot import rejects invalid or future particle release times", () => {
+    for (const births of [[-1], [3], [NaN], [null], []]) {
+        assert.throws(() => importSnapshot({
+            properties: { day: 2, activeBirthDays: births },
+            geometry: { geometries: [{ coordinates: [[5, 60]] }, { coordinates: [] }] },
+        } as any), /Invalid particle birth times/);
+    }
+});
+
+test("snapshot import rejects duplicate, unsorted, incomplete or invalid IDs", () => {
+    for (const ids of [[0, 0], [2, 1], [-1, 2], [0.5, 2], [0, 0x100000000], [0], ["0", 2]]) {
+        assert.throws(() => importSnapshot({
+            properties: { activeIds: ids, strandedIds: [] },
+            geometry: { geometries: [{ coordinates: [[5, 60], [6, 61]] }, { coordinates: [] }] },
+        } as any), /Invalid particle IDs/);
+    }
+    const feature: any = {
+        properties: { activeIds: [0], strandedIds: [0] },
+        geometry: { geometries: [{ coordinates: [[5, 60]] }, { coordinates: [[6, 61]] }] },
+    };
+    assert.throws(() => importSnapshot(feature), /Duplicate particle IDs/);
+    delete feature.properties.strandedIds;
+    assert.throws(() => importSnapshot(feature), /Incomplete particle IDs/);
 });
 
 // real shader compilation and pixel placement are checked in the browser harness
