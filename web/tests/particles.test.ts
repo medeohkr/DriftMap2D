@@ -23,22 +23,44 @@ test("projection retains submeter offsets at high zoom", () => {
     assert.ok(Math.abs(lat - positions[3]) < 1e-10);
 });
 
-test("snapshot roundtrip retains both particle groups and the existing GeoJSON format", () => {
+test("snapshot roundtrip preserves individual masses and excludes heatmaps", () => {
     const snapshot = {
         day: 2, dateStr: "2026-11-06 00:00:00",
         activePositions: new Float32Array([179.9, 60, -179.9, 61]),
         strandedPositions: new Float32Array([5, 60]),
-        heatmapGeojson: { type: "FeatureCollection", features: [] },
+        activeMasses: new Float32Array([0.125, 0.875]),
+        strandedMasses: new Float32Array([0.5]),
         stats: { activeParticles: "2", stranded: "33.3", emulsified: "0", evaporated: "0", totalMass: "1" },
     };
     const file = JSON.parse(JSON.stringify(exportSnapshot(snapshot)));
     assert.equal(file.geometry.geometries[0].type, "MultiPoint");
     assert.equal(file.geometry.geometries[1].coordinates.length, 1);
     assert.deepEqual(importSnapshot(file), snapshot);
+    assert.equal("heatmap" in file.properties, false);
     file.geometry.geometries[0].coordinates = [];
-    delete file.properties.heatmap;
+    file.properties.activeMasses = [];
     assert.equal(importSnapshot(file).activePositions.length, 0);
-    assert.equal(importSnapshot(file).heatmapGeojson, null);
+});
+
+test("legacy snapshots estimate masses and discard stored heatmaps", () => {
+    const feature: any = {
+        properties: { day: 0, date: "", stats: { totalMass: "1" }, heatmap: { legacy: true } },
+        geometry: { geometries: [{ coordinates: [[5, 60], [6, 61]] }, { coordinates: [[7, 62]] }] },
+    };
+    const snapshot = importSnapshot(feature, 0.75);
+    assert.deepEqual([...snapshot.activeMasses], [0.5, 0.5]);
+    assert.deepEqual([...snapshot.strandedMasses], [0.75]);
+    assert.equal("heatmapGeojson" in snapshot, false);
+    assert.deepEqual([...importSnapshot(feature, 1, true).activeMasses], [1, 1]);
+});
+
+test("snapshot import rejects mismatched, negative and invalid masses", () => {
+    for (const masses of [[], [-1], [NaN], [Infinity], [1e40], [null], ["1"]]) {
+        assert.throws(() => importSnapshot({
+            properties: { activeMasses: masses, strandedMasses: [] },
+            geometry: { geometries: [{ coordinates: [[5, 60]] }, { coordinates: [] }] },
+        } as any), /Invalid particle masses/);
+    }
 });
 
 test("snapshot import rejects invalid coordinates", () => {

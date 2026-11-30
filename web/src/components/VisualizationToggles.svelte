@@ -29,12 +29,14 @@
 <style>
     .visualization-toggle-container {
         position: absolute;
-        top: calc(var(--height-header) + var(--spacing-primary));
-        left: calc(var(--width-sidebar) + var(--spacing-primary));
+        top: calc(var(--height-header) + var(--spacing-overlay));
+        left: calc(var(--width-sidebar) + 17px);
         display: flex;
         gap: 0;
         background: var(--bg-primary);
-        border-radius: var(--border-lg);
+        padding: var(--spacing-mini);
+        border: var(--border-color) solid var(--border-sm);
+        border-radius: var(--border-sm);
         font-family: var(--font-family);
         white-space: nowrap;
     }

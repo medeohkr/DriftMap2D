@@ -28,7 +28,7 @@
                 essential: true,
             });
         } catch (error) {
-            showToast(String(error));
+            showToast(String(error), 3500, "error");
         }
     }
 </script>

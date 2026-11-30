@@ -32,11 +32,11 @@ export async function validateSimulationStart(): Promise<boolean> {
     const onLand = releaseConfig.releases.filter(release =>
         engine.is_on_land(release.lon, release.lat));
     if (onLand.length) {
-        showToast(releaseMessage(onLand, "on land"));
+        showToast(releaseMessage(onLand, "on land"), 3500, "error");
         return false;
     }
     if (outside.length) {
-        showToast(releaseMessage(outside, "outside forcing coverage"));
+        showToast(releaseMessage(outside, "outside forcing coverage"), 3500, "error");
         return false;
     }
     validateForcingWindow(

@@ -89,7 +89,9 @@ export interface DriftMap2DGeoJson {
             day: number;
             date: string;
             stats: any;
-            heatmap?: any;
+            /** Tonnes, or unit weights for SAR, in the same order as each MultiPoint group. */
+            activeMasses?: number[];
+            strandedMasses?: number[];
         };
         geometry: {
             type: "GeometryCollection";
@@ -201,7 +203,7 @@ export function exportScenario(filename?: string): void {
         type: "FeatureCollection",
         properties: {
             model: "DriftMap2D",
-            version: "0.2",
+            version: "0.3",
             date: new Date().toISOString(),
             includesSnapshots: hasSnapshots,
             config,

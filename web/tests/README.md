@@ -17,6 +17,15 @@ npm run test:heatmap
 npm run test:simulation
 ```
 
+`test:heatmap` also exercises the compiled WASM generator. Rebuild it after Rust changes
+with `wasm-pack build crates/proteus-wasm --target web --out-dir ../../web/src/pkg --release`
+from the repository root.
+
+Scenario format 0.3 saves active and stranded particle masses alongside their coordinates,
+and excludes heatmap contours. Live frames and playback snapshots generate contours on demand
+with the current grid, smoothing and contour levels; only four recent results are cached.
+Older scenario files remain importable; missing particle masses are estimated.
+
 Run `npm run test:releases` to check release footprint radii in meters, marker colors,
 source replacement, reset during deferred loading, and style reloads.
 

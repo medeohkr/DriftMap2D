@@ -7,6 +7,60 @@ use proteus_core::{basemodel::Particles, tracers::TracerKind};
 use split::{Lattice, Sample, MIN_SPLIT_CELLS};
 use std::collections::HashSet;
 
+pub(crate) trait HeatmapParticles {
+    fn len(&self) -> usize;
+    fn active(&self, i: usize) -> bool;
+    fn position(&self, i: usize) -> [f32; 2];
+    fn mass(&self, i: usize) -> f32;
+    fn probability(&self) -> bool;
+}
+
+impl HeatmapParticles for Particles {
+    fn len(&self) -> usize {
+        self.len
+    }
+    fn active(&self, i: usize) -> bool {
+        !self.stranded[i]
+    }
+    fn position(&self, i: usize) -> [f32; 2] {
+        [self.lons[i], self.lats[i]]
+    }
+    fn mass(&self, i: usize) -> f32 {
+        match &self.tracer {
+            TracerKind::Generic(tracer) => tracer.data.mass_per_particle,
+            TracerKind::Oil(tracer) => tracer.data.total_mass[i],
+            TracerKind::Leeway(_) => 1.0,
+        }
+    }
+    fn probability(&self) -> bool {
+        matches!(&self.tracer, TracerKind::Leeway(_))
+    }
+}
+
+pub(super) struct WeightedParticles<'a> {
+    pub positions: &'a [f32],
+    pub masses: &'a [f32],
+    pub probability: bool,
+}
+
+impl HeatmapParticles for WeightedParticles<'_> {
+    fn len(&self) -> usize {
+        self.masses.len()
+    }
+    fn active(&self, _i: usize) -> bool {
+        true
+    }
+    fn position(&self, i: usize) -> [f32; 2] {
+        [self.positions[2 * i], self.positions[2 * i + 1]]
+    }
+    fn mass(&self, i: usize) -> f32 {
+        self.masses[i]
+    }
+    fn probability(&self) -> bool {
+        self.probability
+    }
+}
+
 pub(crate) struct SimulationHeatmap {
     grid: EulerianGrid,
     regions: Vec<EulerianGrid>,
@@ -24,7 +78,7 @@ impl Default for SimulationHeatmap {
 impl SimulationHeatmap {
     fn rebuild(
         &mut self,
-        particles: &Particles,
+        particles: &impl HeatmapParticles,
         cell_size: f64,
         smoothing: f64,
         allow_split: bool,
@@ -33,12 +87,11 @@ impl SimulationHeatmap {
         let (mut lon_min, mut lon_max, mut lat_min, mut lat_max) =
             (f32::MAX, f32::MIN, f32::MAX, f32::MIN);
         let (mut shifted_min, mut shifted_max) = (f64::INFINITY, f64::NEG_INFINITY);
-        for i in 0..particles.len {
-            if particles.stranded[i] {
+        for i in 0..particles.len() {
+            if !particles.active(i) {
                 continue;
             }
-            let lon = particles.lons[i];
-            let lat = particles.lats[i];
+            let [lon, lat] = particles.position(i);
             lon_min = lon_min.min(lon);
             lon_max = lon_max.max(lon);
             lat_min = lat_min.min(lat);
@@ -61,7 +114,7 @@ impl SimulationHeatmap {
         let origin = [left - padding, lat_min as f64 - padding];
         let end = [right + padding, lat_max as f64 + padding];
         let passes = smoothing as usize;
-        let sar = matches!(&particles.tracer, TracerKind::Leeway(_));
+        let sar = particles.probability();
         if allow_split
             && cell_size.is_finite()
             && cell_size > 0.0
@@ -138,12 +191,12 @@ impl SimulationHeatmap {
 
     pub(crate) fn geojson(
         &mut self,
-        particles: &Particles,
+        particles: &impl HeatmapParticles,
         cell_size: f64,
         smoothing: f64,
         levels: &[f32],
     ) -> String {
-        let sar = matches!(&particles.tracer, TracerKind::Leeway(_));
+        let sar = particles.probability();
         // A nonpositive concentration threshold can include the empty cells themselves.
         self.rebuild(
             particles,
@@ -210,20 +263,17 @@ impl SimulationHeatmap {
 }
 
 fn particle_weights(
-    particles: &Particles,
+    particles: &impl HeatmapParticles,
     shift: bool,
 ) -> impl Iterator<Item = (usize, [f64; 2], f32)> + '_ {
-    (0..particles.len)
-        .filter(|&i| !particles.stranded[i])
+    (0..particles.len())
+        .filter(|&i| particles.active(i))
         .map(move |i| {
-            let weight = match &particles.tracer {
-                TracerKind::Generic(tracer) => tracer.data.mass_per_particle,
-                TracerKind::Oil(tracer) => tracer.data.total_mass[i],
-                TracerKind::Leeway(_) => 1.0,
-            };
-            let lon = particles.lons[i] as f64;
+            let weight = particles.mass(i);
+            let [lon, lat] = particles.position(i);
+            let lon = lon as f64;
             let lon = if shift && lon < 0.0 { lon + 360.0 } else { lon };
-            (i, [lon, particles.lats[i] as f64], weight)
+            (i, [lon, lat as f64], weight)
         })
 }
 

@@ -55,6 +55,7 @@ export function simulationStep(version: number): Promise<void> {
     loopVersion = version;
     loopEngine = engine;
     const current = () => version === simulation.simulationVersion && simulation.proteus === engine;
+    let finishedEarly = false;
     loop = new SimulationLoop({
         isCurrent: current,
         advance: async () => {
@@ -68,10 +69,14 @@ export function simulationStep(version: number): Promise<void> {
             if (!current()) return true;
             simulation.stepCount = step + 1;
             const finalStep = step >= getTotalDays() * Math.floor(1440 / config.timeStepMin);
-            if (step % visualization.snapshotInterval === 0 || finalStep) {
+            const frame = getParticleFrame();
+            // All allocated particles must have been released, including delayed releases.
+            finishedEarly = !finalStep && frame !== null && frame.activePositions.length === 0 &&
+                frame.strandedPositions.length / 2 >= config.particleCount;
+            if (step % visualization.snapshotInterval === 0 || finalStep || finishedEarly) {
                 captureSnapshot(engine.current_day());
             }
-            return finalStep;
+            return finalStep || finishedEarly;
         },
         render: force => {
             if (!current()) return;
@@ -89,13 +94,14 @@ export function simulationStep(version: number): Promise<void> {
         complete: () => {
             simulation.simulationRunning = false;
             timeline.playbackMode = true;
+            if (finishedEarly) showToast("Simulation finished early: no active particles or pending releases.");
             console.log(`total simulation time: ${((performance.now() - simulationStartedAt) / 1000).toFixed(3)} s`);
             console.log("centroid:", getCentroidPosition());
         },
         error: error => {
             if (!current()) return;
             void resetSimulation();
-            showToast(String(error), 7000);
+            showToast(String(error), 7000, "error");
         },
     });
     return loop.start();
@@ -127,7 +133,7 @@ export async function startSimulation(): Promise<boolean> {
         simulationStep(version);
         return true;
     } catch (error) {
-        if (simulation.simulationVersion === version) showToast(String(error), 7000);
+        if (simulation.simulationVersion === version) showToast(String(error), 7000, "error");
         return false;
     } finally {
         startInFlight = false;

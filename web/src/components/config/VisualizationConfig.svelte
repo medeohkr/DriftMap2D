@@ -170,7 +170,7 @@
                 </select>
             </label>
             {@render numberRow("heatmapOpacity", "Opacity", "%", 0, 100, 1)}
-                <fieldset disabled={simulation.simulationActive}>
+                <fieldset>
                     <div class="box-container">
                         {#if config.tracerType === "sar"}
                             <label class="probability-row"
@@ -237,7 +237,6 @@
                 0.0001,
                 10,
                 0.0001,
-                true,
             )}
             {@render numberRow(
                 "smoothLevel",
@@ -246,7 +245,6 @@
                 0,
                 100,
                 1,
-                true,
             )}
             {@render numberRow(
                 "gridUpdateInterval",

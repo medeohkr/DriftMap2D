@@ -1,40 +1,50 @@
-// heatmap.ts shares an immutable heatmap result between snapshot capture and live display
+// heatmap.ts caches derived contours without storing them in snapshot history
 
 interface HeatmapSource {
-    current_day(): number;
-    generate_heatmap(cellSize: number, smoothing: number, levels: Float32Array): string;
+    activePositions: Float32Array;
+    activeMasses: Float32Array;
 }
+
+type GenerateHeatmap = (positions: Float32Array, masses: Float32Array, probability: boolean,
+    cellSize: number, smoothing: number, levels: Float32Array) => string;
 
 export class HeatmapCache {
     private cached: {
         source: HeatmapSource;
-        day: number;
+        probability: boolean;
         cellSize: number;
         smoothing: number;
         levels: number[];
         geojson: any;
-    } | null = null;
+    }[] = [];
 
-    /** rebuild only when the engine advances or heatmap settings change */
-    get(source: HeatmapSource, cellSize: number, smoothing: number, levels: readonly number[]) {
-        const day = source.current_day();
-        const cached = this.cached;
-        if (cached && cached.source === source && cached.day === day &&
+    private generate: GenerateHeatmap;
+    private capacity: number;
+
+    constructor(generate: GenerateHeatmap, capacity = 4) {
+        this.generate = generate;
+        this.capacity = capacity;
+    }
+
+    /** Immutable frames and snapshots are cache keys; keep only a few recent results. */
+    get(source: HeatmapSource, cellSize: number, smoothing: number, levels: readonly number[], probability = false) {
+        const index = this.cached.findIndex(cached => cached.source === source && cached.probability === probability &&
             cached.cellSize === cellSize && cached.smoothing === smoothing &&
-            cached.levels.length === levels.length && cached.levels.every((v, i) => v === levels[i])) {
+            cached.levels.length === levels.length && cached.levels.every((v, i) => v === levels[i]));
+        if (index >= 0) {
+            const [cached] = this.cached.splice(index, 1);
+            this.cached.unshift(cached);
             return cached.geojson;
         }
-        const geojson = JSON.parse(source.generate_heatmap(cellSize, smoothing, new Float32Array(levels)));
-        this.cached = { source, day, cellSize, smoothing, levels: [...levels], geojson };
+        const geojson = JSON.parse(this.generate(source.activePositions, source.activeMasses,
+            probability, cellSize, smoothing, new Float32Array(levels)));
+        this.cached.unshift({ source, probability, cellSize, smoothing, levels: [...levels], geojson });
+        this.cached.length = Math.min(this.cached.length, this.capacity);
         return geojson;
     }
 
     /** release references when starting or resetting a simulation */
     clear() {
-        this.cached = null;
-    }
-
-    peek(source: HeatmapSource) {
-        return this.cached?.source === source ? this.cached.geojson : null;
+        this.cached = [];
     }
 }

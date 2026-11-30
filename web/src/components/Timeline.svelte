@@ -234,7 +234,7 @@
         display: grid;
         grid-template-columns: auto minmax(0, 1fr) auto;
         align-items: center;
-        bottom: var(--height-header);
+        bottom: var(--timeline-bottom);
         left: calc(50% + var(--map-controls-left, var(--width-sidebar)) / 3);
         transform: translateX(-50%);
         width: 720px;
@@ -333,7 +333,7 @@
     @media (max-width: 768px) {
         .timeline-container {
             position: fixed;
-            bottom: calc(var(--spacing-md) + env(safe-area-inset-bottom, 0px));
+            bottom: var(--timeline-bottom);
             left: var(--spacing-sm);
             right: var(--spacing-sm);
             width: auto;

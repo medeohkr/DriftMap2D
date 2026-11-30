@@ -79,7 +79,11 @@ export function applyConfig(cfg: DriftMap2DConfig): void {
 }
 
 export function loadSnapshots(geojson: DriftMap2DGeoJson): void {
-    history.simulationHistory = geojson.features.map(importSnapshot);
+    const sar = config.tracerType === "sar";
+    const total = releaseConfig.releases.reduce((sum, release) =>
+        sum + release.schedule.reduce((amount, interval) => amount + interval.amount, 0), 0);
+    const initialMass = sar ? 1 : total / Math.max(config.particleCount, 1);
+    history.simulationHistory = geojson.features.map(feature => importSnapshot(feature, initialMass, sar));
 }
 
 export async function importScenario(file: File): Promise<void> {
@@ -89,7 +93,7 @@ export async function importScenario(file: File): Promise<void> {
         const data: DriftMap2DGeoJson = JSON.parse(text);
         
         if (data.properties?.model !== "DriftMap2D") {
-            showToast("Not a DriftMap scenario file");
+            showToast("Not a DriftMap scenario file", 3500, "error");
             return;
         }
         
@@ -107,17 +111,17 @@ export async function importScenario(file: File): Promise<void> {
         updateReleaseFootprints(true);
 
         if (data.properties.includesSnapshots && data.features.length > 0) {
+            loadSnapshots(data);
             simulation.simulationActive = true;
             timeline.playbackMode = true;
-            loadSnapshots(data);
             zoom();
             updateConcentrationLayer();
-            showToast(`Loaded scenario with ${data.features.length} snapshots`);
+            showToast(`Loaded scenario with ${data.features.length} snapshots`, 3500, "success");
         } else {
-            showToast("Loaded scenario config");
+            showToast("Loaded scenario config", 3500, "success");
         }
     } catch (e) {
         console.error("Import failed:", e);
-        showToast("Failed to import scenario");
+        showToast("Failed to import scenario", 3500, "error");
     }
 }

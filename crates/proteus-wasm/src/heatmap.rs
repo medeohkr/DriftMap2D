@@ -9,6 +9,57 @@ use wasm_bindgen::prelude::*;
 const EPSILON: f32 = 1.0e-12;
 const OCCUPIED_THRESHOLD_FACTOR: f32 = 1.0e-6;
 
+/// Independent workspace for immutable live frames and imported playback snapshots.
+#[wasm_bindgen]
+#[derive(Default)]
+pub struct ParticleHeatmap {
+    heatmap: simulation::SimulationHeatmap,
+}
+
+#[wasm_bindgen]
+impl ParticleHeatmap {
+    #[wasm_bindgen(constructor)]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn generate(
+        &mut self,
+        positions: &[f32],
+        masses: &[f32],
+        probability: bool,
+        cell_size: f64,
+        smoothing: f64,
+        levels: &[f32],
+    ) -> Result<String, JsValue> {
+        if positions.len() != masses.len() * 2
+            || !positions.iter().all(|v| v.is_finite())
+            || !masses.iter().all(|v| v.is_finite() && *v >= 0.0)
+        {
+            return Err(JsValue::from_str(
+                "Invalid heatmap particle positions or masses",
+            ));
+        }
+        if !cell_size.is_finite()
+            || cell_size <= 0.0
+            || !smoothing.is_finite()
+            || !(0.0..=100.0).contains(&smoothing)
+        {
+            return Err(JsValue::from_str("Invalid heatmap grid size or smoothing"));
+        }
+        Ok(self.heatmap.geojson(
+            &simulation::WeightedParticles {
+                positions,
+                masses,
+                probability,
+            },
+            cell_size,
+            smoothing,
+            levels,
+        ))
+    }
+}
+
 // ============================================================================
 // Geometry
 // ============================================================================

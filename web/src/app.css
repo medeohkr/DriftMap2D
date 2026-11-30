@@ -11,6 +11,8 @@
     --height-action-btn: var(--height-control);
     --width-timeline-btn: 42px;
     --height-timeline-btn: var(--height-control);
+    --timeline-bottom: var(--height-header);
+    --timeline-height: calc(var(--height-control) + 2 * var(--spacing-sm) + 2 * var(--border-sm));
     --width-units: 50px;
     --height-utility-bar: var(--height-control);
     --height-selector: var(--height-control);
@@ -33,6 +35,8 @@
     --border-action: #52778e;
     --accent: #95bdd4;
     --accent-ink: #14242f;
+    --status-success: #a4c9ac;
+    --status-error: #efaaa5;
     --text-primary: #e5e9ed;
     --text-secondary: #bac2ca;
     --text-muted: #939fa9;
@@ -279,6 +283,12 @@ details[open] > summary {
 }
 .maplibregl-ctrl-attrib-button {
     filter: invert(1);
+}
+@media (max-width: 768px) {
+    :root {
+        --timeline-bottom: calc(var(--spacing-md) + env(safe-area-inset-bottom, 0px));
+        --timeline-height: calc(2 * var(--height-control) + 2 * var(--spacing-xs) + var(--spacing-xxs) + 2 * var(--border-sm));
+    }
 }
 @media (prefers-reduced-motion: reduce) {
     *,

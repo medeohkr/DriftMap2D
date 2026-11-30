@@ -5,7 +5,8 @@ export interface Snapshot {
     dateStr: string;
     activePositions: Float32Array;
     strandedPositions: Float32Array;
-    heatmapGeojson: any;
+    activeMasses: Float32Array;
+    strandedMasses: Float32Array;
     stats: Stats;
 }
 

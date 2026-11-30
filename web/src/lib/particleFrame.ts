@@ -5,6 +5,8 @@ import type { Stats } from "./stores/stats.svelte";
 interface RawFrame {
     activePositions: Float32Array;
     strandedPositions: Float32Array;
+    activeMasses: Float32Array;
+    strandedMasses: Float32Array;
     boundingBox: Float32Array;
     /** active count, stranded percent, evaporation percent, emulsification percent, floating tons */
     summary: Float64Array;
@@ -18,6 +20,8 @@ interface FrameSource {
 export interface ParticleFrame {
     activePositions: Float32Array;
     strandedPositions: Float32Array;
+    activeMasses: Float32Array;
+    strandedMasses: Float32Array;
     stats: Stats;
 }
 
@@ -31,6 +35,8 @@ export class ParticleFrameCache {
         const frame = {
             activePositions: raw.activePositions,
             strandedPositions: raw.strandedPositions,
+            activeMasses: raw.activeMasses,
+            strandedMasses: raw.strandedMasses,
             stats: {
                 activeParticles: String(raw.summary[0]),
                 stranded: raw.summary[1].toFixed(1),

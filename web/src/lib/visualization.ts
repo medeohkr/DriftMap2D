@@ -9,17 +9,22 @@ import {
     history,
 } from "./stores/index.svelte";
 import { HeatmapCache } from "./heatmap";
+import { ParticleHeatmap } from "../pkg/proteus_wasm";
 import { ParticleFrameCache } from "./particleFrame";
 import { ParticleLayer } from "./particleLayer";
 import { engineWork } from "./engineWork";
 import { getAverageReleasePosition } from "./utils";
 
 export const particleLayer = new ParticleLayer();
-const heatmapCache = new HeatmapCache();
+let contourGenerator: ParticleHeatmap | null = null;
+const heatmapCache = new HeatmapCache((...args) =>
+    (contourGenerator ??= new ParticleHeatmap()).generate(...args));
 const frameCache = new ParticleFrameCache();
 
 export function resetVisualizationCaches() {
     heatmapCache.clear();
+    contourGenerator?.free();
+    contourGenerator = null;
     frameCache.clear();
     displayedHeatmap = { type: "FeatureCollection", features: [] };
 }
@@ -160,9 +165,7 @@ export function updateSnapshotVisualization() {
 }
 
 export function updateHeatmapVisualization() {
-    const geojson = timeline.playbackMode
-        ? history.simulationHistory[timeline.timelineDay]?.heatmapGeojson
-        : getHeatmapGeojson();
+    const geojson = getHeatmapGeojson();
     displayedHeatmap = geojson ?? { type: "FeatureCollection", features: [] };
     map?.getSource("concentration")?.setData(displayedHeatmap);
 }
@@ -174,7 +177,8 @@ export function captureSnapshot(day: number) {
         dateStr: simulation.proteus?.current_time_str() ?? "",
         activePositions: frame?.activePositions ?? new Float32Array(),
         strandedPositions: frame?.strandedPositions ?? new Float32Array(),
-        heatmapGeojson: getHeatmapGeojson(),
+        activeMasses: frame?.activeMasses ?? new Float32Array(),
+        strandedMasses: frame?.strandedMasses ?? new Float32Array(),
         stats: {
             ...(frame?.stats ?? stats),
         },
@@ -182,11 +186,12 @@ export function captureSnapshot(day: number) {
 }
 
 export function getHeatmapGeojson() {
-    const proteus = simulation.proteus;
-    if (!proteus) return { type: "FeatureCollection", features: [] };
-    if (simulation.stepInFlight || engineWork.isBusy(proteus)) return heatmapCache.peek(proteus) ?? { type: "FeatureCollection", features: [] };
+    const source = timeline.playbackMode
+        ? history.simulationHistory[timeline.timelineDay]
+        : getParticleFrame();
+    if (!source) return { type: "FeatureCollection", features: [] };
     const levels = config.tracerType === "sar"
         ? visualization.probabilityLevels
         : getScaledConcentrations().map(tonsPerKm2ToTonsPerCell);
-    return heatmapCache.get(proteus, visualization.gridSize, visualization.smoothLevel, levels);
+    return heatmapCache.get(source, visualization.gridSize, visualization.smoothLevel, levels, config.tracerType === "sar");
 }

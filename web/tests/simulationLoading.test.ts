@@ -5,7 +5,7 @@ import test from "node:test";
 import { EngineWork } from "../src/lib/engineWork.ts";
 import { HeatmapCache } from "../src/lib/heatmap.ts";
 import { ParticleFrameCache } from "../src/lib/particleFrame.ts";
-import { activeParticleColor } from "../src/lib/displaySettings.ts";
+import { activeParticleColor, displayDefaults, concentrationLevels } from "../src/lib/displaySettings.ts";
 import { SimulationLoop } from "../src/lib/simulationLoop.ts";
 
 function deferred() {
@@ -24,7 +24,7 @@ function loadFunctions(path: string, dependencies: Record<string, unknown>, expo
     return new Function(...Object.keys(dependencies), source + `\nreturn {${exports.join(",")}};`)(...Object.values(dependencies));
 }
 
-function fixture() {
+function fixture(options: { frames?: { active: number; stranded: number }[]; days?: number } = {}) {
     const engineWork = new EngineWork();
     const step = deferred();
     let constructions = 0;
@@ -44,12 +44,19 @@ function fixture() {
         proteus: new Proteus(), simulationVersion: 0, simulationActive: false,
         simulationRunning: false, stepInFlight: false, stepCount: 0,
     };
-    const config = { forcingModel: "global", diffusionCoeffs: [10, 0.1], timeStepMin: 15 };
+    const config = { forcingModel: "global", diffusionCoeffs: [10, 0.1], timeStepMin: 15, particleCount: 10 };
     const releaseConfig = { releases: [{ lon: 4.5, lat: 60 }] };
     const visualization = { particleRadius: 1.5, visualizationMode: "particles", snapshotInterval: 1 };
     const timeline = { playbackMode: false };
     const noop = () => {};
-    const showToast = () => {};
+    const toasts: string[] = [];
+    const snapshots: number[] = [];
+    const showToast = (message: string) => { toasts.push(message); };
+    class TestLoop extends SimulationLoop {
+        constructor(options: ConstructorParameters<typeof SimulationLoop>[0]) {
+            super({ ...options, yieldTask: async () => {} });
+        }
+    }
     const network = { load: async () => ({}) };
     const { validateSimulationStart } = loadFunctions("../src/lib/validation.ts", {
         simulation, config, releaseConfig, engineWork, showToast,
@@ -59,18 +66,129 @@ function fixture() {
     }, ["validateSimulationStart"]);
     const api = loadFunctions("../src/lib/simulation.ts", {
         simulation, config, visualization, timeline, stats: {}, history: { simulationHistory: [] },
-        engineWork, Proteus, SimulationLoop, showToast, validateSimulationStart,
+        engineWork, Proteus, SimulationLoop: TestLoop, showToast, validateSimulationStart,
         map: null, zoom: noop, updateReleaseFootprints: noop, cancelMarkerPreloads: noop,
         updateHeatmapVisualization: noop, updateParticleVisualization: noop,
-        updateBoundingBox: noop, updateConcentrationLayer: noop, captureSnapshot: noop,
+        updateBoundingBox: noop, updateConcentrationLayer: noop,
+        captureSnapshot: () => { snapshots.push(simulation.stepCount); },
         particleLayer: { setRadius: noop, clear: noop }, resetVisualizationCaches: noop,
-        getParticleFrame: () => null, clear_preloads: noop, getTotalDays: () => 0,
+        getParticleFrame: () => {
+            const frame = options.frames?.[simulation.stepCount - 1];
+            return frame ? {
+                activePositions: new Float32Array(frame.active * 2),
+                strandedPositions: new Float32Array(frame.stranded * 2), stats: {},
+            } : null;
+        },
+        clear_preloads: noop, getTotalDays: () => options.days ?? 0,
         startDateTime: () => "", releasesToJson: () => "[]", getTracerJson: () => "{}",
         getCentroidPosition: () => null,
     }, ["startSimulation", "resetSimulation", "simulationStep"]);
-    return { ...api, simulation, engineWork, step, network,
+    return { ...api, simulation, config, visualization, timeline, toasts, snapshots, engineWork, step, network,
         get constructions() { return constructions; }, get landReads() { return landReads; } };
 }
+
+test("snapshots store masses without contours and settings regenerate during a borrowed step and playback", () => {
+    let busy = false;
+    let reads = 0;
+    let generations = 0;
+    const engine = {
+        current_day: () => 0,
+        current_time_str: () => "2026-11-29 00:00",
+        get_particle_frame() {
+            assert.equal(busy, false, "never read a borrowed simulation engine");
+            reads++;
+            return {
+                activePositions: new Float32Array([5, 60, 5.01, 60]),
+                strandedPositions: new Float32Array([6, 61]),
+                activeMasses: new Float32Array([0.125, 0.875]),
+                strandedMasses: new Float32Array([0.5]),
+                summary: new Float64Array([2, 33.3, 0, 0, 1]),
+            };
+        },
+    };
+    class ParticleHeatmap {
+        generate(_positions: Float32Array, masses: Float32Array, probability: boolean,
+            cell: number, smoothing: number, levels: Float32Array) {
+            generations++;
+            return JSON.stringify({ masses: [...masses], probability, cell, smoothing, levels: [...levels] });
+        }
+    }
+    const visualization = { ...displayDefaults };
+    const history = { simulationHistory: [] as any[] };
+    const timeline = { playbackMode: false, timelineDay: 0 };
+    const api = loadFunctions("../src/lib/visualization.ts", {
+        config: { tracerType: "oil" }, visualization, history, timeline, stats: {},
+        simulation: { proteus: engine, stepInFlight: false },
+        engineWork: { isBusy: () => busy }, HeatmapCache, ParticleFrameCache, ParticleHeatmap,
+        ParticleLayer: class {}, getAverageReleasePosition: () => [5, 60], concentrationLevels,
+    }, ["captureSnapshot", "getHeatmapGeojson"]);
+    api.captureSnapshot(0);
+    assert.equal(generations, 0, "capturing particles must not generate contours");
+    const snapshot = history.simulationHistory[0];
+    assert.deepEqual([...snapshot.activeMasses], [0.125, 0.875]);
+    assert.deepEqual([...snapshot.strandedMasses], [0.5]);
+    assert.equal("heatmapGeojson" in snapshot, false);
+
+    busy = true;
+    visualization.gridSize = 0.02;
+    const live = api.getHeatmapGeojson();
+    assert.equal(reads, 1, "use the immutable cached frame while the engine is borrowed");
+    assert.equal(live.cell, 0.02);
+    assert.deepEqual(live.masses, [0.125, 0.875]);
+
+    timeline.playbackMode = true;
+    assert.deepEqual(api.getHeatmapGeojson(), live);
+    visualization.smoothLevel = 4;
+    visualization.concentrationMax = 2;
+    const adjusted = api.getHeatmapGeojson();
+    assert.equal(adjusted.smoothing, 4);
+    assert.notDeepEqual(adjusted.levels, live.levels);
+    assert.equal(api.getHeatmapGeojson(), adjusted, "unchanged playback settings reuse contours");
+    assert.equal(reads, 1);
+    assert.equal(generations, 3);
+    assert.deepEqual([...snapshot.activeMasses], [0.125, 0.875]);
+});
+
+test("early completion saves the final step, enables playback and shows one toast", async () => {
+    const app = fixture({ days: 2, frames: [{ active: 10, stranded: 0 }, { active: 0, stranded: 10 }] });
+    app.visualization.snapshotInterval = 10;
+    assert.equal(await app.startSimulation(), true);
+    const pending = app.simulationStep(app.simulation.simulationVersion);
+    app.step.resolve();
+    await pending;
+    assert.equal(app.simulation.stepCount, 2);
+    assert.equal(app.simulation.simulationRunning, false);
+    assert.equal(app.timeline.playbackMode, true);
+    assert.deepEqual(app.snapshots, [1, 2]);
+    assert.deepEqual(app.toasts, ["Simulation finished early: no active particles or pending releases."]);
+});
+
+test("zero active particles during a release gap does not finish the simulation", async () => {
+    const app = fixture({ days: 2, frames: [
+        { active: 0, stranded: 0 },
+        { active: 0, stranded: 5 },
+        { active: 5, stranded: 5 },
+        { active: 0, stranded: 10 },
+    ] });
+    assert.equal(await app.startSimulation(), true);
+    const pending = app.simulationStep(app.simulation.simulationVersion);
+    app.step.resolve();
+    await pending;
+    assert.equal(app.simulation.stepCount, 4);
+    assert.equal(app.toasts.length, 1);
+    assert.equal(app.timeline.playbackMode, true);
+});
+
+test("completion at the selected end time does not show the early completion toast", async () => {
+    const app = fixture({ frames: [{ active: 0, stranded: 10 }] });
+    assert.equal(await app.startSimulation(), true);
+    const pending = app.simulationStep(app.simulation.simulationVersion);
+    app.step.resolve();
+    await pending;
+    assert.equal(app.simulation.stepCount, 1);
+    assert.equal(app.timeline.playbackMode, true);
+    assert.deepEqual(app.toasts, []);
+});
 
 test("reset during an old tile-loading step keeps startup blocked until the borrow ends", async () => {
     const app = fixture();
@@ -210,6 +328,8 @@ test("a style reload after reset does not read particles from the old engine", (
                 return {
                     activePositions: new Float32Array([10, 20]),
                     strandedPositions: new Float32Array(),
+                    activeMasses: new Float32Array([1]),
+                    strandedMasses: new Float32Array(),
                     boundingBox: new Float32Array(),
                     summary: new Float64Array(5),
                 };

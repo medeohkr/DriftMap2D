@@ -38,6 +38,42 @@ fn particles(kind: &str) -> Particles {
     p
 }
 
+#[test]
+fn saved_particle_masses_recreate_live_contours_for_all_tracers() {
+    for kind in ["generic", "oil", "sar"] {
+        for antimeridian in [false, true] {
+            let mut p = particles(kind);
+            if antimeridian {
+                p.lons[..4].copy_from_slice(&[179.99, -179.99, 179.98, -179.98]);
+            }
+            let positions: Vec<f32> = (0..p.len)
+                .filter(|&i| !p.stranded[i])
+                .flat_map(|i| p.position(i))
+                .collect();
+            let masses: Vec<f32> = (0..p.len)
+                .filter(|&i| !p.stranded[i])
+                .map(|i| p.mass(i))
+                .collect();
+            let saved = WeightedParticles {
+                positions: &positions,
+                masses: &masses,
+                probability: kind == "sar",
+            };
+            let mut heatmap = SimulationHeatmap::default();
+            for (cell, smoothing) in [(0.01, 0.0), (0.005, 2.0)] {
+                let levels = if kind == "sar" {
+                    vec![0.5, 0.95]
+                } else {
+                    vec![0.01, 0.1]
+                };
+                let live = heatmap.geojson(&p, cell, smoothing, &levels);
+                let playback = heatmap.geojson(&saved, cell, smoothing, &levels);
+                assert_eq!(live, playback, "{kind}, cell={cell}, smoothing={smoothing}");
+            }
+        }
+    }
+}
+
 fn legacy(p: &Particles, cell: f64, smoothing: f64) -> EulerianGrid {
     let b = p.bounding_box_array();
     let mut lons = Vec::new();
