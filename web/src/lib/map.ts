@@ -23,7 +23,7 @@ let footprintsRequested = false;
 const cartoKey = "?key=cb1_2i6g_1_acb8c049139549a1b56e3610";
 const mapStyles = {
     dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json" + cartoKey,
-    voyager: "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json" + cartoKey,
+    light: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json" + cartoKey,
     satellite: {
         version: 8,
         glyphs: "https://fonts.openmaptiles.org/{fontstack}/{range}.pbf",
@@ -94,7 +94,18 @@ export function initMap() {
     });
     map.on("style.load", () => {
         // Keep geography subdued so trajectories and concentration remain prominent.
-        for (const layer of visualization.mapStyle === "dark" ? map.getStyle().layers : []) {
+        const layers = map.getStyle().layers;
+        const light = currentMapStyle === "light";
+        if (light) {
+            for (const layer of layers) {
+                if (layer.type === "background") {
+                    map.setPaintProperty(layer.id, "background-color", "#faf9f5");
+                } else if (layer.type === "fill" && layer.id === "water") {
+                    map.setPaintProperty(layer.id, "fill-color", "#b8d7e8");
+                }
+            }
+        }
+        for (const layer of currentMapStyle === "dark" ? layers : []) {
             const sourceLayer = layer["source-layer"] ?? "";
             if (layer.type === "background") {
                 map.setPaintProperty(layer.id, "background-color", "#2c3238");
@@ -111,18 +122,18 @@ export function initMap() {
                 map.setPaintProperty(layer.id, "text-halo-width", 1);
             }
         }
-        const beforeLayerId = map.getStyle().layers.find((layer: { type: string }) => layer.type === "symbol")?.id;
+        const beforeLayerId = layers.find((layer: { type: string }) => layer.type === "symbol")?.id;
         graticule = new GeoGrid({
             map,
             beforeLayerId,
             gridDensity: getGraticuleSpacing,
             formatLabels: value => formatGraticuleLabel(value, getGraticuleSpacing(map.getZoom())),
-            gridStyle: { color: visualization.mapStyle === "voyager" ? "rgba(48, 65, 80, 0.2)" : "rgba(147, 164, 179, 0.14)", width: 1 },
+            gridStyle: { color: light ? "rgba(48, 65, 80, 0.2)" : "rgba(147, 164, 179, 0.14)", width: 1 },
             labelStyle: {
-                color: visualization.mapStyle === "voyager" ? "#455565" : "#93a4b3",
+                color: light ? "#455565" : "#93a4b3",
                 fontSize: "11px",
                 fontFamily: "Segoe UI, sans-serif",
-                textShadow: visualization.mapStyle === "voyager" ? "0 1px 3px white" : "0 1px 3px black",
+                textShadow: light ? "0 1px 3px white" : "0 1px 3px black",
             },
         });
         // the style is already loaded so add the grid without waiting for another load event

@@ -38,6 +38,7 @@
     });
     $effect(() => {
         const appearance = {
+            mapStyle: visualization.mapStyle, particleColorMode: visualization.particleColorMode,
             particleColor: visualization.particleColor, strandedColor: visualization.strandedColor,
             particleRadius: visualization.particleRadius, particleOpacity: visualization.particleOpacity };
         untrack(() => updateParticleAppearance(appearance));

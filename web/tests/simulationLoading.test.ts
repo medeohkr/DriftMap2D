@@ -5,6 +5,7 @@ import test from "node:test";
 import { EngineWork } from "../src/lib/engineWork.ts";
 import { HeatmapCache } from "../src/lib/heatmap.ts";
 import { ParticleFrameCache } from "../src/lib/particleFrame.ts";
+import { activeParticleColor } from "../src/lib/displaySettings.ts";
 import { SimulationLoop } from "../src/lib/simulationLoop.ts";
 
 function deferred() {
@@ -229,7 +230,7 @@ test("a style reload after reset does not read particles from the old engine", (
         },
         config: { tracerType: "sar" }, timeline: { playbackMode: false }, simulation,
         visualization: { visualizationMode: "particles", probabilityLevels: [0.5, 0.95] },
-        paletteColors: () => ["blue", "white"], contourColorStops: () => [],
+        activeParticleColor, paletteColors: () => ["blue", "white"], contourColorStops: () => [],
         ParticleLayer, HeatmapCache, ParticleFrameCache, engineWork: new EngineWork(),
     }, ["initGridLayer"]);
     initGridLayer();

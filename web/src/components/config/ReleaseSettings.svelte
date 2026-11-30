@@ -47,7 +47,7 @@
             class="selector-primary"
             bind:value={releaseConfig.activeReleaseIndex}
         >
-            {#each releaseConfig.releases as release, index}
+            {#each releaseConfig.releases, index}
                 <option value={index}>Release {index + 1}</option>
             {/each}
         </select>

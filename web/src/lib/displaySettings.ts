@@ -1,10 +1,11 @@
 /** Serializable display preferences shared by storage, imports and the controls. */
 export const displayDefaults = {
-    mapStyle: "dark" as "dark" | "voyager" | "satellite",
+    mapStyle: "dark" as "dark" | "light" | "satellite",
     autoZoom: true,
     markerColor: "#364d7d",
     markerOpacity: 100,
     markerSize: 37,
+    particleColorMode: "auto" as "auto" | "custom",
     particleColor: "#ffffff",
     strandedColor: "#ff3b14",
     particleRadius: 1.5,
@@ -14,7 +15,7 @@ export const displayDefaults = {
     smoothLevel: 2,
     gridUpdateInterval: 10,
     heatmapOpacity: 100,
-    palette: "blue" as "blue" | "green" | "orange" | "purple",
+    palette: "orange" as "blue" | "green" | "orange" | "purple",
     colorScale: "logarithmic" as "linear" | "logarithmic",
     colorBands: 4,
     concentrationMax: 1,
@@ -26,6 +27,11 @@ export const displayDefaults = {
 export type DisplayPreferences = typeof displayDefaults;
 export const DISPLAY_STORAGE_KEY = "driftmap2d.display.v1";
 
+export function activeParticleColor(settings: Pick<DisplayPreferences, "mapStyle" | "particleColorMode" | "particleColor">): string {
+    if (settings.particleColorMode === "custom") return settings.particleColor;
+    return settings.mapStyle === "light" ? "#000000" : displayDefaults.particleColor;
+}
+
 export function readDisplayPreferences(value: unknown): DisplayPreferences {
     const result = { ...displayDefaults, probabilityLevels: [...displayDefaults.probabilityLevels] };
     if (!value || typeof value !== "object") return result;
@@ -34,9 +40,15 @@ export function readDisplayPreferences(value: unknown): DisplayPreferences {
         if (typeof input[key] === "boolean") result[key] = input[key];
     for (const key of ["particleColor", "strandedColor", "markerColor"] as const)
         if (typeof input[key] === "string" && /^#[\da-f]{6}$/i.test(input[key])) result[key] = input[key];
-    if (input.mapStyle === "light") result.mapStyle = "voyager";
+    if (input.particleColorMode === "auto" || input.particleColorMode === "custom") {
+        result.particleColorMode = input.particleColorMode;
+    } else if (result.particleColor.toLowerCase() !== displayDefaults.particleColor) {
+        // Older preferences saved the color alone, with white as the default.
+        result.particleColorMode = "custom";
+    }
+    if (input.mapStyle === "voyager") result.mapStyle = "light";
     if (typeof input.palette === "string" && input.palette.endsWith("-dark")) input.palette = input.palette.slice(0, -5);
-    const choices = { mapStyle: ["dark", "voyager", "satellite"], palette: ["blue", "green", "orange", "purple"],
+    const choices = { mapStyle: ["dark", "light", "satellite"], palette: ["blue", "green", "orange", "purple"],
         colorScale: ["linear", "logarithmic"] };
     for (const key of Object.keys(choices) as (keyof typeof choices)[])
         if (choices[key].includes(input[key] as string)) (result as any)[key] = input[key];

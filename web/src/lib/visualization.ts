@@ -1,4 +1,4 @@
-import { concentrationLevels, paletteColors, contourColorStops, type DisplayPreferences } from "./displaySettings";
+import { activeParticleColor, concentrationLevels, paletteColors, contourColorStops, type DisplayPreferences } from "./displaySettings";
 import { map } from "./map";
 import {
     config,
@@ -133,9 +133,9 @@ export function toggleHeatmapMode() {
         updateHeatmapVisualization();
 }
 
-export function updateParticleAppearance(settings: Pick<DisplayPreferences, "particleRadius" | "particleColor" | "strandedColor" | "particleOpacity"> = visualization) {
+export function updateParticleAppearance(settings: Pick<DisplayPreferences, "mapStyle" | "particleColorMode" | "particleRadius" | "particleColor" | "strandedColor" | "particleOpacity"> = visualization) {
     particleLayer.setRadius(settings.particleRadius);
-    particleLayer.setAppearance(settings.particleColor, settings.strandedColor, settings.particleOpacity);
+    particleLayer.setAppearance(activeParticleColor(settings), settings.strandedColor, settings.particleOpacity);
 }
 
 export function updateParticleVisualization() {

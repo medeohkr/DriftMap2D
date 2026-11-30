@@ -40,8 +40,10 @@ forcing coverage, and graticule. The particle layer retains its owned CPU
 positions while recreating GPU resources. The renderer unit test checks that
 appearance edits avoid position uploads and basemap reloads retain particles.
 
-Map choices are Dark (default), CARTO Voyager, and Esri World Imagery satellite.
-The old `light` preference migrates to Voyager. Heatmap palettes are Blue, Green,
+Map choices are Dark (default), Light (CARTO Positron with pale blue water), and Esri World Imagery satellite.
+The old `voyager` preference migrates to Light. Heatmap palettes are Blue, Green,
 Orange, and Purple, fading from white to the selected hue. Removed dark palette
-preferences migrate to the corresponding hue; Viridis/Inferno fall back to Blue.
+preferences migrate to the corresponding hue; Viridis/Inferno fall back to Orange.
+Orange is the default palette. Automatic active particle color is black on Light
+and white on Dark or Satellite. Custom colors are saved separately from that mode.
 Older concentration endpoints migrate to equivalent steps where possible.

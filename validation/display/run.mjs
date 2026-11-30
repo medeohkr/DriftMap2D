@@ -22,12 +22,12 @@ const entry = `
     try {
         flushSync();
         check([...document.querySelectorAll('section > details > summary')].map(node => node.textContent).join(',') === 'Map,Particles,Heatmap,Playback', 'four display accordions');
-        change(row('Map Style').querySelector('select'), 'voyager');
-        check(visualization.mapStyle === 'voyager', 'Voyager selection updates preference');
+        change(row('Map Style').querySelector('select'), 'light');
+        check(visualization.mapStyle === 'light', 'Light selection updates preference');
         change(row('Marker Opacity').querySelector('input'), '40');
         change(row('Marker Height').querySelector('input'), '52');
         check(window.markerAppearance.markerOpacity === 40 && window.markerAppearance.markerSize === 52, 'marker preferences reach the map without a reload');
-        check(window.mapStyles.at(-1) === 'voyager', 'minified App applies basemap changes immediately');
+        check(window.mapStyles.at(-1) === 'light', 'minified App applies basemap changes immediately');
         change(row('Map Style').querySelector('select'), 'satellite');
         check(window.mapStyles.at(-1) === 'satellite', 'satellite switches without reinitializing the map');
         change(row('Map Style').querySelector('select'), 'dark');
@@ -43,7 +43,8 @@ const entry = `
         check(document.querySelectorAll('.band-item').length === 7, 'band preview follows the number of color bands');
         check(row('Grid Size').closest('details').querySelector('summary').textContent === 'Advanced', 'rendering controls live under Advanced');
         check(row('Color Scale').closest('details').querySelector('summary').textContent === 'Heatmap', 'color controls remain directly visible');
-        document.querySelector('button[aria-label="Choose active color"]').click(); flushSync();
+        change(row('Active Color').querySelector('select'), 'custom');
+        document.querySelector('button[aria-label="Choose custom active color"]').click(); flushSync();
         check(document.querySelector('.picker input') !== null, 'color swatch opens the actual picker');
         document.querySelector('.picker input').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); flushSync();
         check(document.querySelector('.picker') !== null, 'clicking inside the picker keeps it open');

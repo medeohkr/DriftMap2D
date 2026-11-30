@@ -100,7 +100,7 @@
                     bind:value={visualization.mapStyle}
                 >
                     <option value="dark">Dark</option>
-                    <option value="voyager">Voyager</option>
+                    <option value="light">Light</option>
                     <option value="satellite">Satellite</option>
                 </select>
             </label>
@@ -136,10 +136,16 @@
     <details open class="floating-container">
         <summary>Particles</summary>
         <div class="box-container">
-            <ColorControl
-                label="Active Color"
-                bind:value={visualization.particleColor}
-            />
+            <label class="container-secondary">
+                <span>Active Color</span>
+                <select class="scheme-selector" bind:value={visualization.particleColorMode}>
+                    <option value="auto">Automatic</option>
+                    <option value="custom">Custom</option>
+                </select>
+            </label>
+            {#if visualization.particleColorMode === "custom"}
+                <ColorControl label="Custom Active Color" bind:value={visualization.particleColor} />
+            {/if}
             <ColorControl
                 label="Stranded Color"
                 bind:value={visualization.strandedColor}

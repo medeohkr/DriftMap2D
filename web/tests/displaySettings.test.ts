@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { displayDefaults, readDisplayPreferences, pickDisplayPreferences, concentrationLevels, paletteColors, contourColorStops } from "../src/lib/displaySettings.ts";
+import { activeParticleColor, displayDefaults, readDisplayPreferences, pickDisplayPreferences, concentrationLevels, paletteColors, contourColorStops } from "../src/lib/displaySettings.ts";
 
 test("old scenarios gain defaults and malformed preferences cannot reach the renderer", () => {
     const old = readDisplayPreferences({ particleRadius: 3, gridSize: 0.02, autoZoom: false });
@@ -31,15 +31,27 @@ test("linear and logarithmic bands use equal differences and ratios with positiv
 });
 
 test("storage and scenario preferences round trip without engine or transient UI state", () => {
-    const state = { ...displayDefaults, mapStyle: "voyager" as const, particleColor: "#22d3ee", colorBands: 7,
+    const state = { ...displayDefaults, mapStyle: "light" as const, particleColorMode: "custom" as const, particleColor: "#22d3ee", colorBands: 7,
         probabilityLevels: [0.9, 0.25, 0.5], currentMarker: { element: "not serializable" }, lastGridUpdate: 123 };
     const serialized = JSON.stringify(pickDisplayPreferences(state));
     assert.ok(!serialized.includes("currentMarker") && !serialized.includes("lastGridUpdate"));
     const restored = readDisplayPreferences(JSON.parse(serialized));
-    assert.equal(restored.mapStyle, "voyager");
+    assert.equal(restored.mapStyle, "light");
     assert.equal(restored.particleColor, "#22d3ee");
+    assert.equal(activeParticleColor(restored), "#22d3ee");
     assert.equal(restored.colorBands, 7);
     assert.deepEqual(restored.probabilityLevels, [0.25, 0.5, 0.9]);
+});
+
+test("automatic colors follow the basemap and saved palette choices survive", () => {
+    assert.equal(displayDefaults.palette, "orange");
+    const light = readDisplayPreferences({ mapStyle: "light", particleColor: "#ffffff", palette: "blue" });
+    assert.equal(light.palette, "blue");
+    assert.equal(activeParticleColor(light), "#000000");
+    assert.equal(activeParticleColor({ ...light, mapStyle: "satellite" }), "#ffffff");
+    assert.equal(activeParticleColor(displayDefaults), "#ffffff");
+    assert.equal(activeParticleColor(readDisplayPreferences({ ...light, particleColorMode: "custom" })), "#ffffff");
+    assert.equal(activeParticleColor(readDisplayPreferences({ mapStyle: "light", particleColor: "#22d3ee" })), "#22d3ee");
 });
 
 test("all palettes produce the requested number of valid colors", () => {
@@ -54,8 +66,8 @@ test("all palettes produce the requested number of valid colors", () => {
 });
 
 test("removed palettes migrate and old range endpoints convert to steps", () => {
-    assert.equal(readDisplayPreferences({ mapStyle: "light" }).mapStyle, "voyager");
-    assert.equal(readDisplayPreferences({ palette: "viridis" }).palette, "blue");
+    assert.equal(readDisplayPreferences({ mapStyle: "voyager" }).mapStyle, "light");
+    assert.equal(readDisplayPreferences({ palette: "viridis" }).palette, "orange");
     assert.equal(readDisplayPreferences({ palette: "green-dark" }).palette, "green");
     const migrated = readDisplayPreferences({ concentrationMin: 1, concentrationMax: 1000, colorBands: 4 });
     assert.equal(migrated.linearStep, 333);

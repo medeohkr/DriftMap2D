@@ -14,15 +14,15 @@ test("basemap switching skips GeoGrid.remove when the default-off grid has no DO
     const context = {
         map: { getLayer: () => undefined, setStyle: (style: unknown) => styles.push(style) },
         particleLayer: { id: "particles" },
-        currentMapStyle: "dark", visualization: { mapStyle: "voyager" },
-        mapStyles: { dark: "dark", voyager: "voyager", satellite: "satellite" },
+        currentMapStyle: "dark", visualization: { mapStyle: "light" },
+        mapStyles: { dark: "dark", light: "light", satellite: "satellite" },
         graticuleAdded: false,
         graticule: { remove() { removals++; throw new Error("NotFoundError: grid DOM node was never attached"); } },
     };
     runInNewContext(switching.replace("export function", "function") + "\nupdateMapStyle();", context);
-    assert.deepEqual(styles, ["voyager"]);
+    assert.deepEqual(styles, ["light"]);
     assert.equal(removals, 0);
-    assert.equal(context.currentMapStyle, "voyager");
+    assert.equal(context.currentMapStyle, "light");
     assert.equal(context.graticule, undefined);
 });
 
