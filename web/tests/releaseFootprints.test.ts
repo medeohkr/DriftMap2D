@@ -73,7 +73,7 @@ test("labels retain release numbers and exact centers when an earlier footprint 
     assert.deepEqual(labels[0].geometry.coordinates, [release.lon, release.lat]);
     renderReleaseFootprints(map as any, [{ ...release, lon: -125, lat: 48.4 }]);
     const updated = map.sources.get("release-footprints")!.data.features.find((feature: any) => feature.geometry.type === "Point");
-    assert.equal(updated.properties.label, "Release 1");
+    assert.equal(updated.properties.label, "Initial Release");
     assert.deepEqual(updated.geometry.coordinates, [-125, 48.4]);
 });
 

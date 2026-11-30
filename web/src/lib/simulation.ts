@@ -105,22 +105,14 @@ let startInFlight = false;
 let simulationStartedAt = 0;
 
 export async function startSimulation(): Promise<boolean> {
-    if (startInFlight || engineWork.busy) {
-        showToast("Please wait... The simulation is loading");
-        return false;
-    }
-    if (simulation.simulationRunning) return false;
+    if (simulation.simulationRunning || startInFlight || engineWork.busy) return false;
 
     startInFlight = true;
     const version = ++simulation.simulationVersion;
     let activated = false;
     let started = false;
     try {
-        if (!await validateSimulationStart()) return false;
-        if (engineWork.busy) {
-            showToast("Please wait... The simulation is loading");
-            return false;
-        }
+        if (!await validateSimulationStart() || engineWork.busy) return false;
         simulationStartedAt = performance.now();
         createProteus();
         simulation.simulationActive = true;
@@ -178,13 +170,11 @@ export async function resetSimulation() {
     timeline.playbackMode = false;
     updateReleaseFootprints(false);
 
-    if (map) {
-        map.getSource("concentration").setData({
-            type: "FeatureCollection",
-            features: [],
-        });
-        particleLayer.clear();
-    }
+    particleLayer.clear();
+    map?.getSource("concentration")?.setData({
+        type: "FeatureCollection",
+        features: [],
+    });
 }
 
 export function updateStats() {

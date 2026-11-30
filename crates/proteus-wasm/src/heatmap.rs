@@ -90,6 +90,10 @@ impl EulerianGrid {
             self.nx = (((lon_max - lon_min) / cell_size).ceil() as usize).max(2);
             self.ny = (((lat_max - lat_min) / cell_size).ceil() as usize).max(2);
         }
+        self.clear_cells();
+    }
+
+    fn clear_cells(&mut self) {
         self.grid.resize(self.nx * self.ny, 0.0);
         self.grid.fill(0.0);
     }
@@ -178,8 +182,10 @@ impl EulerianGrid {
     }
 
     pub fn normalize_probability(&mut self) {
-        let total = self.total_mass();
+        self.normalize_probability_by(self.total_mass());
+    }
 
+    fn normalize_probability_by(&mut self, total: f32) {
         if total <= EPSILON || !total.is_finite() {
             return;
         }
@@ -203,12 +209,11 @@ impl EulerianGrid {
             .filter(|value| value.is_finite() && *value > 0.0)
             .collect();
 
-        if values.is_empty() {
-            return None;
-        }
-
         values.sort_by(|a, b| b.partial_cmp(a).unwrap_or(std::cmp::Ordering::Equal));
+        Self::hdr_threshold_from_sorted(&values, target_probability)
+    }
 
+    fn hdr_threshold_from_sorted(values: &[f32], target_probability: f32) -> Option<f32> {
         let total: f32 = values.iter().sum();
 
         if total <= EPSILON || !total.is_finite() {

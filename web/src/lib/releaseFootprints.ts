@@ -12,7 +12,7 @@ interface ReleaseFootprint {
 type FootprintProperties = { color: string; label: string; center: [number, number] };
 type Footprints = FeatureCollection<Polygon, FootprintProperties>;
 const sourceId = "release-footprints";
-const outlineColor = "#ffe066";
+export const releaseLabelColor = "#ffe066";
 const states = new WeakMap<Map, { data: Footprints; sync: () => void }>();
 
 export function createReleaseFootprints(releases: readonly ReleaseFootprint[]): Footprints {
@@ -26,7 +26,11 @@ export function createReleaseFootprints(releases: readonly ReleaseFootprint[]): 
             return [circle<FootprintProperties>([release.lon, release.lat], release.radius, {
                 units: "meters",
                 steps: 64,
-                properties: { color: release.color, label: `Release ${index + 1}`, center: [release.lon, release.lat] },
+                properties: {
+                    color: release.color,
+                    label: releases.length === 1 ? "Initial Release" : `Release ${index + 1}`,
+                    center: [release.lon, release.lat],
+                },
             })];
         }),
     };
@@ -86,7 +90,7 @@ function syncReleaseFootprints(target: Map) {
     target.addLayer({
         id: "release-footprints-outline", type: "line", source: sourceId,
         filter: ["==", ["geometry-type"], "Polygon"],
-        paint: { "line-color": outlineColor, "line-opacity": 1, "line-width": 1.5 },
+        paint: { "line-color": releaseLabelColor, "line-opacity": 1, "line-width": 1.5 },
     });
     target.addLayer({
         id: "release-footprints-labels", type: "symbol", source: sourceId,
@@ -102,7 +106,7 @@ function syncReleaseFootprints(target: Map) {
             "text-ignore-placement": false,
         },
         paint: {
-            "text-color": outlineColor,
+            "text-color": releaseLabelColor,
             "text-halo-color": "#151e26",
             "text-halo-width": 2,
         },

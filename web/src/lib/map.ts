@@ -9,8 +9,9 @@ import { mapUi } from "./stores/mapUi.svelte";
 import { preload_forcing, cancel_marker_preloads } from "../pkg/proteus_wasm";
 import { getReleasePositions, normalizeLongitude, getReleaseBounds, renderForcingCoverage } from "./utils";
 import { getGraticuleSpacing, formatGraticuleLabel, hideOverlappingGraticuleLabels } from "./utils";
-import { renderReleaseFootprints } from "./releaseFootprints";
+import { releaseLabelColor, renderReleaseFootprints } from "./releaseFootprints";
 import { engineWork } from "./engineWork";
+import { particleLayer } from "./visualization";
 
 
 
@@ -43,6 +44,8 @@ export function updateMapStyle(style = visualization.mapStyle) {
     graticuleAdded = false;
     graticule = undefined;
     currentMapStyle = style;
+    // Replacing the whole style can skip custom layer teardown.
+    if (map.getLayer(particleLayer.id)) map.removeLayer(particleLayer.id);
     map.setStyle(mapStyles[style], { diff: false });
 }
 
@@ -212,6 +215,14 @@ export async function updateMarker(preload = true, appearance: { markerColor: st
         element.setAttribute("aria-label", `Edit release ${index + 1}`);
         element.setAttribute("aria-pressed", String(active));
         element.tabIndex = 0;
+        if (releaseConfig.releases.length > 1) {
+            const label = document.createElement("span");
+            label.className = "release-marker-label";
+            label.textContent = `Release ${index + 1}`;
+            label.style.color = releaseLabelColor;
+            label.setAttribute("aria-hidden", "true");
+            element.appendChild(label);
+        }
         const select = () => {
             if (!simulation.simulationActive) {
                 releaseConfig.activeReleaseIndex = index;

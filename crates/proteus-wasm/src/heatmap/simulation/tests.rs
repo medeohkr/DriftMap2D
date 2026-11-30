@@ -120,7 +120,7 @@ fn legacy_smooth(grid: &mut EulerianGrid) {
 
 fn compare(p: &Particles, actual: &mut SimulationHeatmap, cell: f64, smoothing: f64) {
     let expected = legacy(p, cell, smoothing);
-    actual.rebuild(p, cell, smoothing);
+    actual.rebuild(p, cell, smoothing, true);
     assert_eq!(
         (
             actual.grid.nx,
@@ -182,7 +182,7 @@ fn wrapping_empty_and_degenerate_clouds_match_the_previous_pipeline() {
 fn grid_and_smoothing_storage_survive_moving_and_shrinking_clouds() {
     let mut p = particles("generic");
     let mut direct = SimulationHeatmap::default();
-    direct.rebuild(&p, 0.001, 2.0);
+    direct.rebuild(&p, 0.001, 2.0, true);
     let pointers = [direct.grid.grid.as_ptr(), direct.grid.smoothed.as_ptr()];
     compare(&p, &mut direct, 0.001, 2.0);
     assert_eq!(
@@ -204,4 +204,142 @@ fn grid_and_smoothing_storage_survive_moving_and_shrinking_clouds() {
         pointers,
         [direct.grid.grid.as_ptr(), direct.grid.smoothed.as_ptr()]
     );
+}
+
+#[test]
+fn distant_clouds_preserve_smoothed_cells_and_contour_geometry() {
+    let mut p = particles("generic");
+    p.lons[2..4].fill(15.0);
+    p.lats[2..4].fill(65.0);
+    let mut heatmap = SimulationHeatmap::default();
+    let levels = [0.002, 0.01, 0.05];
+    let split_json = heatmap.geojson(&p, 0.01, 2.0, &levels);
+    assert_eq!(heatmap.regions.len(), 2);
+    let regional_cells: usize = heatmap.regions.iter().map(|grid| grid.grid.len()).sum();
+    let dense = legacy(&p, 0.01, 2.0);
+    assert!(dense.grid.len() > 500_000);
+    assert!(regional_cells < 200);
+    for region in &heatmap.regions {
+        let x = ((region.lon_min - dense.lon_min) / dense.cell_size).round() as usize;
+        let y = ((region.lat_min - dense.lat_min) / dense.cell_size).round() as usize;
+        for row in 0..region.ny {
+            let start = dense.grid_index(x, y + row);
+            assert_eq!(
+                &region.grid[row * region.nx..(row + 1) * region.nx],
+                &dense.grid[start..start + region.nx]
+            );
+        }
+    }
+    let vertices = |json: &str| {
+        let data: serde_json::Value = serde_json::from_str(json).unwrap();
+        data["features"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|feature| {
+                let mut points: Vec<_> = feature["geometry"]["coordinates"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .flat_map(|polygon| polygon.as_array().unwrap())
+                    .flat_map(|ring| {
+                        ring.as_array()
+                            .unwrap()
+                            .iter()
+                            .take(ring.as_array().unwrap().len() - 1)
+                    })
+                    .map(|point| {
+                        let round =
+                            |axis: usize| (point[axis].as_f64().unwrap() * 1e9).round() as i64;
+                        (round(0), round(1))
+                    })
+                    .collect();
+                points.sort_unstable();
+                points
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        vertices(&split_json),
+        vertices(&dense.to_contour_geojson(&levels))
+    );
+}
+
+#[test]
+fn probability_coverage_ranks_cells_across_regions() {
+    let mut p = particles("sar");
+    p.lons[..4].copy_from_slice(&[5.0, 5.0, 5.0, 15.0]);
+    p.lats[..4].copy_from_slice(&[60.0, 60.0, 60.0, 65.0]);
+    let mut heatmap = SimulationHeatmap::default();
+    let output = heatmap.geojson(&p, 0.01, 1.0, &[0.5, 0.95, 1.0]);
+    assert_eq!(heatmap.regions.len(), 2);
+    assert_eq!(
+        heatmap
+            .regions
+            .iter()
+            .map(EulerianGrid::total_mass)
+            .sum::<f32>(),
+        1.0
+    );
+    let json: serde_json::Value = serde_json::from_str(&output).unwrap();
+    let features = json["features"].as_array().unwrap();
+    assert_eq!(features.len(), 3);
+    assert_eq!(
+        features[0]["geometry"]["coordinates"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
+    assert_eq!(
+        features[1]["geometry"]["coordinates"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
+    assert_eq!(
+        features[2]["geometry"]["coordinates"]
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
+}
+
+#[test]
+fn antimeridian_neighbors_stay_together_when_a_distant_cloud_splits_off() {
+    let mut p = particles("generic");
+    p.lons[..4].copy_from_slice(&[179.99, -179.99, 160.0, 160.01]);
+    p.lats[..4].copy_from_slice(&[60.0, 60.0, 65.0, 65.0]);
+    let mut heatmap = SimulationHeatmap::default();
+    heatmap.rebuild(&p, 0.01, 2.0, true);
+    assert_eq!(heatmap.regions.len(), 2);
+    assert!(heatmap.regions.iter().all(|grid| grid.nx < 20));
+    for grid in &heatmap.regions {
+        assert_eq!(grid.total_mass(), 0.5);
+    }
+
+    p.lons[2..4].copy_from_slice(&[179.98, -179.98]);
+    p.lats[2..4].fill(60.0);
+    heatmap.rebuild(&p, 0.01, 2.0, true);
+    assert!(heatmap.regions.is_empty());
+    assert_eq!(heatmap.grid.total_mass(), 1.0);
+}
+
+#[test]
+fn sparse_diagonal_without_a_safe_gap_keeps_one_grid() {
+    let tracer = TracerKind::Generic(GenericTracer::new(
+        r#"{"wind_factor":0.02,"wind_deflection":0}"#,
+        0.25,
+    ));
+    let mut p = Particles::new(600, tracer);
+    for i in 0..600 {
+        let x = i as f32 * 0.01;
+        p.add_particle(x, x);
+    }
+    let mut heatmap = SimulationHeatmap::default();
+    heatmap.rebuild(&p, 0.01, 0.0, true);
+    assert!(heatmap.regions.is_empty());
+    assert!(heatmap.grid.grid.len() > MIN_SPLIT_CELLS);
 }

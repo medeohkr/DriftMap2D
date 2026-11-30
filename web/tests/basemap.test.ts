@@ -12,7 +12,8 @@ test("basemap switching skips GeoGrid.remove when the default-off grid has no DO
     const styles: unknown[] = [];
     let removals = 0;
     const context = {
-        map: { setStyle: (style: unknown) => styles.push(style) },
+        map: { getLayer: () => undefined, setStyle: (style: unknown) => styles.push(style) },
+        particleLayer: { id: "particles" },
         currentMapStyle: "dark", visualization: { mapStyle: "voyager" },
         mapStyles: { dark: "dark", voyager: "voyager", satellite: "satellite" },
         graticuleAdded: false,
@@ -25,17 +26,22 @@ test("basemap switching skips GeoGrid.remove when the default-off grid has no DO
     assert.equal(context.graticule, undefined);
 });
 
-test("basemap switching removes an attached grid once and skips unchanged styles", () => {
+test("basemap switching removes attached overlays before replacing the style", () => {
     let removals = 0;
-    const styles: unknown[] = [];
+    const operations: string[] = [];
     const context = {
-        map: { setStyle: (style: unknown) => styles.push(style) },
+        map: {
+            getLayer: (id: string) => id === "particles",
+            removeLayer: (id: string) => operations.push(`remove ${id}`),
+            setStyle: (style: string) => operations.push(`style ${style}`),
+        },
+        particleLayer: { id: "particles" },
         currentMapStyle: "dark", visualization: { mapStyle: "satellite" },
         mapStyles: { satellite: "satellite" }, graticuleAdded: true,
         graticule: { remove() { removals++; } },
     };
     runInNewContext(switching.replace("export function", "function") + "\nupdateMapStyle(); updateMapStyle();", context);
-    assert.deepEqual(styles, ["satellite"]);
+    assert.deepEqual(operations, ["remove particles", "style satellite"]);
     assert.equal(removals, 1);
     assert.equal(context.graticuleAdded, false);
 });

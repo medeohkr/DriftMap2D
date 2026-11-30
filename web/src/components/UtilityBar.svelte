@@ -12,7 +12,6 @@
     } from "$lib/stores/index.svelte";
     import {
         dateOffset,
-        resetReleaseColors,
         DEFAULT_SIMULATION_DAYS,
     } from "$lib/utils";
     let fileInput = $state<HTMLInputElement | undefined>(undefined);
@@ -60,7 +59,6 @@
             },
         ]),
             (releaseConfig.activeReleaseIndex = 0);
-        resetReleaseColors();
 
         genericOverrides.windFactor = 2.0;
         genericOverrides.windDeflection = 0.0;
@@ -107,10 +105,12 @@
         background-color: transparent;
         border: var(--border-sm) solid var(--border-color);
         border-radius: var(--border-md);
-        cursor: pointer;
         transition: opacity var(--transition-fast);
     }
 
+    .btn-tertiary:enabled {
+        cursor: pointer;
+    }
     .btn-tertiary:hover:enabled {
         background: var(--bg-hover);
     }

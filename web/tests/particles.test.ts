@@ -133,6 +133,30 @@ test("hidden updates coalesce and reset removes all particle draws", () => {
     assert.equal(calls.draws, draws);
 });
 
+test("reattaching after a style replacement allocates fresh buffers for playback and new runs", () => {
+    const { gl, map, calls } = environment();
+    const layer = new ParticleLayer();
+    const empty = new Float32Array();
+    layer.onAdd(map, gl);
+    layer.setPositions(new Float32Array([0, 0, 1, 1]), empty);
+    layer.render(gl, input);
+
+    // Whole-style replacement can attach the layer without calling onRemove.
+    layer.onAdd(map, gl);
+    const allocations = calls.allocations;
+    const instances = calls.instances;
+    layer.render(gl, input);
+    assert.equal(calls.allocations, allocations + 1);
+    assert.equal(calls.instances, instances + 4);
+
+    layer.clear();
+    layer.render(gl, input);
+    assert.equal(calls.instances, instances + 4);
+    layer.setPositions(new Float32Array([2, 2]), empty);
+    layer.render(gl, input);
+    assert.equal(calls.instances, instances + 6);
+});
+
 test("context recovery reuploads particles and removal releases resources and listeners", () => {
     const { gl, map, calls, listeners } = environment();
     const layer = new ParticleLayer();

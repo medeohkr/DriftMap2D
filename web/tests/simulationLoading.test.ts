@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 import test from "node:test";
 import { EngineWork } from "../src/lib/engineWork.ts";
+import { HeatmapCache } from "../src/lib/heatmap.ts";
+import { ParticleFrameCache } from "../src/lib/particleFrame.ts";
 import { SimulationLoop } from "../src/lib/simulationLoop.ts";
 
 function deferred() {
@@ -24,7 +26,6 @@ function loadFunctions(path: string, dependencies: Record<string, unknown>, expo
 function fixture() {
     const engineWork = new EngineWork();
     const step = deferred();
-    const toasts: string[] = [];
     let constructions = 0;
     let landReads = 0;
     class Proteus {
@@ -47,7 +48,7 @@ function fixture() {
     const visualization = { particleRadius: 1.5, visualizationMode: "particles", snapshotInterval: 1 };
     const timeline = { playbackMode: false };
     const noop = () => {};
-    const showToast = (message: string) => toasts.push(message);
+    const showToast = () => {};
     const network = { load: async () => ({}) };
     const { validateSimulationStart } = loadFunctions("../src/lib/validation.ts", {
         simulation, config, releaseConfig, engineWork, showToast,
@@ -66,7 +67,7 @@ function fixture() {
         startDateTime: () => "", releasesToJson: () => "[]", getTracerJson: () => "{}",
         getCentroidPosition: () => null,
     }, ["startSimulation", "resetSimulation", "simulationStep"]);
-    return { ...api, simulation, engineWork, step, toasts, network,
+    return { ...api, simulation, engineWork, step, network,
         get constructions() { return constructions; }, get landReads() { return landReads; } };
 }
 
@@ -78,7 +79,6 @@ test("reset during an old tile-loading step keeps startup blocked until the borr
     await app.resetSimulation();
     assert.equal(app.simulation.stepInFlight, true);
     assert.equal(await app.startSimulation(), false);
-    assert.equal(app.toasts.at(-1), "Please wait... The simulation is loading");
     assert.equal(app.simulation.proteus, oldEngine);
     assert.equal(app.landReads, 1);
     app.step.resolve();
@@ -90,13 +90,12 @@ test("reset during an old tile-loading step keeps startup blocked until the borr
     await app.resetSimulation();
 });
 
-test("landmask loading shows the loading toast without reading or replacing the engine", async () => {
+test("landmask loading blocks startup without reading or replacing the engine", async () => {
     const app = fixture();
     const gate = deferred();
     const loading = app.engineWork.run(app.simulation.proteus, () => gate.promise);
     const before = app.constructions;
     assert.equal(await app.startSimulation(), false);
-    assert.equal(app.toasts.at(-1), "Please wait... The simulation is loading");
     assert.equal(app.constructions, before);
     assert.equal(app.landReads, 0);
     gate.resolve();
@@ -113,7 +112,6 @@ test("a preload starting during network validation is caught before is_on_land",
     network.resolve();
     assert.equal(await starting, false);
     assert.equal(app.landReads, 0);
-    assert.equal(app.toasts.at(-1), "Please wait... The simulation is loading");
     tiles.resolve();
     await loading;
 });
@@ -195,4 +193,52 @@ test("validation after reset reloads the current landmask even while cancellatio
     await pending;
     await validating;
     assert.deepEqual(calls, [[-125, 48]]);
+});
+
+test("a style reload after reset does not read particles from the old engine", () => {
+    let styleLoaded: () => void = () => {};
+    let engineReads = 0;
+    const drawn: number[][] = [];
+    const noop = () => {};
+    const simulation = {
+        simulationActive: false,
+        proteus: {
+            current_day: () => 0,
+            get_particle_frame() {
+                engineReads++;
+                return {
+                    activePositions: new Float32Array([10, 20]),
+                    strandedPositions: new Float32Array(),
+                    boundingBox: new Float32Array(),
+                    summary: new Float64Array(5),
+                };
+            },
+        },
+    };
+    class ParticleLayer {
+        setRadius = noop;
+        setAppearance = noop;
+        setVisible = noop;
+        setPositions(positions: Float32Array) { drawn.push([...positions]); }
+    }
+    const { initGridLayer } = loadFunctions("../src/lib/visualization.ts", {
+        map: {
+            on: (_event: string, callback: () => void) => { styleLoaded = callback; },
+            getSource: () => undefined, getLayer: () => true,
+            addSource: noop, addLayer: noop, setPaintProperty: noop, setLayoutProperty: noop,
+        },
+        config: { tracerType: "sar" }, timeline: { playbackMode: false }, simulation,
+        visualization: { visualizationMode: "particles", probabilityLevels: [0.5, 0.95] },
+        paletteColors: () => ["blue", "white"], contourColorStops: () => [],
+        ParticleLayer, HeatmapCache, ParticleFrameCache, engineWork: new EngineWork(),
+    }, ["initGridLayer"]);
+    initGridLayer();
+    styleLoaded();
+    assert.equal(engineReads, 0);
+    assert.deepEqual(drawn, []);
+
+    simulation.simulationActive = true;
+    styleLoaded();
+    assert.equal(engineReads, 1);
+    assert.deepEqual(drawn, [[10, 20]]);
 });

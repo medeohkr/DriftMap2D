@@ -26,12 +26,11 @@ export async function validateSimulationStart(): Promise<boolean> {
         showToast("forcing selection changed, please start again");
         return false;
     }
-    if (!simulation.proteus || engineWork.busy) {
-        showToast("Please wait... The simulation is loading");
-        return false;
-    }
+
+    const engine = simulation.proteus;
+    if (!engine || engineWork.busy) return false;
     const onLand = releaseConfig.releases.filter(release =>
-        simulation.proteus!.is_on_land(release.lon, release.lat));
+        engine.is_on_land(release.lon, release.lat));
     if (onLand.length) {
         showToast(releaseMessage(onLand, "on land"));
         return false;

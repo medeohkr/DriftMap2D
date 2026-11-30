@@ -247,6 +247,16 @@ details[open] > summary {
 .maplibregl-ctrl-bottom-right {
     left: var(--map-controls-left, var(--width-sidebar));
 }
+.release-marker-label {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + var(--spacing-xxs));
+    transform: translateY(-50%);
+    font: var(--font-size-xs) var(--font-family);
+    text-shadow: 0 0 2px #151e26, 0 1px 2px #151e26;
+    white-space: nowrap;
+    pointer-events: none;
+}
 .maplibregl-ctrl-bottom-right > .map-display-control {
     width: 100%;
     margin: 0;

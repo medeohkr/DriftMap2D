@@ -301,6 +301,8 @@ export class ParticleLayer {
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
         for (const batch of this.batches) {
             batch.buffer = gl.createBuffer();
+            // A new buffer has no storage, even when the CPU positions are retained.
+            batch.capacity = 0;
             batch.vao = gl.createVertexArray();
             gl.bindVertexArray(batch.vao);
             gl.bindBuffer(gl.ARRAY_BUFFER, this.corners);

@@ -1,22 +1,34 @@
 //! simulation.rs bins engine particles directly into reusable heatmap storage
 
-use super::EulerianGrid;
+mod split;
+
+use super::{contours, EulerianGrid, OCCUPIED_THRESHOLD_FACTOR};
 use proteus_core::{basemodel::Particles, tracers::TracerKind};
+use split::{Lattice, Sample, MIN_SPLIT_CELLS};
+use std::collections::HashSet;
 
 pub(crate) struct SimulationHeatmap {
     grid: EulerianGrid,
+    regions: Vec<EulerianGrid>,
 }
 
 impl Default for SimulationHeatmap {
     fn default() -> Self {
         Self {
             grid: EulerianGrid::new(0.0, 0.0, 0.0, 0.0, 1.0),
+            regions: Vec::new(),
         }
     }
 }
 
 impl SimulationHeatmap {
-    fn rebuild(&mut self, particles: &Particles, cell_size: f64, smoothing: f64) {
+    fn rebuild(
+        &mut self,
+        particles: &Particles,
+        cell_size: f64,
+        smoothing: f64,
+        allow_split: bool,
+    ) {
         // use the same float32 bounds and double-precision longitude shift as the previous bridge
         let (mut lon_min, mut lon_max, mut lat_min, mut lat_max) =
             (f32::MAX, f32::MIN, f32::MAX, f32::MIN);
@@ -46,32 +58,80 @@ impl SimulationHeatmap {
             (lon_min as f64, lon_max as f64)
         };
         let padding = cell_size * (smoothing + 1.0);
-        self.grid.reset(
-            left - padding,
-            right + padding,
-            lat_min as f64 - padding,
-            lat_max as f64 + padding,
-            cell_size,
-        );
-        for i in 0..particles.len {
-            if particles.stranded[i] {
-                continue;
+        let origin = [left - padding, lat_min as f64 - padding];
+        let end = [right + padding, lat_max as f64 + padding];
+        let passes = smoothing as usize;
+        let sar = matches!(&particles.tracer, TracerKind::Leeway(_));
+        if allow_split
+            && cell_size.is_finite()
+            && cell_size > 0.0
+            && (0..2).all(|axis| {
+                origin[axis].is_finite() && end[axis].is_finite() && origin[axis] < end[axis]
+            })
+        {
+            let size = std::array::from_fn(|axis| {
+                (((end[axis] - origin[axis]) / cell_size).ceil() as usize).max(2)
+            });
+            let cells = size[0].saturating_mul(size[1]);
+            if cells >= MIN_SPLIT_CELLS {
+                let lattice = Lattice {
+                    origin,
+                    size,
+                    cell_size,
+                    padding: passes.saturating_add(1),
+                };
+                let mut samples = Vec::new();
+                let mut occupied = HashSet::new();
+                for (particle, position, weight) in particle_weights(particles, shift) {
+                    if !weight.is_finite()
+                        || weight <= 0.0
+                        || !position.iter().all(|value| value.is_finite())
+                    {
+                        continue;
+                    }
+                    let offsets = std::array::from_fn::<_, 2, _>(|axis| {
+                        (position[axis] - origin[axis]) / cell_size
+                    });
+                    if (0..2).any(|axis| offsets[axis] < 0.0 || offsets[axis] >= size[axis] as f64)
+                    {
+                        continue;
+                    }
+                    let cell = offsets.map(|offset| offset.floor() as usize);
+                    occupied.insert(cell);
+                    samples.push(Sample {
+                        cell,
+                        particle,
+                        weight,
+                    });
+                }
+                if occupied.len() <= cells / 10
+                    && split::build(&mut samples, lattice, &mut self.regions)
+                {
+                    for grid in &mut self.regions {
+                        for _ in 0..passes {
+                            grid.smooth();
+                        }
+                    }
+                    if sar {
+                        let total = self.regions.iter().map(EulerianGrid::total_mass).sum();
+                        for grid in &mut self.regions {
+                            grid.normalize_probability_by(total);
+                        }
+                    }
+                    return;
+                }
             }
-            let mass = match &particles.tracer {
-                TracerKind::Generic(tracer) => tracer.data.mass_per_particle,
-                TracerKind::Oil(tracer) => tracer.data.total_mass[i],
-                TracerKind::Leeway(_) => 1.0,
-            };
-            let mut lon = particles.lons[i] as f64;
-            if shift && lon < 0.0 {
-                lon += 360.0;
-            }
-            self.grid.add_particle(lon, particles.lats[i] as f64, mass);
         }
-        for _ in 0..smoothing as usize {
+        self.regions.clear();
+        self.grid
+            .reset(origin[0], end[0], origin[1], end[1], cell_size);
+        for (_, [lon, lat], weight) in particle_weights(particles, shift) {
+            self.grid.add_particle(lon, lat, weight);
+        }
+        for _ in 0..passes {
             self.grid.smooth();
         }
-        if matches!(&particles.tracer, TracerKind::Leeway(_)) {
+        if sar {
             self.grid.normalize_probability();
         }
     }
@@ -83,13 +143,88 @@ impl SimulationHeatmap {
         smoothing: f64,
         levels: &[f32],
     ) -> String {
-        self.rebuild(particles, cell_size, smoothing);
-        if matches!(&particles.tracer, TracerKind::Leeway(_)) {
+        let sar = matches!(&particles.tracer, TracerKind::Leeway(_));
+        // A nonpositive concentration threshold can include the empty cells themselves.
+        self.rebuild(
+            particles,
+            cell_size,
+            smoothing,
+            sar || levels.iter().all(|&level| level > 0.0),
+        );
+        if !self.regions.is_empty() {
+            self.regional_geojson(levels, sar)
+        } else if sar {
             self.grid.to_probability_contour_geojson(levels)
         } else {
             self.grid.to_contour_geojson(levels)
         }
     }
+
+    fn regional_geojson(&self, levels: &[f32], sar: bool) -> String {
+        let mut thresholds: Vec<(f32, f32)> = if sar {
+            let mut values: Vec<_> = self
+                .regions
+                .iter()
+                .flat_map(|grid| grid.grid.iter().copied())
+                .filter(|value| value.is_finite() && *value > 0.0)
+                .collect();
+            values.sort_unstable_by(|a, b| b.total_cmp(a));
+            levels
+                .iter()
+                .filter_map(|&level| {
+                    let threshold = if level >= 0.999_999 {
+                        values
+                            .first()
+                            .filter(|&&maximum| maximum > super::EPSILON)
+                            .map(|maximum| maximum * OCCUPIED_THRESHOLD_FACTOR)
+                    } else {
+                        EulerianGrid::hdr_threshold_from_sorted(&values, level)
+                    };
+                    threshold.map(|threshold| (level, threshold))
+                })
+                .collect()
+        } else {
+            levels
+                .iter()
+                .copied()
+                .filter(|value| value.is_finite())
+                .map(|value| (value, value))
+                .collect()
+        };
+        if sar {
+            thresholds.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));
+        }
+        let features: Vec<_> = thresholds
+            .into_iter()
+            .filter_map(|(level, threshold)| {
+                let rings: Vec<_> = self
+                    .regions
+                    .iter()
+                    .flat_map(|grid| grid.marching_squares(threshold))
+                    .collect();
+                (!rings.is_empty()).then(|| contours::feature(rings, level))
+            })
+            .collect();
+        serde_json::json!({ "type": "FeatureCollection", "features": features }).to_string()
+    }
+}
+
+fn particle_weights(
+    particles: &Particles,
+    shift: bool,
+) -> impl Iterator<Item = (usize, [f64; 2], f32)> + '_ {
+    (0..particles.len)
+        .filter(|&i| !particles.stranded[i])
+        .map(move |i| {
+            let weight = match &particles.tracer {
+                TracerKind::Generic(tracer) => tracer.data.mass_per_particle,
+                TracerKind::Oil(tracer) => tracer.data.total_mass[i],
+                TracerKind::Leeway(_) => 1.0,
+            };
+            let lon = particles.lons[i] as f64;
+            let lon = if shift && lon < 0.0 { lon + 360.0 } else { lon };
+            (i, [lon, particles.lats[i] as f64], weight)
+        })
 }
 
 #[cfg(test)]

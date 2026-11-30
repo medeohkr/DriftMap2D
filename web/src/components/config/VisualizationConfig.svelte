@@ -289,8 +289,10 @@
         background: transparent;
         border: var(--border-sm) solid var(--border-color);
         border-radius: var(--border-md);
-        cursor: pointer;
         transition: background var(--transition-fast);
+    }
+    .reset-display:enabled {
+        cursor: pointer;
     }
     .reset-display:hover:enabled {
         background: var(--bg-hover);

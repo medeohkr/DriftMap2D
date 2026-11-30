@@ -140,6 +140,7 @@ export function updateParticleAppearance(settings: Pick<DisplayPreferences, "par
 
 export function updateParticleVisualization() {
     updateParticleAppearance();
+    if (!simulation.simulationActive) return;
     if (timeline.playbackMode) {
         const snapshot = history.simulationHistory[timeline.timelineDay];
         if (snapshot) particleLayer.setPositions(snapshot.activePositions, snapshot.strandedPositions);

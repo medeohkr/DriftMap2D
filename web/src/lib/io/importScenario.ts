@@ -12,7 +12,6 @@ import { timeline } from '$lib/stores/timeline.svelte';
 import { resetSimulation } from '$lib/simulation';
 import { zoom, updateReleaseFootprints } from '$lib/map';
 import { simulation } from '$lib/stores/simulation.svelte';
-import { resetReleaseColors } from '$lib/utils';
 import { updateConcentrationLayer } from '$lib/visualization';
 import { importSnapshot } from './snapshots';
 
@@ -48,7 +47,6 @@ export function applyConfig(cfg: DriftMap2DConfig): void {
         })),
     }));
     
-    resetReleaseColors();
 
     // Oil
     oilOverrides.id = cfg.oil.id;
