@@ -108,7 +108,7 @@
 {#if config.tracerType !== "sar"}
     <div class="floating-container schedule" class:multiple-intervals={multipleIntervals}>
         <div class="schedule-heading">
-            <span class="subheading">Release Schedule</span>
+            <span>Release Schedule</span>
             <button
                 type="button"
                 class="add-interval"
@@ -184,11 +184,8 @@
         align-items: center;
         justify-content: space-between;
         font-weight: var(--weight-bold);
+        color: var(--text-primary);
         gap: var(--spacing-xs);
-    }
-    .subheading {
-        color: var(--text-secondary);
-        font-size: var(--font-size-xs);
     }
     .schedule {
         gap: var(--spacing-compact);

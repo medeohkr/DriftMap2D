@@ -105,14 +105,14 @@ let startInFlight = false;
 let simulationStartedAt = 0;
 
 export async function startSimulation(): Promise<boolean> {
-    if (simulation.simulationRunning || startInFlight || engineWork.busy) return false;
+    if (simulation.simulationRunning || startInFlight) return false;
 
     startInFlight = true;
     const version = ++simulation.simulationVersion;
     let activated = false;
     let started = false;
     try {
-        if (!await validateSimulationStart() || engineWork.busy) return false;
+        if (!await validateSimulationStart()) return false;
         simulationStartedAt = performance.now();
         createProteus();
         simulation.simulationActive = true;
