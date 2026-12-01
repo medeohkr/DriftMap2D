@@ -58,7 +58,7 @@
             }
             if (clampedStart !== start || clampedEnd !== end) {
                 const forcing = model === "norkyst" ? "NorKyst" : "CMEMS";
-                const message = `Simulation interval adjusted to fit ${forcing} availability`;
+                const message = `Simulation time interval adjusted to fit ${forcing} availability`;
                 const markerMoved = toast.visible && toast.message === "Default release moved to Norway";
                 showToast(markerMoved
                     ? `${toast.message}\n${message}` : message);

@@ -74,7 +74,7 @@ export function simulationStep(version: number): Promise<void> {
             // All allocated particles must have been released, including delayed releases.
             finishedEarly = !finalStep && frame !== null && frame.activePositions.length === 0 &&
                 frame.strandedPositions.length / 2 >= config.particleCount;
-            if (step % visualization.snapshotInterval === 0 || finalStep || finishedEarly) {
+            if (step % config.snapshotInterval === 0 || finalStep || finishedEarly) {
                 captureSnapshot(engine.current_day());
             }
             return finalStep || finishedEarly;

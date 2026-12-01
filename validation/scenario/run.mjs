@@ -12,12 +12,14 @@ const entry=`
 import {mount,flushSync} from 'svelte';
 import UtilityBar from '${root}/src/components/UtilityBar.svelte';
 import AdvancedConfig from '${root}/src/components/config/AdvancedConfig.svelte';
+import TracerConfig from '${root}/src/components/config/TracerConfig.svelte';
 import ModuleSelection from '${root}/src/components/config/ModuleSelection.svelte';
 import {config,releaseConfig,oilOverrides,objectOverrides,genericOverrides,simulation,simulationTimeState,visualization} from '$lib/stores/index.svelte';
 import {createDefaultScenario,readScenarioSettings,scenarioDefaults} from '$lib/scenarioSettings';
 import {getCurrentConfig} from '$lib/io/exportScenario';
 import {applyConfig} from '$lib/io/importScenario';
 mount(UtilityBar,{target:document.body});mount(AdvancedConfig,{target:document.body});mount(ModuleSelection,{target:document.body});
+mount(TracerConfig,{target:document.body});
 const checks=[];
 function check(value,message){if(!value)throw new Error(message);checks.push(message);}
 function same(a,b){
@@ -27,6 +29,32 @@ function same(a,b){
 }
 try {
     flushSync();
+    const field=label=>[...document.querySelectorAll('.container-secondary')].find(node=>node.querySelector('span')?.textContent===label)?.querySelector('input');
+    const commit=(input,value)=>{input.value=value;input.dispatchEvent(new Event('change',{bubbles:true}));flushSync();};
+    const count=field('Particle Count'),timeStep=field('Time Step (minutes)');
+    for(const invalid of ['1.5','0','100001','']) commit(count,invalid);
+    check(config.particleCount===10000 && count.value==='10000','invalid particle counts never enter the configuration');
+    commit(count,'25');check(config.particleCount===25,'integer particle counts are accepted');
+    for(const invalid of ['0','1441','1e-300','']) commit(timeStep,invalid);
+    check(config.timeStepMin===15 && timeStep.value==='15','zero, oversized, empty and underflowing time steps are rejected');
+    commit(timeStep,'0.5');check(config.timeStepMin===0.5,'positive fractional time steps are accepted');
+    commit(timeStep,'1440');check(config.timeStepMin===1440,'time step upper limit agrees with scenario imports');
+    const deflection=field('Deflection Angle (°)');
+    check(deflection.min==='-90' && deflection.max==='90','deflection angles expose the supported signed range');
+    deflection.value='-30';deflection.dispatchEvent(new Event('input',{bubbles:true}));flushSync();
+    check(genericOverrides.windDeflection===-30 && deflection.checkValidity(),'negative deflection angles are accepted');
+    flushSync(()=>{config.particleCount=10000;config.timeStepMin=15;genericOverrides.windDeflection=0;});
+    const snapshotInput=document.querySelector('[aria-label="Snapshot interval in steps"]');
+    const settingLabels=[...snapshotInput.parentElement.parentElement.querySelectorAll('.container-secondary > span')].map(node=>node.textContent);
+    check(settingLabels.indexOf('Snapshot Interval (steps)')===settingLabels.indexOf('Time Step (minutes)')+1,
+        'snapshot interval appears directly below Time Step');
+    snapshotInput.value='7';snapshotInput.dispatchEvent(new Event('change',{bubbles:true}));flushSync();
+    check(config.snapshotInterval===7,'snapshot interval updates the scenario configuration');
+    snapshotInput.value='1.5';snapshotInput.dispatchEvent(new Event('change',{bubbles:true}));flushSync();
+    check(config.snapshotInterval===7 && snapshotInput.value==='7','fractional snapshot intervals leave the recording configuration intact');
+    flushSync(()=>{simulation.simulationActive=true;});
+    check(snapshotInput.disabled,'snapshot interval is locked during simulation');
+    flushSync(()=>{simulation.simulationActive=false;config.snapshotInterval=2;});
     check(same(readScenarioSettings(getCurrentConfig()),createDefaultScenario()),'startup uses shared scenario defaults');
     flushSync(()=>{visualization.maxTrajectoryLines=123;config.diffusionCoeffs=[99,0.7];oilOverrides.id='custom';
         oilOverrides.windDeflection=null;genericOverrides.windFactor=10;objectOverrides.jibeProbability=40;
@@ -43,7 +71,7 @@ try {
     check(reset.disabled,'Reset Config is disabled during a simulation');
     flushSync(()=>{simulation.simulationActive=false;});
     flushSync(()=>applyConfig({...createDefaultScenario(),tracerType:'oil',diffusionCoeffs:[43,0.28]}));
-    check(config.diffusionCoeffs[0]===43 && config.diffusionCoeffs[1]===0.28,'imported coefficients survive Physics-panel effects');
+    check(config.diffusionCoeffs[0]===43 && config.diffusionCoeffs[1]===0.28,'imported coefficients survive Parameters-panel effects');
     flushSync(()=>{releaseConfig.releases[0].schedule=[{amount:0,duration:12},{amount:250,duration:6}];});
     const geometry=releaseConfig.releases[0];
     const selector=document.getElementById('model-selector-basic');

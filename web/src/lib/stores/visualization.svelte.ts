@@ -1,4 +1,4 @@
-import { displayDefaults, readDisplayPreferences, type DisplayPreferences } from "../displaySettings";
+import { DISPLAY_STORAGE_KEY, readDisplayPreferences, type DisplayPreferences } from "../displaySettings";
 
 export interface Visualization extends DisplayPreferences {
     lastGridUpdate: number;
@@ -7,13 +7,16 @@ export interface Visualization extends DisplayPreferences {
 }
 
 export const visualization: Visualization = $state({
-    ...readDisplayPreferences(loadPreferences()),
+    ...loadPreferences(),
     lastGridUpdate: 0,
     visualizationMode: "particles",
     currentMarker: null,
 });
 
-function loadPreferences(): unknown {
-    try { return JSON.parse(localStorage.getItem("driftmap2d.display.v1") ?? "null"); }
-    catch { return displayDefaults; }
+function loadPreferences(): DisplayPreferences {
+    try {
+        const saved = localStorage.getItem(DISPLAY_STORAGE_KEY);
+        return readDisplayPreferences(JSON.parse(saved ?? localStorage.getItem("driftmap2d.display.v1") ?? "null"), saved === null);
+    }
+    catch { return readDisplayPreferences(null); }
 }

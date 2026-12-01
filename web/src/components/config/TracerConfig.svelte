@@ -34,7 +34,8 @@
                     class="field-primary"
                     bind:value={oilOverrides.windDeflection}
                     step="any"
-                    min="0"
+                    min="-90"
+                    max="90"
                     use:numberInput={{ min: -90, max: 90 }}
                 />
             </div>
@@ -156,7 +157,8 @@
                 class="field-primary"
                 bind:value={genericOverrides.windDeflection}
                 step="any"
-                min="0"
+                min="-90"
+                max="90"
                 use:numberInput={{ min: -90, max: 90 }}
             />
         </div>

@@ -15,7 +15,7 @@ test("old scenarios gain defaults and malformed preferences cannot reach the ren
     assert.equal(invalid.particleOpacity, 70);
     assert.equal(invalid.gridSize, 0.0001);
     assert.equal(invalid.colorBands, 9);
-    assert.equal(invalid.snapshotInterval, 1);
+    assert.equal("snapshotInterval" in invalid, false);
     assert.ok(invalid.concentrationMax > invalid.linearStep * (invalid.colorBands - 1));
     assert.deepEqual(invalid.probabilityLevels, displayDefaults.probabilityLevels);
     assert.equal(invalid.mapStyle, "dark");
@@ -33,14 +33,21 @@ test("linear and logarithmic bands use equal differences and ratios with positiv
 
 test("trajectory defaults and saved preferences preserve valid rendering limits", () => {
     assert.equal(displayDefaults.maxTrajectoryLines, 200);
-    assert.equal(displayDefaults.trajectoryThickness, 2);
-    assert.equal(displayDefaults.trajectoryOpacity, 0.3);
+    assert.equal(displayDefaults.trajectoryThickness, 0.5);
+    assert.equal(displayDefaults.trajectoryOpacity, 30);
     const settings = readDisplayPreferences({ maxTrajectoryLines: 50.6, trajectoryPalette: "purple",
         trajectoryThickness: -1, trajectoryOpacity: 10 });
     assert.equal(settings.maxTrajectoryLines, 51);
     assert.equal(settings.trajectoryPalette, "purple");
     assert.equal(settings.trajectoryThickness, 0.1);
-    assert.equal(settings.trajectoryOpacity, 1);
+    assert.equal(settings.trajectoryOpacity, 10);
+    assert.equal(readDisplayPreferences({ trajectoryOpacity: 150 }).trajectoryOpacity, 100);
+    assert.equal(readDisplayPreferences({ trajectoryOpacity: -5 }).trajectoryOpacity, 0);
+    assert.equal(readDisplayPreferences({ trajectoryOpacity: 0 }).trajectoryOpacity, 0);
+    const dots = readDisplayPreferences({ trajectoryParticleSize: -1, trajectoryParticleOpacity: 500,
+        trajectoryParticleStrokeWidth: -1, trajectoryParticleStrokeColor: "bad" });
+    assert.equal(Object.keys(pickDisplayPreferences(dots)).some(key => key.startsWith("trajectoryParticle")), false);
+    assert.equal(readDisplayPreferences({ maxTrajectoryLines: 100000 }).maxTrajectoryLines, 1000);
     assert.deepEqual(readDisplayPreferences(JSON.parse(JSON.stringify(pickDisplayPreferences(settings)))), settings);
 });
 

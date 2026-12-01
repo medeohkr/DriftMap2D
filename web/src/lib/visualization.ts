@@ -160,8 +160,8 @@ export function toggleTrajectoryMode() {
 
 export function updateTrajectoryAppearance() {
     trajectoryLayer.setAppearance(paletteColors(visualization.trajectoryPalette, 4),
-        visualization.trajectoryThickness, visualization.trajectoryOpacity, getTotalDays());
-    trajectoryDots.setRadius(Math.max(3, visualization.trajectoryThickness + 1));
+        visualization.trajectoryThickness, visualization.trajectoryOpacity / 100, getTotalDays());
+    trajectoryDots.setRadius(3);
     trajectoryDots.setAppearance(activeParticleColor(visualization), visualization.strandedColor, 100);
 }
 

@@ -3,6 +3,7 @@ import { createDefaultScenario } from "../scenarioSettings";
 export interface Config {
     particleCount: number;
     timeStepMin: number;
+    snapshotInterval: number;
     advectionScheme: string;
     diffusionScheme: string;
     diffusionCoeffs: number[];

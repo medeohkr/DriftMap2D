@@ -46,9 +46,9 @@ function fixture(options: { frames?: { active: number; stranded: number }[]; day
         proteus: new Proteus(), simulationVersion: 0, simulationActive: false,
         simulationRunning: false, stepInFlight: false, stepCount: 0,
     };
-    const config = { forcingModel: "global", diffusionCoeffs: [10, 0.1], timeStepMin: 15, particleCount: 10 };
+    const config = { forcingModel: "global", diffusionCoeffs: [10, 0.1], timeStepMin: 15, particleCount: 10, snapshotInterval: 1 };
     const releaseConfig = { releases: [{ lon: 4.5, lat: 60 }] };
-    const visualization = { particleRadius: 1.5, visualizationMode: "particles", snapshotInterval: 1 };
+    const visualization = { particleRadius: 1.5, visualizationMode: "particles" };
     const timeline = { playbackMode: false };
     const noop = () => {};
     const toasts: string[] = [];
@@ -157,7 +157,7 @@ test("snapshots store masses without contours and settings regenerate during a b
 
 test("early completion saves the final step, enables playback and shows one toast", async () => {
     const app = fixture({ days: 2, frames: [{ active: 10, stranded: 0 }, { active: 0, stranded: 10 }] });
-    app.visualization.snapshotInterval = 10;
+    app.config.snapshotInterval = 10;
     assert.equal(await app.startSimulation(), true);
     const pending = app.simulationStep(app.simulation.simulationVersion);
     app.step.resolve();
@@ -380,7 +380,8 @@ test("custom trajectory layers follow playback, appearance, style reload and res
         positions = new Float32Array();
         appearance: unknown[] = [];
         constructor(id = "particles") { this.id = id; }
-        setRadius() {}
+        radius = 0;
+        setRadius(value: number) { this.radius = value; }
         setAppearance(...args: unknown[]) { this.appearance = args; }
         setPositions(active: Float32Array) { this.positions = active; }
         setVisible(value: boolean) { this.visible = value; }
@@ -436,10 +437,11 @@ test("custom trajectory layers follow playback, appearance, style reload and res
     const geometry = lines.segments;
     visualization.trajectoryPalette = "purple";
     visualization.trajectoryThickness = 4;
-    visualization.trajectoryOpacity = 0.4;
+    visualization.trajectoryOpacity = 40;
     api.updateTrajectoryVisualization();
     assert.equal(lines.segments, geometry);
     assert.deepEqual(lines.appearance, [paletteColors("purple", 4), 4, 0.4, 2]);
+    assert.equal(dots.radius, 3);
     visualization.particleColorMode = "custom";
     visualization.particleColor = "#22d3ee";
     visualization.strandedColor = "#ffcc00";

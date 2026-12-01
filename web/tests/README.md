@@ -6,6 +6,11 @@ at the time it is clicked. Imports fill missing settings from these defaults and
 invalid supplied values before resetting the current setup. Exports retain the complete
 configured scenario and derive its duration from the stored start/end timestamps.
 
+Snapshot Interval belongs to the simulation configuration and appears below Time Step
+in Parameters. It stays locked during a run. Display reset is available during a run
+and preserves recording settings. Old scenarios migrate `visualization.snapshotInterval`
+to the scenario-level `snapshotInterval`; Reset Config restores the default of two steps.
+
 Run `npm run test:scenario` for defaults, resets, validation, legacy-radius migration and
 configuration round trips. Run `node validation/scenario/run.mjs` from the repository root
 for browser checks of the real Svelte stores, Reset Config button and module selection.
@@ -14,6 +19,15 @@ Generic and Oil share diffusion settings and release schedules. SAR remembers a 
 profile, defaulting to zero diffusion and instantaneous releases. Release geometry and
 selection remain shared. Scenario format 0.6 saves both profiles; older files initialize
 the active profile from their existing settings and the other profile from defaults.
+
+Scenario format 0.7 and display storage `driftmap2d.display.v2` store trajectory opacity
+as a percentage (30 means 30%). Imports of older scenarios and v1 display preferences
+convert fractional trajectory opacity to percentages; current values such as 1% remain
+unchanged. The trajectory WebGL layer receives the normalized fraction at the render boundary.
+
+Trajectory dots use a fixed 3px radius, full opacity and a 1px inverted-color border.
+Their fill follows the configured active/stranded particle colors. Trajectory controls
+only adjust lines, their palette and the plot count, capped at 1,000.
 
 run the array conversion, projection, buffer reuse, and resource lifecycle tests with Node 24 or newer
 

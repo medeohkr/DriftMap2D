@@ -1,17 +1,35 @@
 <script lang="ts">
     import ColorControl from "./ColorControl.svelte";
-    import { config, simulation } from "$lib/stores/index.svelte";
+    import { config } from "$lib/stores/index.svelte";
     import { visualization } from "$lib/stores/visualization.svelte";
-    import { readDisplayPreferences, concentrationLevels, paletteColors } from "$lib/displaySettings";
-    const previewLevels = $derived(config.tracerType === "sar" ? visualization.probabilityLevels : concentrationLevels(visualization));
-    const previewColors = $derived(paletteColors(visualization.palette, previewLevels.length));
-    const previewBands = $derived(previewLevels.map((value, index) => ({
-        value,
-        color: previewColors[config.tracerType === "sar" ? previewColors.length - 1 - index : index],
-        label: config.tracerType === "sar" ? `${Number((value * 100).toPrecision(3))}%` : Number(value.toPrecision(3)).toString(),
-    })));
+    import {
+        readDisplayPreferences,
+        concentrationLevels,
+        paletteColors,
+    } from "$lib/displaySettings";
+    const previewLevels = $derived(
+        config.tracerType === "sar"
+            ? visualization.probabilityLevels
+            : concentrationLevels(visualization),
+    );
+    const previewColors = $derived(
+        paletteColors(visualization.palette, previewLevels.length),
+    );
+    const previewBands = $derived(
+        previewLevels.map((value, index) => ({
+            value,
+            color: previewColors[
+                config.tracerType === "sar"
+                    ? previewColors.length - 1 - index
+                    : index
+            ],
+            label:
+                config.tracerType === "sar"
+                    ? `${Number((value * 100).toPrecision(3))}%`
+                    : Number(value.toPrecision(3)).toString(),
+        })),
+    );
     function resetDisplaySettings() {
-        if (simulation.simulationActive) return;
         Object.assign(visualization, readDisplayPreferences(null));
     }
     type NumericSetting =
@@ -26,22 +44,36 @@
         | "colorBands"
         | "linearStep"
         | "logFactor"
-        | "concentrationMax"
-        | "snapshotInterval";
-    type TrajectorySetting = "maxTrajectoryLines" | "trajectoryThickness" | "trajectoryOpacity";
-    function changeNumber(event: Event, key: NumericSetting | TrajectorySetting) {
+        | "concentrationMax";
+    type TrajectorySetting =
+        | "maxTrajectoryLines"
+        | "trajectoryThickness"
+        | "trajectoryOpacity";
+    function changeNumber(
+        event: Event,
+        key: NumericSetting | TrajectorySetting,
+    ) {
         const input = event.currentTarget as HTMLInputElement;
         input.setCustomValidity("");
-        const value = input.valueAsNumber / (key === "trajectoryOpacity" ? 100 : 1);
+        const value = input.valueAsNumber;
         const candidate = { ...visualization, [key]: value };
-        if (candidate.colorScale === "linear" && candidate.linearStep * (candidate.colorBands - 1) >= candidate.concentrationMax)
-            input.setCustomValidity("Maximum must be greater than step times the number of gaps between bands.");
+        if (
+            candidate.colorScale === "linear" &&
+            candidate.linearStep * (candidate.colorBands - 1) >=
+                candidate.concentrationMax
+        )
+            input.setCustomValidity(
+                "Maximum must be greater than step times the number of gaps between bands.",
+            );
         if (!input.reportValidity()) return;
-        const settings = readDisplayPreferences({ ...visualization, [key]: value });
+        const settings = readDisplayPreferences({
+            ...visualization,
+            [key]: value,
+        });
         visualization[key] = settings[key];
         visualization.linearStep = settings.linearStep;
         visualization.logFactor = settings.logFactor;
-        input.value = String(visualization[key] * (key === "trajectoryOpacity" ? 100 : 1));
+        input.value = String(visualization[key]);
     }
     function changeProbabilities(event: Event) {
         const input = event.currentTarget as HTMLInputElement;
@@ -72,19 +104,17 @@
     min: number,
     max: number,
     step: number | "any",
-    locked = false,
 )}
     <label class="container-secondary">
         <span>{label}{unit ? ` (${unit})` : ""}</span>
         <input
             type="number"
             class="field-primary"
-            value={visualization[key] * (key === "trajectoryOpacity" ? 100 : 1)}
+            value={visualization[key]}
             {min}
             {max}
             {step}
             required
-            disabled={locked && simulation.simulationActive}
             onchange={(event) => changeNumber(event, key)}
         />
     </label>
@@ -115,10 +145,31 @@
                     ></select
                 >
             </label>
-            <div class="marker-settings box-container" role="group" aria-label="Release markers">
-                <ColorControl label="Marker Color" bind:value={visualization.markerColor} />
-                {@render numberRow("markerSize", "Marker Height", "px", 8, 100, 1)}
-                {@render numberRow("markerOpacity", "Marker Opacity", "%", 0, 100, 1)}
+            <div
+                class="marker-settings box-container"
+                role="group"
+                aria-label="Release markers"
+            >
+                <ColorControl
+                    label="Marker Color"
+                    bind:value={visualization.markerColor}
+                />
+                {@render numberRow(
+                    "markerSize",
+                    "Marker Height",
+                    "px",
+                    8,
+                    100,
+                    1,
+                )}
+                {@render numberRow(
+                    "markerOpacity",
+                    "Marker Opacity",
+                    "%",
+                    0,
+                    100,
+                    1,
+                )}
             </div>
             <label class="container-secondary"
                 ><span>Release Footprints</span>
@@ -139,13 +190,19 @@
         <div class="box-container">
             <label class="container-secondary">
                 <span>Active Color</span>
-                <select class="scheme-selector" bind:value={visualization.particleColorMode}>
+                <select
+                    class="scheme-selector"
+                    bind:value={visualization.particleColorMode}
+                >
                     <option value="auto">Automatic</option>
                     <option value="custom">Custom</option>
                 </select>
             </label>
             {#if visualization.particleColorMode === "custom"}
-                <ColorControl label="Custom Active Color" bind:value={visualization.particleColor} />
+                <ColorControl
+                    label="Custom Active Color"
+                    bind:value={visualization.particleColor}
+                />
             {/if}
             <ColorControl
                 label="Stranded Color"
@@ -166,63 +223,97 @@
                     class="scheme-selector"
                     bind:value={visualization.palette}
                 >
-                    <option value="blue">Blue</option><option value="green">Green</option>
-                    <option value="orange">Orange</option><option value="purple">Purple</option>
+                    <option value="blue">Blue</option><option value="green"
+                        >Green</option
+                    >
+                    <option value="orange">Orange</option><option value="purple"
+                        >Purple</option
+                    >
                 </select>
             </label>
             {@render numberRow("heatmapOpacity", "Opacity", "%", 0, 100, 1)}
-                <fieldset>
-                    <div class="box-container">
-                        {#if config.tracerType === "sar"}
-                            <label class="probability-row"
-                                ><span>Probability Coverage (%)</span>
-                                <input
-                                    class="field-primary"
-                                    type="text"
-                                    value={visualization.probabilityLevels
-                                        .map((value) =>
-                                            Number((value * 100).toFixed(2)),
-                                        )
-                                        .join(", ")}
-                                    onchange={changeProbabilities}
-                                    aria-label="Probability coverage percentages, separated by commas"
-                                />
-                            </label>
-                        {:else}
-                            <label class="container-secondary"
-                                ><span>Color Scale</span>
-                                <select
-                                    class="scheme-selector"
-                                    bind:value={visualization.colorScale}
-                                    ><option value="linear">Linear</option
-                                    ><option value="logarithmic"
-                                        >Logarithmic</option
-                                    ></select
-                                >
-                            </label>
+            <fieldset>
+                <div class="box-container">
+                    {#if config.tracerType === "sar"}
+                        <label class="probability-row"
+                            ><span>Probability Coverage (%)</span>
+                            <input
+                                class="field-primary"
+                                type="text"
+                                value={visualization.probabilityLevels
+                                    .map((value) =>
+                                        Number((value * 100).toFixed(2)),
+                                    )
+                                    .join(", ")}
+                                onchange={changeProbabilities}
+                                aria-label="Probability coverage percentages, separated by commas"
+                            />
+                        </label>
+                    {:else}
+                        <label class="container-secondary"
+                            ><span>Color Scale</span>
+                            <select
+                                class="scheme-selector"
+                                bind:value={visualization.colorScale}
+                                ><option value="linear">Linear</option><option
+                                    value="logarithmic">Logarithmic</option
+                                ></select
+                            >
+                        </label>
+                        {@render numberRow(
+                            "colorBands",
+                            "Color Bands",
+                            "",
+                            3,
+                            9,
+                            1,
+                        )}
+                        {@render numberRow(
+                            "concentrationMax",
+                            "Maximum",
+                            "t/km²",
+                            1e-12,
+                            1e12,
+                            "any",
+                        )}
+                        {#if visualization.colorScale === "linear"}
                             {@render numberRow(
-                                "colorBands",
-                                "Color Bands",
-                                "",
-                                3,
-                                9,
-                                1,
+                                "linearStep",
+                                "Step",
+                                "t/km²",
+                                1e-12,
+                                1e12,
+                                "any",
                             )}
-                            {@render numberRow("concentrationMax", "Maximum", "t/km²", 1e-12, 1e12, "any")}
-                            {#if visualization.colorScale === "linear"}
-                                {@render numberRow("linearStep", "Step", "t/km²", 1e-12, 1e12, "any")}
-                            {:else}
-                                {@render numberRow("logFactor", "Step Factor", "×", 1.01, 100, "any")}
-                            {/if}
+                        {:else}
+                            {@render numberRow(
+                                "logFactor",
+                                "Step Factor",
+                                "×",
+                                1.01,
+                                100,
+                                "any",
+                            )}
                         {/if}
-                    </div>
-                </fieldset>
+                    {/if}
+                </div>
+            </fieldset>
             <figure class="band-preview">
-                <figcaption>Color bands ({config.tracerType === "sar" ? "% coverage" : "t/km²"})</figcaption>
+                <figcaption>
+                    Color bands ({config.tracerType === "sar"
+                        ? "% coverage"
+                        : "t/km²"})
+                </figcaption>
                 <div class="band-grid">
                     {#each previewBands as band}
-                        <div class="band-item" title={`${band.value}${config.tracerType === "sar" ? " probability" : " t/km²"}`}>
-                            <span class="band-swatch" style:background={band.color}></span>
+                        <div
+                            class="band-item"
+                            title={`${band.value}${config.tracerType === "sar" ? " probability" : " t/km²"}`}
+                        >
+                            <span
+                                class="band-swatch"
+                                style:background={band.color}
+                            ></span>
                             <span>{band.label}</span>
                         </div>
                     {/each}
@@ -231,30 +322,30 @@
             <details class="advanced">
                 <summary>Advanced</summary>
                 <div class="box-container">
-            {@render numberRow(
-                "gridSize",
-                "Grid Size",
-                "°",
-                0.0001,
-                10,
-                0.0001,
-            )}
-            {@render numberRow(
-                "smoothLevel",
-                "Gaussian Smoothing",
-                "passes",
-                0,
-                100,
-                1,
-            )}
-            {@render numberRow(
-                "gridUpdateInterval",
-                "Update Interval",
-                "ms",
-                0,
-                60000,
-                1,
-            )}
+                    {@render numberRow(
+                        "gridSize",
+                        "Grid Size",
+                        "°",
+                        0.0001,
+                        10,
+                        0.0001,
+                    )}
+                    {@render numberRow(
+                        "smoothLevel",
+                        "Gaussian Smoothing",
+                        "passes",
+                        0,
+                        100,
+                        1,
+                    )}
+                    {@render numberRow(
+                        "gridUpdateInterval",
+                        "Update Interval",
+                        "ms",
+                        0,
+                        60000,
+                        1,
+                    )}
                 </div>
             </details>
         </div>
@@ -264,39 +355,54 @@
     <details open class="floating-container">
         <summary>Trajectory</summary>
         <div class="box-container">
-            {@render numberRow("maxTrajectoryLines", "Max Plots", "", 1, 100000, 1)}
-                <label class="container-secondary">
-                    <span>Color Palette</span>
-                    <select class="scheme-selector" bind:value={visualization.trajectoryPalette}>
-                        <option value="blue">Blue</option><option value="green">Green</option>
-                        <option value="orange">Orange</option><option value="purple">Purple</option>
-                    </select>
-                </label>
-            {@render numberRow("trajectoryThickness", "Line Thickness", "px", 0.1, 20, 0.1)}
-            {@render numberRow("trajectoryOpacity", "Line Opacity", "%", 0, 100, 1)}
-        </div>
-    </details>
-</section>
-<section class="parameter-group display-group">
-    <details open class="floating-container">
-        <summary>Playback</summary>
-        <div class="box-container">
             {@render numberRow(
-                "snapshotInterval",
-                "Snapshot Interval",
-                "steps",
+                "maxTrajectoryLines",
+                "Max Plots",
+                "",
                 1,
                 1000,
                 1,
-                true,
+            )}
+            <label class="container-secondary">
+                <span>Color Palette</span>
+                <select
+                    class="scheme-selector"
+                    bind:value={visualization.trajectoryPalette}
+                >
+                    <option value="blue">Blue</option><option value="green"
+                        >Green</option
+                    >
+                    <option value="orange">Orange</option><option value="purple"
+                        >Purple</option
+                    >
+                </select>
+            </label>
+            {@render numberRow(
+                "trajectoryThickness",
+                "Line Thickness",
+                "px",
+                0.1,
+                20,
+                0.1,
+            )}
+            {@render numberRow(
+                "trajectoryOpacity",
+                "Line Opacity",
+                "%",
+                0,
+                100,
+                1,
             )}
         </div>
     </details>
 </section>
 
 <div class="display-actions">
-    <button type="button" class="reset-display" disabled={simulation.simulationActive}
-        onclick={resetDisplaySettings}>Reset Display Settings</button>
+    <button
+        type="button"
+        class="reset-display"
+        onclick={resetDisplaySettings}>Reset Display Settings</button
+    >
 </div>
 
 <style>
@@ -333,12 +439,36 @@
     select {
         max-width: 132px;
     }
-    .marker-settings { margin-block: var(--spacing-xs); }
-    .band-preview { margin: var(--spacing-xs) 0; }
-    figcaption { color: var(--text-muted); font-size: var(--font-size-xxs); margin-bottom: var(--spacing-xs); }
-    .band-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-xs); }
-    .band-item { display: flex; align-items: center; gap: var(--spacing-xs); min-width: 0; font: var(--font-size-xxs) var(--font-mono); }
-    .band-swatch { width: 12px; height: 12px; flex-shrink: 0; border-radius: var(--border-sm); border: var(--border-sm) solid var(--border-color); }
+    .marker-settings {
+        margin-block: var(--spacing-xs);
+    }
+    .band-preview {
+        margin: var(--spacing-xs) 0;
+    }
+    figcaption {
+        color: var(--text-muted);
+        font-size: var(--font-size-xxs);
+        margin-bottom: var(--spacing-xs);
+    }
+    .band-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--spacing-xs);
+    }
+    .band-item {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-xs);
+        min-width: 0;
+        font: var(--font-size-xxs) var(--font-mono);
+    }
+    .band-swatch {
+        width: 12px;
+        height: 12px;
+        flex-shrink: 0;
+        border-radius: var(--border-sm);
+        border: var(--border-sm) solid var(--border-color);
+    }
     .advanced {
         margin-top: var(--spacing-sm);
     }

@@ -29,6 +29,7 @@ export const releaseLocations = {
 export const scenarioDefaults: Omit<ScenarioSettings, "startDate" | "endDate" | "endTime"> = {
     particleCount: 10000,
     timeStepMin: 15,
+    snapshotInterval: 2,
     advectionScheme: "euler",
     diffusionScheme: "constant",
     diffusionCoeffs: [10, 0.1],
@@ -137,6 +138,9 @@ export function readScenarioSettings(value: unknown, now = new Date(), radiusSca
     result.forcingModel = choice(input.forcingModel, result.forcingModel, ["global", "norkyst"], "forcingModel");
     result.particleCount = number(input.particleCount, result.particleCount, "particleCount", 1, 100000, true);
     result.timeStepMin = number(input.timeStepMin, result.timeStepMin, "timeStepMin", Number.MIN_VALUE, 1440);
+    result.snapshotInterval = number(input.snapshotInterval === undefined
+        ? (input.visualization as { snapshotInterval?: unknown } | null)?.snapshotInterval : input.snapshotInterval,
+        result.snapshotInterval, "snapshotInterval", 1, 1000, true);
     if (Math.fround(result.timeStepMin) === 0) invalid("timeStepMin");
     result.advectionScheme = choice(input.advectionScheme, result.advectionScheme, ["euler", "rk2", "rk4"], "advectionScheme");
     result.diffusionScheme = choice(input.diffusionScheme, result.diffusionScheme, ["constant", "smagorinsky", "none"], "diffusionScheme");

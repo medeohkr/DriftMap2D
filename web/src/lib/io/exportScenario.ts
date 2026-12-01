@@ -20,7 +20,6 @@ export interface DriftMap2DConfig extends Omit<ScenarioSettings, "sar"> {
         gridUpdateInterval: number;
         gridSize: number;
         smoothLevel: number;
-        snapshotInterval: number;
         visualizationMode: string;
         autoZoom: boolean;
     };
@@ -63,6 +62,7 @@ export function getCurrentConfig(): DriftMap2DConfig {
 
         particleCount: config.particleCount,
         timeStepMin: config.timeStepMin,
+        snapshotInterval: config.snapshotInterval,
         advectionScheme: config.advectionScheme,
         diffusionScheme: config.diffusionScheme,
         diffusionCoeffs: [...config.diffusionCoeffs],
@@ -116,7 +116,6 @@ export function getCurrentConfig(): DriftMap2DConfig {
             gridUpdateInterval: visualization.gridUpdateInterval,
             gridSize: visualization.gridSize,
             smoothLevel: visualization.smoothLevel,
-            snapshotInterval: visualization.snapshotInterval,
             visualizationMode: visualization.visualizationMode,
             autoZoom: visualization.autoZoom,
         },
@@ -161,7 +160,7 @@ export function exportScenario(filename?: string): void {
         type: "FeatureCollection",
         properties: {
             model: "DriftMap2D",
-            version: "0.6",
+            version: "0.7",
             date: new Date().toISOString(),
             includesSnapshots: hasSnapshots,
             config,

@@ -12,7 +12,7 @@ export const displayDefaults = {
     particleOpacity: 70,
     showReleaseFootprints: true,
     gridSize: 0.01,
-    smoothLevel: 2,
+    smoothLevel: 1,
     gridUpdateInterval: 10,
     heatmapOpacity: 100,
     palette: "orange" as "blue" | "green" | "orange" | "purple",
@@ -22,24 +22,25 @@ export const displayDefaults = {
     linearStep: 0.25,
     logFactor: 5,
     probabilityLevels: [0.25, 0.5, 0.75, 0.95],
-    snapshotInterval: 2,
     maxTrajectoryLines: 200,
     trajectoryPalette: "orange" as "blue" | "green" | "orange" | "purple",
-    trajectoryThickness: 2,
-    trajectoryOpacity: 0.3,
+    trajectoryThickness: 0.5,
+    trajectoryOpacity: 30,
 };
 export type DisplayPreferences = typeof displayDefaults;
-export const DISPLAY_STORAGE_KEY = "driftmap2d.display.v1";
+export const DISPLAY_STORAGE_KEY = "driftmap2d.display.v2";
 
 export function activeParticleColor(settings: Pick<DisplayPreferences, "mapStyle" | "particleColorMode" | "particleColor">): string {
     if (settings.particleColorMode === "custom") return settings.particleColor;
     return settings.mapStyle === "light" ? "#000000" : displayDefaults.particleColor;
 }
 
-export function readDisplayPreferences(value: unknown): DisplayPreferences {
+export function readDisplayPreferences(value: unknown, legacyTrajectoryOpacity = false): DisplayPreferences {
     const result = { ...displayDefaults, probabilityLevels: [...displayDefaults.probabilityLevels] };
     if (!value || typeof value !== "object") return result;
     const input = { ...value } as Record<string, unknown>;
+    if (legacyTrajectoryOpacity && typeof input.trajectoryOpacity === "number")
+        input.trajectoryOpacity *= 100;
     for (const key of ["autoZoom", "showReleaseFootprints"] as const)
         if (typeof input[key] === "boolean") result[key] = input[key];
     for (const key of ["particleColor", "strandedColor", "markerColor"] as const)
@@ -59,14 +60,14 @@ export function readDisplayPreferences(value: unknown): DisplayPreferences {
         if (choices[key].includes(input[key] as string)) (result as any)[key] = input[key];
     const limits = { markerOpacity: [0, 100], markerSize: [8, 100], particleRadius: [0, 100], particleOpacity: [0, 100], heatmapOpacity: [0, 100],
         gridSize: [0.0001, 10], smoothLevel: [0, 100], gridUpdateInterval: [0, 60000],
-        snapshotInterval: [1, 1000], colorBands: [3, 9], linearStep: [1e-12, 1e12], logFactor: [1.01, 100],
-        concentrationMax: [1e-12, 1e12], maxTrajectoryLines: [1, 100000],
-        trajectoryThickness: [0.1, 20], trajectoryOpacity: [0, 1] };
+        colorBands: [3, 9], linearStep: [1e-12, 1e12], logFactor: [1.01, 100],
+        concentrationMax: [1e-12, 1e12], maxTrajectoryLines: [1, 1000],
+        trajectoryThickness: [0.1, 20], trajectoryOpacity: [0, 100] };
     for (const key of Object.keys(limits) as (keyof typeof limits)[]) {
         const number = input[key];
         if (typeof number === "number" && Number.isFinite(number)) {
             const bounded = Math.min(limits[key][1], Math.max(limits[key][0], number));
-            result[key] = ["smoothLevel", "snapshotInterval", "colorBands", "maxTrajectoryLines"].includes(key) ? Math.round(bounded) : bounded;
+            result[key] = ["smoothLevel", "colorBands", "maxTrajectoryLines"].includes(key) ? Math.round(bounded) : bounded;
         }
     }
     // Older saved preferences specified endpoints rather than a step.

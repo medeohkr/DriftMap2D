@@ -14,8 +14,8 @@ import { simulation } from '$lib/stores/simulation.svelte';
 import { updateConcentrationLayer } from '$lib/visualization';
 import { importSnapshot } from './snapshots';
 
-function applyImportedConfig(settings: ScenarioSettings, display: unknown): void {
-    const preferences = readDisplayPreferences(display);
+function applyImportedConfig(settings: ScenarioSettings, display: unknown, legacyTrajectoryOpacity = false): void {
+    const preferences = readDisplayPreferences(display, legacyTrajectoryOpacity);
     const mode = (display as { visualizationMode?: unknown } | null)?.visualizationMode;
     applyScenarioSettings(settings);
     Object.assign(visualization, preferences);
@@ -51,7 +51,7 @@ export async function importScenario(file: File): Promise<void> {
         const settings = readScenarioSettings(data.properties.config, new Date(),
             data.properties.version === "0.1" ? 1000 : 1);
         await resetSimulation();
-        applyImportedConfig(settings, data.properties.config?.visualization);
+        applyImportedConfig(settings, data.properties.config?.visualization, Number(data.properties.version) <= 0.6);
 
         updateReleaseFootprints(true);
 

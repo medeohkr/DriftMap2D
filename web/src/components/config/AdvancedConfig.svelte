@@ -1,6 +1,21 @@
 <script lang="ts">
     import { config } from "$lib/stores/config.svelte";
+    import { simulation } from "$lib/stores/simulation.svelte";
     import { numberInput } from "$lib/utils";
+    import { readScenarioSettings } from "$lib/scenarioSettings";
+    function changeCalculation(event: Event, key: "particleCount" | "timeStepMin" | "snapshotInterval") {
+        const input = event.currentTarget as HTMLInputElement;
+        input.setCustomValidity("");
+        if (!simulation.simulationActive && input.reportValidity()) {
+            try { config[key] = readScenarioSettings({ [key]: input.valueAsNumber })[key]; }
+            catch {
+                input.setCustomValidity("Enter a finite value within the allowed range.");
+                input.reportValidity();
+            }
+        }
+        input.value = String(config[key]);
+        input.setCustomValidity("");
+    }
 </script>
 
 <summary style="cursor: pointer; user-select: none;">Numerical integration</summary>
@@ -10,11 +25,12 @@
         <input
             type="number"
             class="field-primary"
-            bind:value={config.particleCount}
-            step="any"
+            value={config.particleCount}
+            step="1"
             min="1"
             max="100000"
-            use:numberInput={{ min: 1, max: 100000 }}
+            required
+            onchange={event => changeCalculation(event, "particleCount")}
         />
     </div>
     <div class="container-secondary">
@@ -22,11 +38,19 @@
         <input
             type="number"
             class="field-primary"
-            bind:value={config.timeStepMin}
+            value={config.timeStepMin}
             step="any"
-            min="0"
-            use:numberInput={{ min: 0, max: 1e3 }}
+            min={Number.MIN_VALUE}
+            max="1440"
+            required
+            onchange={event => changeCalculation(event, "timeStepMin")}
         />
+    </div>
+    <div class="container-secondary">
+        <span>Snapshot Interval (steps)</span>
+        <input type="number" class="field-primary" aria-label="Snapshot interval in steps"
+            value={config.snapshotInterval} min="1" max="1000" step="1" required
+            disabled={simulation.simulationActive} onchange={event => changeCalculation(event, "snapshotInterval")} />
     </div>
     <div class="container-secondary">
         <span>Advection Scheme</span>

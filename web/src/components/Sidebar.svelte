@@ -10,7 +10,7 @@
     import VisualizationConfig from "./config/VisualizationConfig.svelte";
     import ForcingSelection from "./config/ForcingSelection.svelte";
 
-    const tabs = ["Setup", "Physics", "Display"] as const;
+    const tabs = ["Setup", "Parameters", "Display"] as const;
     let selectedTab = $state<(typeof tabs)[number]>("Setup");
     const collapsed = $derived(sidebarState.collapseStage !== 0);
     function toggleSidebar() {
@@ -80,7 +80,7 @@
                 </section>
                 <section class="parameter-group" aria-labelledby="time-heading">
                     <h2 id="time-heading">
-                        Simulation interval <span>UTC</span>
+                        Time interval <span>UTC</span>
                     </h2>
                     <SimulationTime />
                 </section>
@@ -94,10 +94,10 @@
             </div>
             <div
                 class="inspector-panel"
-                id="inspector-panel-Physics"
+                id="inspector-panel-Parameters"
                 role="tabpanel"
-                aria-labelledby="inspector-tab-Physics"
-                hidden={selectedTab !== "Physics"}
+                aria-labelledby="inspector-tab-Parameters"
+                hidden={selectedTab !== "Parameters"}
                 tabindex="0"
             >
                 <section class="parameter-group">

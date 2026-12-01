@@ -19,7 +19,7 @@ basemap changes. It checks units, decimal inputs, live map style selection, cust
 bands, SAR percentages, and which controls stay editable during playback.
 Set `CHROME_PATH` to override the default Chrome executable.
 
-Preferences are stored under `driftmap2d.display.v1` and included in scenario
+Preferences are stored under `driftmap2d.display.v2` and included in scenario
 configuration. Older files receive defaults, including the existing 70% particle
 opacity and four logarithmically spaced concentration thresholds. Concentration thresholds start at the selected maximum. Lower bands subtract
 the linear step (t/km²) or divide by the logarithmic factor.

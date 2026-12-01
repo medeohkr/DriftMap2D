@@ -5,7 +5,6 @@
         stats,
         timeline,
         history,
-        visualization,
     } from "$lib/stores/index.svelte";
     import { updateSnapshotVisualization } from "$lib/visualization";
 
@@ -76,7 +75,7 @@
     function advancePlayback(now: number) {
         if (!timeline.timelinePlaying || !timeline.playbackMode) return;
         const snapshotMinutes =
-            config.timeStepMin * visualization.snapshotInterval;
+            config.timeStepMin * config.snapshotInterval;
         const interval = timeline.playbackSpeed * (snapshotMinutes / 30);
         progress += Math.max(0, now - previousTime) / interval;
         previousTime = now;

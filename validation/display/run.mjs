@@ -21,9 +21,9 @@ const entry = `
     function change(input, value) { input.value = value; input.dispatchEvent(new Event('change', {bubbles: true})); flushSync(); }
     try {
         flushSync();
-        check([...document.querySelectorAll('section > details > summary')].map(node => node.textContent).join(',') === 'Map,Particles,Heatmap,Trajectory,Playback', 'Trajectory accordion follows Heatmap');
+        check([...document.querySelectorAll('section > details > summary')].map(node => node.textContent).join(',') === 'Map,Particles,Heatmap,Trajectory', 'Display has no Playback accordion');
         check(row('Max Plots').querySelector('input').value === '200', 'maximum plots defaults to 200');
-        check(row('Line Thickness').querySelector('input').value === '2', 'trajectory thickness defaults to 2px');
+        check(row('Line Thickness').querySelector('input').value === '0.5', 'trajectory thickness defaults to 0.5px');
         check(row('Line Opacity').querySelector('input').value === '30' && row('Line Opacity').textContent.includes('%'), 'trajectory opacity defaults to 30 percent');
         const trajectoryPanel = row('Max Plots').closest('details');
         check(trajectoryPanel.querySelectorAll('select').length === 1 && !trajectoryPanel.textContent.includes('Color Mode'), 'trajectory age coloring needs no mode selector');
@@ -90,11 +90,18 @@ const entry = `
         change(row('Max Plots').querySelector('input'), '250');
         change(row('Line Thickness').querySelector('input'), '3');
         change(row('Line Opacity').querySelector('input'), '40');
-        check(visualization.maxTrajectoryLines === 250 && visualization.trajectoryThickness === 3 && visualization.trajectoryOpacity === 0.4, 'trajectory settings remain editable during a run');
+        check(visualization.maxTrajectoryLines === 250 && visualization.trajectoryThickness === 3 && visualization.trajectoryOpacity === 40, 'trajectory settings remain editable during a run');
+        check(!row('Particle Size') && !row('Particle Opacity') && !document.querySelector('[aria-label="Choose trajectory particle stroke color"]'),
+            'trajectory has no particle appearance controls');
+        check(row('Max Plots').querySelector('input').max === '1000', 'Max Plots is capped at 1000');
         check(window.trajectoryUpdates > 0, 'live trajectory changes reach the renderer');
         check(![...document.querySelectorAll('label')].find(node => node.querySelector('span')?.textContent === 'Opacity (%)').querySelector('input').disabled, 'appearance remains editable during playback');
         const resetButton = document.querySelector('.reset-display');
-        check(resetButton.disabled, 'display reset is disabled during a simulation');
+        check(!resetButton.disabled, 'display reset is enabled during a simulation');
+        flushSync(() => { config.snapshotInterval = 7; });
+        resetButton.click();flushSync();
+        check(config.snapshotInterval === 7 && simulation.simulationActive && visualization.particleOpacity === 70,
+            'display reset during simulation preserves recording settings and resets appearance');
         flushSync(() => { simulation.simulationActive = false; config.tracerType = 'sar'; });
         check(!row('Color Scale'), 'SAR does not expose logarithmic concentration controls');
         change(row('Probability Coverage').querySelector('input'), '90, 25, 60');

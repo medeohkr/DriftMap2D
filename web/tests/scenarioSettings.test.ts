@@ -4,7 +4,7 @@ import { stripTypeScriptTypes } from "node:module";
 import test from "node:test";
 import { createDefaultScenario, createDefaultRelease, createDefaultSchedule, readScenarioSettings,
     scenarioDefaults, releaseLocations, createModuleProfiles, moduleGroup } from "../src/lib/scenarioSettings.ts";
-import { displayDefaults, readDisplayPreferences, pickDisplayPreferences } from "../src/lib/displaySettings.ts";
+import { DISPLAY_STORAGE_KEY, displayDefaults, readDisplayPreferences, pickDisplayPreferences } from "../src/lib/displaySettings.ts";
 
 const today = new Date("2026-11-29T23:59:00Z");
 
@@ -80,7 +80,8 @@ test("partial older configs get missing fields while retaining explicit dates an
 
 test("invalid provided settings are rejected instead of silently replaced", () => {
     for (const value of [null, [], { particleCount: 0 }, { particleCount: 1.5 }, { timeStepMin: 0 },
-        { timeStepMin: NaN }, { forcingModel: "unknown" }, { advectionScheme: "unknown" },
+        { timeStepMin: NaN }, { snapshotInterval: 0 }, { snapshotInterval: 1.5 }, { snapshotInterval: 1001 },
+        { snapshotInterval: null }, { forcingModel: "unknown" }, { advectionScheme: "unknown" },
         { startDate: "2026-02-30" }, { startTime: "24:00" }, { endDate: "2020-01-01" },
         { diffusionCoeffs: [1] }, { diffusionCoeffs: [-1, 0] }, { generic: { windFactor: 101 } },
         { oil: { emulOnset: "unknown" } }, { sar: { capsizing: "false" } }, { releases: [] },
@@ -88,6 +89,19 @@ test("invalid provided settings are rejected instead of silently replaced", () =
         { releases: [{ schedule: [] }] }, { releases: [{ schedule: [{ duration: -1 }] }] }]) {
         assert.throws(() => readScenarioSettings(value, today), /Invalid scenario setting/);
     }
+});
+
+test("snapshot interval belongs to the scenario and imports from its legacy display location", () => {
+    const app = fixture();
+    app.applyConfig({ visualization: { snapshotInterval: 7 } });
+    assert.equal(app.config.snapshotInterval, 7);
+    const exported = app.getCurrentConfig();
+    assert.equal(exported.snapshotInterval, 7);
+    assert.equal("snapshotInterval" in exported.visualization, false);
+    app.applyConfig({ snapshotInterval: 3, visualization: { snapshotInterval: 7 } });
+    assert.equal(app.config.snapshotInterval, 3);
+    app.resetScenarioConfig(today);
+    assert.equal(app.config.snapshotInterval, 2);
 });
 
 test("startup and reset share defaults, preserve store methods and leave display preferences intact", () => {
@@ -155,6 +169,34 @@ test("bad imports leave the current setup untouched and legacy radii migrate bef
     assert.equal(app.resets, 1);
     assert.deepEqual(app.releaseConfig.releases.map((release: { radius: number }) => release.radius), [500, 500]);
     assert.equal(app.visualization.visualizationMode, "particles");
+});
+
+test("trajectory opacity migrates from old scenario fractions without changing new percentages", async () => {
+    const app = fixture();
+    for (const [version, opacity, expected] of [["0.6", 0.3, 30], ["0.6", 1, 100], ["0.7", 1, 1], ["0.7", 30, 30]] as const) {
+        await app.importScenario({ text: async () => JSON.stringify({
+            properties: { model: "DriftMap2D", version, config: { visualization: { trajectoryOpacity: opacity } } }, features: [],
+        }) });
+        assert.equal(app.visualization.trajectoryOpacity, expected);
+        assert.equal(app.getCurrentConfig().visualization.trajectoryOpacity, expected);
+    }
+});
+
+test("stored trajectory opacity migrates once and new low percentages remain unchanged", () => {
+    const saved = new Map<string, string>();
+    const read = () => load("../src/lib/stores/visualization.svelte.ts", {
+        $state: (value: unknown) => value, DISPLAY_STORAGE_KEY, readDisplayPreferences,
+        localStorage: { getItem: (key: string) => saved.get(key) ?? null },
+    }, ["visualization"]).visualization;
+    saved.set("driftmap2d.display.v1", JSON.stringify({ trajectoryOpacity: 0.3, particleOpacity: 45 }));
+    assert.equal(read().trajectoryOpacity, 30);
+    assert.equal(read().particleOpacity, 45);
+    saved.set(DISPLAY_STORAGE_KEY, JSON.stringify(pickDisplayPreferences(read())));
+    assert.equal(read().trajectoryOpacity, 30);
+    saved.set(DISPLAY_STORAGE_KEY, JSON.stringify({ trajectoryOpacity: 1 }));
+    assert.equal(read().trajectoryOpacity, 1);
+    saved.set(DISPLAY_STORAGE_KEY, "invalid json");
+    assert.equal(read().trajectoryOpacity, 30);
 });
 
 test("Generic and Oil share diffusion and schedules while SAR restores its separate profile", () => {
