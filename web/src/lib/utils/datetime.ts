@@ -15,5 +15,6 @@ export function getTotalDays(): number {
 }
 
 export function startDateTime() {
+    if (config.direction === "backward") return `${config.endDate} ${config.endTime}`;
     return `${config.startDate} ${config.startTime}`
 }

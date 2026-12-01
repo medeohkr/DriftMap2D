@@ -38,7 +38,9 @@ export function createProteus() {
         config.advectionScheme,
         config.diffusionScheme,
         new Float32Array(config.diffusionCoeffs),
-        config.forcingModel
+        config.forcingModel,
+        config.direction === "backward",
+        getTotalDays(),
     );
 }
 

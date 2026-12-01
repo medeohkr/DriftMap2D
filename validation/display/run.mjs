@@ -73,6 +73,10 @@ const entry = `
         flushSync(() => { simulation.simulationActive = true; });
         const ages = () => [...document.querySelectorAll('.age-labels span')].map(node => node.textContent).join(',');
         check(document.querySelector('.age-legend strong').textContent === 'Particle age (h)', 'trajectory legend identifies particle age');
+        flushSync(()=>{config.direction='backward';});
+        check(document.querySelector('.age-legend strong').textContent==='Before observation (h)',
+            'backward trajectory colors describe elapsed lookback rather than physical particle age');
+        flushSync(()=>{config.direction='forward';});
         check(ages() === '48,24,0', 'trajectory legend spans the requested interval');
         check(document.querySelector('.age-bar').style.background.includes('139, 82, 209'), 'trajectory legend uses the selected purple palette');
         flushSync(() => { config.endDate = '2026-12-03'; });

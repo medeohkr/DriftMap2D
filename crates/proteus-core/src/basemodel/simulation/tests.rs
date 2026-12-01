@@ -15,6 +15,7 @@ impl TileFetcher for UnusedFetcher {
 struct RecordingForcing {
     calls: RefCell<Vec<(ForcingFields, f32, Vec<(f32, f32)>)>>,
     missing_wind: bool,
+    time_varying: bool,
 }
 
 impl Forcing for RecordingForcing {
@@ -47,7 +48,7 @@ impl Forcing for RecordingForcing {
             .push((fields, hour, positions.clone()));
         positions
             .iter()
-            .map(|_| [0.0, 0.0, if missing { f32::NAN } else { 20.0 }, 0.0, 280.0])
+            .map(|_| [0.0, 0.0, if missing { f32::NAN } else { 20.0 + if self.time_varying { hour } else { 0.0 } }, 0.0, 280.0])
             .collect()
     }
 }
@@ -78,6 +79,41 @@ fn simulation(kind: &str, properties: &str, scheme: &str) -> Simulation {
     );
     simulation.release_particles(0);
     simulation
+}
+
+#[test]
+fn backward_generic_advection_uses_decreasing_rk_stage_times_and_retraces_uniform_flow() {
+    for (scheme, offsets) in [
+        ("euler", vec![0.0]), ("rk2", vec![0.0,-0.125]),
+        ("rk4", vec![0.0,-0.125,-0.125,-0.25]),
+    ] {
+        let mut simulation = simulation("generic", r#"{"wind_factor":0.02,"wind_deflection":0}"#, scheme);
+        let forcing = RecordingForcing::default();
+        simulation.update_particles_batch(-1.0/96.0, &forcing, 20261105, 24.0, &mask());
+        assert!(simulation.particles.lons[0] < 3.0);
+        let calls = forcing.calls.borrow();
+        for (call, offset) in calls.iter().zip(&offsets) {
+            assert!((call.1-(24.0+offset)).abs()<0.00001);
+        }
+        assert_eq!(calls.len(), offsets.len());
+        drop(calls);
+        simulation.update_particles_batch(1.0/96.0, &forcing, 20261105, 23.75, &mask());
+        assert!((simulation.particles.lons[0]-3.0).abs()<0.000001);
+        assert_eq!(simulation.particles.lats[0],59.0);
+    }
+}
+
+#[test]
+fn backward_rk_integrates_time_varying_forcing_at_the_correct_physical_times() {
+    for scheme in ["rk2","rk4"] {
+        let mut simulation = simulation("generic", r#"{"wind_factor":0.02,"wind_deflection":0}"#, scheme);
+        let forcing = RecordingForcing { time_varying: true, ..Default::default() };
+        simulation.update_particles_batch(-1.0/96.0, &forcing, 20261105, 12.0, &mask());
+        let expected = 3.0 - meters_per_degree_lon(0.02*(20.0+11.875)*900.0,59.0);
+        assert!((simulation.particles.lons[0]-expected).abs()<0.000002);
+        simulation.update_particles_batch(1.0/96.0, &forcing, 20261105, 11.75, &mask());
+        assert!((simulation.particles.lons[0]-3.0).abs()<0.000002);
+    }
 }
 
 #[test]
@@ -211,4 +247,49 @@ fn oil_uses_the_combined_temperature_sample_in_active_particle_order() {
         unreachable!()
     };
     assert_eq!(tracer.data.age, [900.0, 0.0, 900.0]);
+}
+
+#[test]
+fn backward_sar_jibes_with_positive_probability_and_keeps_capsize_state_fixed() {
+    let mut properties: serde_json::Value = serde_json::from_str(&leeway(true)).unwrap();
+    properties["jibe_probability"] = serde_json::json!(1.0);
+    let mut simulation = simulation("sar", &properties.to_string(), "rk4");
+    let forcing = RecordingForcing::default();
+    let TracerKind::Leeway(tracer) = &mut simulation.particles.tracer else { unreachable!() };
+    tracer.data.capsized[1] = true;
+    let orientations = tracer.data.orientation.clone();
+    simulation.update_particles_batch(-1.0/96.0,&forcing,20261105,12.0,&mask());
+    let TracerKind::Leeway(tracer) = &simulation.particles.tracer else { unreachable!() };
+    assert_eq!(tracer.data.orientation,orientations.into_iter().map(|o| !o).collect::<Vec<_>>());
+    assert_eq!(tracer.data.capsized,[false,true,false]);
+    assert!(simulation.particles.lons.iter().all(|lon| lon.is_finite()));
+    assert!(simulation.particles.lons[0] < 3.0 && simulation.particles.lons[2] < 3.0);
+    assert_eq!(simulation.particles.lons[1],3.0); // Existing capsized state has zero leeway in this fixture.
+    assert_eq!(tracer.windage(0,59.0,0.0,0.0),(0.0,0.0));
+}
+
+#[test]
+fn backward_oil_transports_without_changing_existing_weathering_state() {
+    let properties = serde_json::json!({
+        "wind_factor":0.02,"wind_deflection":0.0,"product_type":"test","api":30.0,
+        "density_kgm3":[[900.0,15.0]],"dynamic_viscosity_cp":[[9.0,15.0]],
+        "interfacial_tension_n_m":[[0.03,15.0]],"sara_mass_fractions":{"asphaltenes":0.03},
+        "boiling_points_c":[100.0,400.0],"molecular_weights_kg_mol":[0.1,0.3],
+        "component_mass_fractions":[0.5,0.5],"bullwinkle_fraction":0.05,"bulltime":0.0,
+    });
+    let mut simulation = simulation("oil",&properties.to_string(),"rk4");
+    let forcing = RecordingForcing::default();
+    simulation.update_particles_batch(1.0/96.0,&forcing,20261105,12.0,&mask());
+    let state = |tracer: &TracerKind| {
+        let TracerKind::Oil(tracer) = tracer else { unreachable!() };
+        (tracer.data.age.clone(),tracer.data.total_mass.clone(),tracer.data.mass_components.clone(),
+            tracer.data.f_evap.clone(),tracer.data.y_w.clone(),tracer.data.interfacial_area.clone(),
+            tracer.data.emulsification_start_age.clone())
+    };
+    let before = state(&simulation.particles.tracer);
+    assert_eq!(before.0,[900.0;3]);
+    simulation.update_particles_batch(-1.0/96.0,&forcing,20261105,12.25,&mask());
+    assert_eq!(state(&simulation.particles.tracer),before);
+    assert!((simulation.particles.lons[0]-3.0).abs()<0.000002);
+    assert_eq!(forcing.calls.borrow().last().unwrap().0,ForcingFields::CurrentsWind);
 }

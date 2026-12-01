@@ -30,9 +30,10 @@ function fixture(options: { frames?: { active: number; stranded: number }[]; day
     const engineWork = new EngineWork();
     const step = deferred();
     let constructions = 0;
+    let constructionArgs: unknown[] = [];
     let landReads = 0;
     class Proteus {
-        constructor() { constructions++; }
+        constructor(...args: unknown[]) { constructions++; constructionArgs=args; }
         step() { return step.promise; }
         current_day() { return 0; }
         current_time_str() { return "2026-11-29 00:00:00"; }
@@ -84,10 +85,25 @@ function fixture(options: { frames?: { active: number; stranded: number }[]; day
         clear_preloads: noop, getTotalDays: () => options.days ?? 0,
         startDateTime: () => "", releasesToJson: () => "[]", getTracerJson: () => "{}",
         getCentroidPosition: () => null,
-    }, ["startSimulation", "resetSimulation", "simulationStep"]);
+    }, ["startSimulation", "resetSimulation", "simulationStep", "createProteus"]);
     return { ...api, simulation, config, visualization, timeline, toasts, snapshots, engineWork, step, network,
-        get constructions() { return constructions; }, get landReads() { return landReads; } };
+        get constructions() { return constructions; }, get landReads() { return landReads; },
+        get constructionArgs() { return constructionArgs; } };
 }
+
+test("engine construction passes backward direction and the positive selected duration", () => {
+    const app=fixture({days:2});
+    for(const tracerType of ["generic","oil","sar"]) {
+        Object.assign(app.config,{direction:"backward",tracerType});
+        app.createProteus();
+        assert.equal(app.constructionArgs[0],tracerType);
+        assert.equal(app.constructionArgs[10],true);
+        assert.equal(app.constructionArgs[11],2);
+    }
+    Object.assign(app.config,{direction:"forward"});
+    app.createProteus();
+    assert.equal(app.constructionArgs[10],false);
+});
 
 test("snapshots store masses without contours and settings regenerate during a borrowed step and playback", () => {
     let busy = false;

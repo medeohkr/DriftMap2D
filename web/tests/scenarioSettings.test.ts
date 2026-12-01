@@ -104,6 +104,27 @@ test("snapshot interval belongs to the scenario and imports from its legacy disp
     assert.equal(app.config.snapshotInterval, 2);
 });
 
+test("backward direction persists, defaults forward for older scenarios, and supports every module", () => {
+    const app=fixture();
+    assert.equal(readScenarioSettings({},today).direction,"forward");
+    app.applyConfig({direction:"backward"});
+    assert.equal(app.getCurrentConfig().direction,"backward");
+    const clocks=load("../src/lib/utils/datetime.ts",{config:app.config},["startDateTime","getTotalDays"]);
+    assert.equal(clocks.startDateTime(),`${app.config.endDate} ${app.config.endTime}`);
+    assert.equal(clocks.getTotalDays(),2);
+    const exported=JSON.parse(JSON.stringify(app.getCurrentConfig()));
+    app.resetScenarioConfig(today);app.applyConfig(exported);
+    assert.equal(app.config.direction,"backward");
+    assert.equal(app.switchScenarioModule("oil"),true);
+    assert.equal(app.switchScenarioModule("sar"),true);
+    for(const tracerType of ["oil","sar"])
+        assert.equal(readScenarioSettings({direction:"backward",tracerType},today).direction,"backward");
+    assert.throws(()=>readScenarioSettings({direction:"invalid"},today),/direction/);
+    app.config.direction="forward";
+    assert.equal(clocks.startDateTime(),`${app.config.startDate} ${app.config.startTime}`);
+    assert.equal(app.switchScenarioModule("oil"),true);
+});
+
 test("startup and reset share defaults, preserve store methods and leave display preferences intact", () => {
     const app = fixture();
     assert.deepEqual(readScenarioSettings(app.getCurrentConfig(), today), createDefaultScenario(today));

@@ -45,7 +45,7 @@
         <div class="box-container" style="margin-top: 12px;">
             <div class="container-secondary">
                 <span>Emulsification Onset</span>
-                <select bind:value={oilOverrides.emulOnset} class="scheme-selector">
+                <select bind:value={oilOverrides.emulOnset} class="scheme-selector" disabled={config.direction === "backward"}>
                     <option value="oil">Oil Default</option>
                     <option value="time">After Time</option>
                     <option value="fraction">At Evap %</option>
@@ -58,6 +58,7 @@
                         type="number"
                         class="field-primary"
                         bind:value={oilOverrides.bulltime}
+                        disabled={config.direction === "backward"}
                         step="any"
                         min="0"
                         use:numberInput={{ min: 0, max: 1e3 }}
@@ -70,6 +71,7 @@
                         type="number"
                         class="field-primary"
                         bind:value={oilOverrides.bullwinkleFrac}
+                        disabled={config.direction === "backward"}
                         step="any"
                         min="0"
                         use:numberInput={{ min: 0, max: 100 }}
@@ -77,6 +79,9 @@
                 </div>
             {/if}
         </div>
+    {/if}
+    {#if config.direction === "backward"}
+        <span class="inline-label">Weathering is frozen during backward runs.</span>
     {/if}
 {:else if config.tracerType === "sar"}
     <div class="box-container">
@@ -93,13 +98,18 @@
         </div>
         <div class="container-secondary">
             <span>Object Can Capsize</span>
-            <select bind:value={objectOverrides.capsizing} class="scheme-selector">
+            <select value={config.direction === "backward" ? false : objectOverrides.capsizing} class="scheme-selector"
+                disabled={config.direction === "backward"}
+                onchange={event => { objectOverrides.capsizing = event.currentTarget.value === "true"; }}>
                 <option value={true}>True</option>
                 <option value={false}>False</option>
             </select>
         </div>
     </div>
-    {#if objectOverrides.capsizing}
+    {#if config.direction === "backward"}
+        <span class="inline-label">Capsizing is disabled during backward runs.</span>
+    {/if}
+    {#if objectOverrides.capsizing && config.direction !== "backward"}
         <div class="box-container" style="margin-top: 12px;">
             <div class="container-secondary">
                 <span>Wind Threshold (m/s)</span>

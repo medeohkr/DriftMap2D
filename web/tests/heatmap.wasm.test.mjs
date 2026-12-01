@@ -5,6 +5,30 @@ import init, { ParticleHeatmap, Proteus } from "../src/pkg/proteus_wasm.js";
 
 await init({ module_or_path: readFileSync(new URL("../src/pkg/proteus_wasm_bg.wasm", import.meta.url)) });
 
+test("backward WASM seeds the complete ensemble for every tracer module", async () => {
+    const releases=JSON.stringify([{lon:5,lat:60,radius:0,schedule:[{amount:0,duration:12},{amount:2,duration:6}]}]);
+    const properties={
+        generic:{wind_factor:0,wind_deflection:0},
+        sar:{downwind:[1,0,0],right:[0,0,0],left:[0,0,0],jibe_probability:0,capsizing:true,capsize_threshold:0,capsize_fraction:0.4,capsize_sigma:1},
+        oil:{wind_factor:0,wind_deflection:0,product_type:'test',api:30,density_kgm3:[[900,15]],dynamic_viscosity_cp:[[9,15]],
+            interfacial_tension_n_m:[[0.03,15]],sara_mass_fractions:{asphaltenes:0.03},boiling_points_c:[100,400],
+            molecular_weights_kg_mol:[0.1,0.3],component_mass_fractions:[0.5,0.5],bullwinkle_fraction:0.05,bulltime:0},
+    };
+    const create=kind=>new Proteus(kind,JSON.stringify(properties[kind]),
+        "2027-01-01 00:10",releases,8,15,"rk4","constant",new Float32Array([0,0]),"global",true,20/1440);
+    for(const kind of ['generic','sar','oil']) {
+        const engine=create(kind);
+        try {
+        await engine.step(0);
+        const frame=engine.get_particle_frame();
+        assert.equal(frame.activeIds.length,8);
+        assert.ok(frame.activeBirthDays.every(day=>day===0));
+        assert.equal(engine.current_day(),0);
+        assert.equal(engine.current_time_str(),"2027-01-01 00:10");
+        } finally {engine.free();}
+    }
+});
+
 test("WASM frames export owned masses and saved particles reproduce live heatmaps", async () => {
     const engine = new Proteus("generic", '{"wind_factor":0,"wind_deflection":0}',
         "2026-11-29 00:00", JSON.stringify([{ lon: 5, lat: 60, radius: 0, schedule: [{ amount: 2, duration: 0 }] }]),

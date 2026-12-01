@@ -19,8 +19,8 @@
 {#if mapUi.showLegend}
     <div id="concentration-legend">
         {#if isTrajectory}
-            <div class="age-legend" aria-label="Particle age in hours">
-                <strong>Particle age (h)</strong>
+            <div class="age-legend" aria-label={config.direction === "backward" ? "Hours before observation" : "Particle age in hours"}>
+                <strong>{config.direction === "backward" ? "Before observation (h)" : "Particle age (h)"}</strong>
                 <div class="age-scale">
                     <div class="age-bar" style:background={`linear-gradient(to top, ${ageColors.join(", ")})`}></div>
                     <div class="age-labels">

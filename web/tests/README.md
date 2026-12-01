@@ -1,5 +1,20 @@
 # visualization and simulation checks
 
+Naive backward integration is available for Generic Drift, Oil and SAR under Setup → Time interval.
+Backward Start is the later time and appears above the earlier End. Stored bounds remain
+chronological for forcing validation. All release schedules seed immediately in backward mode and
+are retained for forward runs. Advection/RK stage times reverse; diffusion continues
+spreading. SAR jibing uses positive elapsed time and capsizing stays disabled; Oil
+weathering state is frozen. Forward tracer settings are preserved. Coastal stranding
+remains absorbing; this is not Bayesian source inference. Scenario format 0.8 saves the direction; older files
+default forward. Snapshot days remain positive elapsed run time while their date strings
+decrease, keeping playback and trajectories in integration order.
+
+Run `node validation/backtrack/run.mjs` after rebuilding WASM for actual browser/WASM
+tests of all three integrators across midnight and year boundaries, historical tile
+selection, observation seeding, and exact partial final steps. Rust tests cover uniform
+and time-varying flow recovery and positive diffusion variance in reverse time.
+
 Scenario defaults live in `src/lib/scenarioSettings.ts`. Startup, release/schedule creation,
 and Reset Config share these values; reset creates fresh nested settings and dates in UTC
 at the time it is clicked. Imports fill missing settings from these defaults and reject

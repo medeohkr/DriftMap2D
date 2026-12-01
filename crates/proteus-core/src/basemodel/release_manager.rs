@@ -117,11 +117,19 @@ impl ReleaseManager {
     }
 
     pub fn update(&mut self, step_count: u32) -> Vec<ParticleSeed> {
+        self.update_at_hours(self.hours_per_step * (step_count + 1) as f32)
+    }
+
+    /// Backtracking seeds the complete observation ensemble before any transport.
+    pub fn release_all(&mut self) -> Vec<ParticleSeed> {
+        self.update_at_hours(f32::INFINITY)
+    }
+
+    fn update_at_hours(&mut self, hours: f32) -> Vec<ParticleSeed> {
         if self.total_released >= self.total_particles {
             return Vec::new();
         }
         let mut seeds = Vec::with_capacity(self.total_particles);
-        let hours = self.hours_per_step * (step_count + 1) as f32;
 
         for (i, release) in self.releases.iter().enumerate() {
             if self.total_released >= self.total_particles {
@@ -252,5 +260,17 @@ mod tests {
         let mut rng = StdRng::seed_from_u64(42);
         let particles = seed(100, &release, Normal::new(0.0, release.radius).unwrap(), &mut rng, 1.0);
         assert!(particles.iter().all(|p| p.lon == release.lon && p.lat == release.lat));
+    }
+
+    #[test]
+    fn observation_seeding_releases_all_schedules_once() {
+        let mut releases = ReleaseManager::new(
+            r#"[{"lon":5,"lat":60,"radius":0,"schedule":[{"amount":0,"duration":12},{"amount":2,"duration":6}]},
+                {"lon":6,"lat":61,"radius":0,"schedule":[{"amount":1,"duration":24}]}]"#, 9, 96);
+        let seeds = releases.release_all();
+        assert_eq!(seeds.len(), 9);
+        assert_eq!(seeds.iter().filter(|seed| seed.lon == 5.0).count(), 6);
+        assert!(releases.release_all().is_empty());
+        assert!(releases.update(96).is_empty());
     }
 }

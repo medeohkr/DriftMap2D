@@ -118,7 +118,7 @@ impl Simulation {
         if indices.is_empty() {
             return;
         }
-        let oil = matches!(self.particles.tracer, TracerKind::Oil(_));
+        let oil = dt >= 0.0 && matches!(self.particles.tracer, TracerKind::Oil(_));
         let generic = matches!(self.particles.tracer, TracerKind::Generic(_));
         starting_positions.clear();
         starting_positions.extend(
@@ -185,7 +185,7 @@ impl Simulation {
                 forcing.sample_soa_into(
                     positions,
                     current_day,
-                    hour + elapsed / 3600.0,
+                    (hour + elapsed / 3600.0).max(0.0),
                     ForcingFields::CurrentsWind,
                     stage_environment,
                 );

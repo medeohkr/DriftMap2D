@@ -29,7 +29,7 @@ impl Tracer for LeewayTracer {
     }
 
     fn step(&mut self, indices: &[usize], wind_speeds: &[f32], _sst_celsius: &[f32], dt: f32) {
-        let dt_hours = dt / 3600.0;
+        let dt_hours = dt.abs() / 3600.0;
         let p_jibe = 1.0 - (1.0 - self.properties.jibe_probability).powf(dt_hours);
         
         for (pos, &idx) in indices.iter().enumerate() {
@@ -37,7 +37,8 @@ impl Tracer for LeewayTracer {
                 self.data.orientation[idx] = !self.data.orientation[idx];
             }
             
-            if !self.properties.capsizing || self.data.capsized[idx] {
+            // Naive reverse transport keeps capsize state fixed; it does not un-capsize.
+            if dt < 0.0 || !self.properties.capsizing || self.data.capsized[idx] {
                 continue;
             }
             
@@ -53,6 +54,7 @@ impl Tracer for LeewayTracer {
 
     fn windage(&self, index: usize, _lat: f32, wind_u: f32, wind_v: f32) -> (f32, f32) {
         let wind_speed = (wind_u * wind_u + wind_v * wind_v).sqrt();
+        if wind_speed == 0.0 { return (0.0, 0.0); }
 
         let wind_dir_u = wind_u / wind_speed;
         let wind_dir_v = wind_v / wind_speed;

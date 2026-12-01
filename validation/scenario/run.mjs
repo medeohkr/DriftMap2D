@@ -13,6 +13,7 @@ import {mount,flushSync} from 'svelte';
 import UtilityBar from '${root}/src/components/UtilityBar.svelte';
 import AdvancedConfig from '${root}/src/components/config/AdvancedConfig.svelte';
 import TracerConfig from '${root}/src/components/config/TracerConfig.svelte';
+import SimulationTime from '${root}/src/components/config/SimulationTime.svelte';
 import ModuleSelection from '${root}/src/components/config/ModuleSelection.svelte';
 import {config,releaseConfig,oilOverrides,objectOverrides,genericOverrides,simulation,simulationTimeState,visualization} from '$lib/stores/index.svelte';
 import {createDefaultScenario,readScenarioSettings,scenarioDefaults} from '$lib/scenarioSettings';
@@ -20,6 +21,7 @@ import {getCurrentConfig} from '$lib/io/exportScenario';
 import {applyConfig} from '$lib/io/importScenario';
 mount(UtilityBar,{target:document.body});mount(AdvancedConfig,{target:document.body});mount(ModuleSelection,{target:document.body});
 mount(TracerConfig,{target:document.body});
+mount(SimulationTime,{target:document.body});
 const checks=[];
 function check(value,message){if(!value)throw new Error(message);checks.push(message);}
 function same(a,b){
@@ -29,6 +31,33 @@ function same(a,b){
 }
 try {
     flushSync();
+    const direction=[...document.querySelectorAll('label')].find(node=>node.textContent.includes('Direction')).querySelector('select');
+    check(direction.value==='forward','existing scenarios default to forward direction');
+    direction.value='backward';direction.dispatchEvent(new Event('change',{bubbles:true}));flushSync();
+    const dateInputs=()=>[...document.querySelectorAll('.time-picker input[type="date"]')].map(input=>input.value);
+    const timeLabels=()=>[...document.querySelectorAll('.time-picker .inline-container > .inline-label')].map(node=>node.textContent);
+    check(config.direction==='backward' && timeLabels().join(',')==='Start,End' && dateInputs().join(',')===[config.endDate,config.startDate].join(','),
+        'backward Start shows the later endpoint above the earlier End');
+    check([...document.querySelectorAll('#model-selector-basic option')].every(option=>!option.disabled),
+        'backward mode supports every tracer module');
+    const model=document.getElementById('model-selector-basic');
+    function selectModel(value){model.value=value;model.dispatchEvent(new Event('change',{bubbles:true}));flushSync();}
+    flushSync(()=>{objectOverrides.capsizing=true;});selectModel('sar');
+    const capsize=()=>[...document.querySelectorAll('.container-secondary')].find(node=>node.querySelector('span')?.textContent==='Object Can Capsize').querySelector('select');
+    check(capsize().disabled&&capsize().value==='false'&&objectOverrides.capsizing,
+        'backward SAR disables capsizing while preserving its forward preference');
+    selectModel('oil');
+    const weathering=[...document.querySelectorAll('.container-secondary')].find(node=>node.querySelector('span')?.textContent==='Emulsification Onset').querySelector('select');
+    check(weathering.disabled&&direction.value==='backward','backward Oil freezes weathering controls');
+    selectModel('sar');
+    flushSync(()=>{simulation.simulationActive=true;});
+    check(direction.disabled,'direction is locked during a run');
+    flushSync(()=>{simulation.simulationActive=false;});
+    direction.value='forward';direction.dispatchEvent(new Event('change',{bubbles:true}));flushSync();
+    check(!capsize().disabled&&capsize().value==='true','forward SAR restores its configured capsizing setting');
+    check(timeLabels().join(',')==='Start,End'&&dateInputs().join(',')===[config.startDate,config.endDate].join(','),
+        'forward mode restores chronological Start and End without changing dates');
+    selectModel('generic');flushSync(()=>{objectOverrides.capsizing=false;});
     const field=label=>[...document.querySelectorAll('.container-secondary')].find(node=>node.querySelector('span')?.textContent===label)?.querySelector('input');
     const commit=(input,value)=>{input.value=value;input.dispatchEvent(new Event('change',{bubbles:true}));flushSync();};
     const count=field('Particle Count'),timeStep=field('Time Step (minutes)');

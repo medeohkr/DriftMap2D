@@ -14,6 +14,7 @@ export interface Config {
     totalDays: number;
     tracerType: string;
     forcingModel: "global" | "norkyst"
+    direction: "forward" | "backward";
 }
 
 export const simulationTimeState = $state({ version: 0 });

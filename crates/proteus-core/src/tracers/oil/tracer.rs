@@ -23,6 +23,8 @@ impl Tracer for OilTracer {
     }
 
     fn step(&mut self, indices: &[usize], wind_speeds: &[f32], sst_celsius: &[f32], dt: f32) {
+        // Backtracking transports the supplied oil state without reversing weathering.
+        if dt < 0.0 { return; }
         weathering::step_particle_weathering(
             &mut self.data,
             &indices,

@@ -8,8 +8,6 @@
     let availabilityError = $state("");
     const datePart = (time: number) => new Date(time).toISOString().slice(0, 10);
     const timePart = (time: number) => new Date(time).toISOString().slice(11, 16);
-    const minDateStr = $derived(bounds ? datePart(bounds.start) : undefined);
-    const maxDateStr = $derived(bounds ? datePart(bounds.end) : undefined);
     const latestStart = $derived(bounds ? Math.min(bounds.end, utcInputTimestamp(config.endDate, config.endTime) - 60000) : null);
     const earliestEnd = $derived(bounds ? Math.max(bounds.start, utcInputTimestamp(config.startDate, config.startTime) + 60000) : null);
     const availabilityFormat = new Intl.DateTimeFormat("en-GB", {
@@ -72,70 +70,52 @@
     });
 </script>
 
+{#snippet endpointFields(endpoint: "start" | "end", label: string)}
+    {@const date = config[`${endpoint}Date`]}
+    {@const lower = endpoint === "start" ? (bounds?.start ?? null) : earliestEnd}
+    {@const upper = endpoint === "start" ? latestStart : (bounds?.end ?? null)}
+    <div class="inline-container" class:light={label === "Start"}>
+        <span class="inline-label">{label}</span>
+        <div class="date-time-container">
+            <input type="date" class="datetime-input" aria-label={`${label} date`}
+                aria-describedby="forcing-time-availability"
+                min={lower === null ? undefined : datePart(lower)}
+                max={upper === null ? undefined : datePart(upper)}
+                value={date} disabled={!bounds || simulation.simulationActive}
+                oninput={event => updateEndpoint(event, endpoint, "Date")}
+                onblur={event => { event.currentTarget.value = config[`${endpoint}Date`]; }} />
+            <input type="time" class="datetime-input" aria-label={`${label} time (UTC)`}
+                aria-describedby="forcing-time-availability" step="60"
+                min={lower !== null && date === datePart(lower) ? timePart(lower) : "00:00"}
+                max={upper !== null && date === datePart(upper) ? timePart(upper) : "23:59"}
+                value={config[`${endpoint}Time`]} disabled={!bounds || simulation.simulationActive}
+                oninput={event => updateEndpoint(event, endpoint, "Time")}
+                onblur={event => { event.currentTarget.value = config[`${endpoint}Time`]; }} />
+        </div>
+    </div>
+{/snippet}
+
 <div class="floating-container" aria-busy={loading}>
+    <label class="container-secondary">
+        <span>Direction</span>
+        <select class="scheme-selector" bind:value={config.direction} disabled={simulation.simulationActive}>
+            <option value="forward">Forward</option>
+            <option value="backward">Backward</option>
+        </select>
+    </label>
     {#if availabilityError}
         <span class="inline-label">{availabilityError}</span>
     {/if}
     
     <div class="time-picker">
     <div class="simulation-time-container">
-        <div class="inline-container light">
-            <span class="inline-label">Start</span>
-            <div class="date-time-container">
-                <input
-                    type="date"
-                    class="datetime-input"
-                    aria-describedby="forcing-time-availability"
-                    min={minDateStr}
-                    max={latestStart === null ? undefined : datePart(latestStart)}
-                    value={config.startDate}
-                    oninput={event => updateEndpoint(event, "start", "Date")}
-                    onblur={event => { event.currentTarget.value = config.startDate; }}
-                    disabled={!bounds || simulation.simulationActive}
-                />
-                <input
-                    type="time"
-                    class="datetime-input"
-                    aria-describedby="forcing-time-availability"
-                    step="60"
-                    min={bounds && config.startDate === minDateStr ? timePart(bounds.start) : "00:00"}
-                    max={latestStart !== null && config.startDate === datePart(latestStart) ? timePart(latestStart) : "23:59"}
-                    disabled={!bounds || simulation.simulationActive}
-                    value={config.startTime}
-                    oninput={event => updateEndpoint(event, "start", "Time")}
-                    onblur={event => { event.currentTarget.value = config.startTime; }}
-                />
-            </div>
-        </div>
-        
-        <div class="inline-container">
-            <span class="inline-label">End</span>
-            <div class="date-time-container">
-                <input
-                    type="date"
-                    class="datetime-input"
-                    aria-describedby="forcing-time-availability"
-                    min={earliestEnd === null ? undefined : datePart(earliestEnd)}
-                    max={maxDateStr}
-                    value={config.endDate}
-                    oninput={event => updateEndpoint(event, "end", "Date")}
-                    onblur={event => { event.currentTarget.value = config.endDate; }}
-                    disabled={!bounds || simulation.simulationActive}
-                />
-                <input
-                    type="time"
-                    class="datetime-input"
-                    aria-describedby="forcing-time-availability"
-                    step="60"
-                    min={earliestEnd !== null && config.endDate === datePart(earliestEnd) ? timePart(earliestEnd) : "00:00"}
-                    max={bounds && config.endDate === maxDateStr ? timePart(bounds.end) : "23:59"}
-                    disabled={!bounds || simulation.simulationActive}
-                    value={config.endTime}
-                    oninput={event => updateEndpoint(event, "end", "Time")}
-                    onblur={event => { event.currentTarget.value = config.endTime; }}
-                />
-            </div>
-        </div>
+        {#if config.direction === "backward"}
+            {@render endpointFields("end", "Start")}
+            {@render endpointFields("start", "End")}
+        {:else}
+            {@render endpointFields("start", "Start")}
+            {@render endpointFields("end", "End")}
+        {/if}
     </div>
     <span id="forcing-time-availability" class="availability-info" aria-live="polite">
         {#if bounds}

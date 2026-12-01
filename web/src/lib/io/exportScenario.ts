@@ -58,6 +58,7 @@ export interface DriftMap2DGeoJson {
 export function getCurrentConfig(): DriftMap2DConfig {
     return {
         tracerType: config.tracerType,
+        direction: config.direction,
         forcingModel: config.forcingModel,
 
         particleCount: config.particleCount,
@@ -160,7 +161,7 @@ export function exportScenario(filename?: string): void {
         type: "FeatureCollection",
         properties: {
             model: "DriftMap2D",
-            version: "0.7",
+            version: "0.8",
             date: new Date().toISOString(),
             includesSnapshots: hasSnapshots,
             config,

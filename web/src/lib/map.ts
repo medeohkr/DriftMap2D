@@ -268,7 +268,7 @@ export async function updateMarker(preload = true, appearance: { markerColor: st
 
     if (!preload) return;
     const positions = new Float32Array(getReleasePositions());
-    const currentDate = parseInt(config.startDate.replace(/-/g, ""));
+    const currentDate = parseInt((config.direction === "backward" ? config.endDate : config.startDate).replace(/-/g, ""));
     if (!simulation.simulationActive) {
         cancelMarkerPreloads();
         void preload_forcing(positions, currentDate, config.forcingModel)

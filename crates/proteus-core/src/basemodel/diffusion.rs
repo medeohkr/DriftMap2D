@@ -100,7 +100,7 @@ impl Diffusion {
         next.as_coordinates().iter().collect()
     }
     fn constant_soa(&mut self, positions: &mut VectorBuffer, dt_days: f32, k: f32) {
-        let sigma = (2.0 * k * (dt_days * 86400.0)).sqrt();
+        let sigma = (2.0 * k * (dt_days.abs() * 86400.0)).sqrt();
         for (lon, lat) in positions.x.iter_mut().zip(&mut positions.y) {
             // preserve the interleaved random draw order for each particle
             let dx = self.normal.sample(&mut self.rng) * sigma;
@@ -180,7 +180,7 @@ impl Diffusion {
             let dvdy = (v[b + 3] - v[b + 2]) / (2.0 * dy);
             let strain = (dudx.powi(2) + 0.5 * (dudy + dvdx).powi(2) + dvdy.powi(2)).sqrt();
             let k = cs * forcing.cell_area_m2(*lat) * strain;
-            let sigma = (2.0 * k * (dt_days * 86400.0)).sqrt();
+            let sigma = (2.0 * k * (dt_days.abs() * 86400.0)).sqrt();
             let dx = self.normal.sample(&mut self.rng) * sigma;
             let dy = self.normal.sample(&mut self.rng) * sigma;
             let scale = METERS_PER_DEGREE * lat.to_radians().cos();
@@ -193,6 +193,18 @@ impl Diffusion {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reverse_diffusion_spreads_with_finite_positive_variance() {
+        let mut diffusion = Diffusion::new("constant", vec![10.0, 0.0]);
+        let positions = vec![(0.0, 0.0); 30000];
+        let output = diffusion.constant_diffusion_step(&positions, -1.0 / 96.0, 10.0);
+        let variance = output.iter().map(|&(x,y)| {
+            assert!(x.is_finite() && y.is_finite());
+            (x*METERS_PER_DEGREE).powi(2)
+        }).sum::<f32>() / output.len() as f32;
+        assert!((16500.0..19500.0).contains(&variance)); // 2*K*900 = 18,000 m²
+    }
     use crate::{
         basemodel::Particles,
         forcing::{ForcingFields, LoaderError},

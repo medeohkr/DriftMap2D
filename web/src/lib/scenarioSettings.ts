@@ -37,6 +37,7 @@ export const scenarioDefaults: Omit<ScenarioSettings, "startDate" | "endDate" | 
     totalDays: 2,
     tracerType: "generic",
     forcingModel: "global",
+    direction: "forward",
     releases: [{ ...releaseLocations.global, radius: 500, schedule: [{ amount: 100, duration: 6 }] }],
     generic: { windFactor: 2, windDeflection: 0 },
     oil: { query: "Generic Light Crude", id: "GN00006", windFactor: 3, windDeflection: 0,
@@ -135,6 +136,7 @@ function readSchedule(value: unknown, fallback: Schedule[], path: string): Sched
 export function readScenarioSettings(value: unknown, now = new Date(), radiusScale = 1): ScenarioSettings {
     const input = record(value, "config"), result = createDefaultScenario(now);
     result.tracerType = choice(input.tracerType, result.tracerType, ["generic", "oil", "sar"], "tracerType");
+    result.direction = choice(input.direction, result.direction, ["forward", "backward"], "direction");
     result.forcingModel = choice(input.forcingModel, result.forcingModel, ["global", "norkyst"], "forcingModel");
     result.particleCount = number(input.particleCount, result.particleCount, "particleCount", 1, 100000, true);
     result.timeStepMin = number(input.timeStepMin, result.timeStepMin, "timeStepMin", Number.MIN_VALUE, 1440);
