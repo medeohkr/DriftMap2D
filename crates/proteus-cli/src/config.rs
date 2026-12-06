@@ -9,10 +9,29 @@ pub enum ForcingModel {
     Norkyst,
 }
 
+#[derive(Debug, Clone, Copy, Default, Deserialize, clap::ValueEnum, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub enum Direction {
+    #[default]
+    Forward,
+    Backward,
+}
+
 #[derive(Debug, Deserialize)]
 pub struct Config {
     /// Simulation start date, "YYYY-MM-DD HH:MM"
     pub start_date: String,
+    #[serde(default)]
+    pub direction: Direction,
+    /// Optional exact duration; steps must cover it. The final advance is clipped.
+    #[serde(default)]
+    pub duration_days: Option<f64>,
+    /// Exact initial [longitude, latitude] pairs, overriding release geometry/schedules.
+    #[serde(default)]
+    pub initial_positions: Option<Vec<[f32; 2]>>,
+    /// Match Find Origin's exclusion of land seeds, without excluding later stranding.
+    #[serde(default)]
+    pub exclude_initial_land: bool,
 
     /// Tracer type: "generic", "oil", or "sar"
     pub tracer_type: String,

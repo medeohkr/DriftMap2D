@@ -12,7 +12,7 @@ const root = fileURLToPath(new URL('../../web', import.meta.url)).replaceAll('\\
 const entry = `
     import { mount, flushSync } from 'svelte';
     import App from '${root}/src/App.svelte';
-    import { config, simulation, mapUi } from '$lib/stores/index.svelte';
+    import { config, simulation, mapUi, stats, timeline } from '$lib/stores/index.svelte';
     import { visualization } from '$lib/stores/visualization.svelte';
     mount(App, { target: document.body });
     const checks = [];
@@ -114,6 +114,15 @@ const entry = `
         check(visualization.particleOpacity === 70 && visualization.colorBands === 4 && visualization.concentrationMax === 1 && visualization.logFactor === 5, 'display reset restores appearance and advanced defaults');
         check(visualization.probabilityLevels.join(',') === '0.25,0.5,0.75,0.95', 'display reset restores SAR coverage defaults');
         check(config.tracerType === 'sar', 'display reset preserves simulation configuration');
+        flushSync(()=>{config.tracerType='oil';config.direction='forward';simulation.simulationActive=true;});
+        check(document.getElementById('emulsified').textContent.trim()==='15.5%' && document.getElementById('evaporated').textContent.trim()==='8%', 'forward oil shows weathering percentages');
+        flushSync(()=>{config.direction='backward';});
+        check(document.getElementById('emulsified').textContent.trim()==='-' && document.getElementById('evaporated').textContent.trim()==='-', 'backward oil marks weathering as unavailable');
+        flushSync(()=>{timeline.playbackMode=true;});
+        check(document.getElementById('emulsified').textContent.trim()==='-' && document.getElementById('evaporated').textContent.trim()==='-', 'backward playback also hides frozen weathering percentages');
+        check(stats.emulsified==='15.5' && stats.evaporated==='8', 'backward statistics display preserves the underlying diagnostics');
+        flushSync(()=>{config.direction='forward';});
+        check(document.getElementById('emulsified').textContent.trim()==='15.5%' && document.getElementById('evaporated').textContent.trim()==='8%', 'forward weathering percentages return when direction changes');
         document.body.innerHTML = '<pre id="results">' + JSON.stringify({passed: true, checks}) + '</pre>';
     } catch (error) {
         document.body.innerHTML = '<pre id="results">' + JSON.stringify({passed: false, error: String(error), checks}) + '</pre>';
@@ -157,11 +166,12 @@ const output = await build({
                 export function toggleTrajectoryMode() { visualization.visualizationMode = 'trajectory'; }
             `;
             if (normalized === root + '/src/components/Sidebar.svelte') return `<script>import Controls from './config/VisualizationConfig.svelte';</script><Controls />`;
-            if (['TitleHeader','MapView','Stats','Timeline','CurrentDay','Toast'].some(name => normalized === root + '/src/components/' + name + '.svelte')) return '<div></div>';
+            if (['TitleHeader','MapView','Timeline','CurrentDay','Toast'].some(name => normalized === root + '/src/components/' + name + '.svelte')) return '<div></div>';
             if (id.replaceAll('\\', '/') === root + '/src/lib/stores/index.svelte.ts') return `
                 import {visualization} from './visualization.svelte';
                 export const config = $state({tracerType: 'oil', startDate: '2026-11-29', startTime: '00:00', endDate: '2026-12-01', endTime: '00:00'});
                 export const simulation = $state({simulationActive: false});
+                export const stats = $state({activeParticles:'10',stranded:'20',emulsified:'15.5',evaporated:'8',totalMass:'100'});
                 export const sidebarState = $state({collapseStage: 0});
                 export const mapUi = $state({showStats: false, legendVisibility: 'automatic', get showLegend() {
                     return this.legendVisibility === 'automatic' ? simulation.simulationActive && ['heatmap', 'trajectory'].includes(visualization.visualizationMode) : this.legendVisibility === 'shown';

@@ -18,13 +18,13 @@
             <div class="container-secondary">
                 <span class="stats-primary-text">Emulsified</span>
                 <span class="unit-text" id="emulsified"
-                    >{simulation.simulationActive ? `${formatNumber(stats.emulsified)}%` : "—"}</span
+                    >{config.direction === "backward" ? "-" : simulation.simulationActive ? `${formatNumber(stats.emulsified)}%` : "—"}</span
                 >
             </div>
             <div class="container-secondary">
                 <span class="stats-primary-text">Evaporated</span>
                 <span class="unit-text" id="evaporated"
-                    >{simulation.simulationActive ? `${formatNumber(stats.evaporated)}%` : "—"}</span
+                    >{config.direction === "backward" ? "-" : simulation.simulationActive ? `${formatNumber(stats.evaporated)}%` : "—"}</span
                 >
             </div>
         {/if}

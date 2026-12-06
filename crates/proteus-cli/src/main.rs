@@ -4,9 +4,9 @@ mod tracer;
 mod particle_output;
 
 use anyhow::{Context, Result};
-use chrono::{Datelike, NaiveDateTime, Timelike};
+use chrono::{Datelike, NaiveDateTime};
 use clap::Parser;
-use config::{Config, ForcingModel, ReleasesSpec};
+use config::{Config, Direction, ForcingModel, ReleasesSpec};
 use fetch::ReqwestFetcher;
 use proteus_core::basemodel::{LandMaskLoader, Simulation};
 use proteus_core::forcing::{Forcing, ForcingKind};
@@ -21,6 +21,9 @@ const MIN_LAT: f32 = -80.0;
 struct Args {
     /// Path to the JSON config file
     config: PathBuf,
+    /// integrate backward from start_date, or forward (default)
+    #[arg(long, value_enum)]
+    direction: Option<Direction>,
 
     /// override the forcing model selected in the config
     #[arg(long, value_enum)]
@@ -53,6 +56,7 @@ async fn main() -> Result<()> {
     if let Some(model) = args.forcing_model {
         config.forcing_model = model;
     }
+    if let Some(direction) = args.direction { config.direction = direction; }
     if let Some(path) = args.particle_output { config.particle_output = Some(path); }
     if let Some(interval) = args.snapshot_every { config.snapshot_every = interval; }
     tokio::task::LocalSet::new().run_until(run(config, config_dir)).await
@@ -75,6 +79,18 @@ async fn run(config: Config, config_dir: &std::path::Path) -> Result<()> {
     let steps_per_day = (1440.0 / config.time_step_minutes) as u32;
     if steps_per_day == 0 {
         anyhow::bail!("time_step_minutes too large (must produce at least 1 step/day)");
+    }
+    anyhow::ensure!(config.particles > 0 && config.particles <= u32::MAX as usize, "particles must be positive and fit a particle ID");
+    let final_step = if let Some(days) = config.duration_days {
+        anyhow::ensure!(days.is_finite() && days > 0.0, "duration_days must be finite and positive");
+        let required = (days * steps_per_day as f64).ceil();
+        anyhow::ensure!(required <= config.steps as f64, "steps do not cover duration_days");
+        required as u32
+    } else { config.steps };
+    if let Some(positions) = &config.initial_positions {
+        anyhow::ensure!(positions.len() == config.particles && positions.iter().all(|p|
+            p[0].is_finite() && p[1].is_finite() && p[0].abs() <= 180.0 && p[1].abs() <= 90.0),
+            "initial_positions must contain one valid lon/lat pair per particle");
     }
 
     let releases_json = resolve_releases(&config.releases, config_dir)?;
@@ -111,13 +127,26 @@ async fn run(config: Config, config_dir: &std::path::Path) -> Result<()> {
     // One centroid per step, plus the initial seed position at step 0.
     let mut results: Vec<(usize, f32, f32, f32, f32)> =
         Vec::with_capacity(config.steps as usize + 1);
-    let dt_days = 1.0 / steps_per_day as f32;
     let mut preparation_positions = Vec::new();
 
-    for step_count in 0..=config.steps {
+    for step_count in 0..=final_step {
         // Step 0 is the seeding step: seed, record initial centroid, do not advance.
         if step_count == 0 {
-            simulation.release_particles(0);
+            if let Some(positions) = &config.initial_positions {
+                for point in positions { simulation.particles.add_particle(point[0], point[1]); }
+            } else if config.direction == Direction::Backward {
+                for seed in simulation.release_manager.release_all() {
+                    simulation.particles.add_particle(seed.lon, seed.lat);
+                }
+            } else { simulation.release_particles(0); }
+            if config.exclude_initial_land {
+                simulation.particles.active_positions_into(&mut preparation_positions);
+                landmask.load_landmask_tiles_slice(&preparation_positions).await.map_err(anyhow::Error::msg)?;
+                for i in 0..simulation.particles.len {
+                    simulation.particles.stranded[i] = landmask.is_on_land(simulation.particles.lons[i], simulation.particles.lats[i]);
+                }
+                anyhow::ensure!(simulation.particles.unstranded_count() > 0, "No water candidates in the initial ensemble");
+            }
             if let Some(writer) = &mut particle_file {
                 particle_output::write_snapshot(writer, 0, start_date, simulation.get_particles())?;
             }
@@ -134,32 +163,38 @@ async fn run(config: Config, config_dir: &std::path::Path) -> Result<()> {
         }
 
         // Step N: advance from t = (N-1)*dt to t = N*dt.
-        let elapsed = simulation_time(start_date, step_count - 1, steps_per_day);
-        let date = elapsed.date();
+        let begin = run_time(start_date, step_count - 1, steps_per_day, config.direction, config.duration_days);
+        let end = run_time(start_date, step_count, steps_per_day, config.direction, config.duration_days);
+        let dt_days = (end - begin).num_milliseconds() as f32 / 86_400_000.0;
+        let earliest = begin.min(end);
+        let date = earliest.date();
+        let midnight = date.and_hms_opt(0, 0, 0).unwrap();
         let current_date_int =
             date.year() as usize * 10000 + date.month() as usize * 100 + date.day() as usize;
-        let hour = elapsed.hour() as f32 + elapsed.minute() as f32 / 60.0
-            + elapsed.second() as f32 / 3600.0;
+        let hour = (begin - midnight).num_milliseconds() as f32 / 3_600_000.0;
+        let preparation_hour = (earliest - midnight).num_milliseconds() as f32 / 3_600_000.0;
 
-        simulation.release_particles(step_count);
+        if config.direction == Direction::Forward && config.initial_positions.is_none() {
+            simulation.release_particles(step_count);
+        }
 
         simulation.particles.active_positions_into(&mut preparation_positions);
         let preload_revision = fetcher.begin_plan();
         forcing
-            .prepare_forcing_slice(&preparation_positions, current_date_int, hour, dt_days * 24.0)
+            .prepare_forcing_slice(&preparation_positions, current_date_int, preparation_hour, dt_days.abs() * 24.0)
             .await
             .with_context(|| format!("failed to prepare forcing for step {step_count}"))?;
-        forcing.validate_forcing_interval(current_date_int, hour, dt_days * 24.0)?;
+        forcing.validate_forcing_interval(current_date_int, preparation_hour, dt_days.abs() * 24.0)?;
         fetcher.finish_plan(preload_revision, forcing.preload_urls());
         landmask.load_landmask_tiles_slice(&preparation_positions).await.map_err(anyhow::Error::msg)?;
 
         // cached steps also yield so native background downloads can make progress
         tokio::task::yield_now().await;
         simulation.update_particles_batch(dt_days, &forcing, current_date_int, hour, &landmask);
-        if particle_output::should_snapshot(step_count, config.steps, config.snapshot_every) {
+        if particle_output::should_snapshot(step_count, final_step, config.snapshot_every) {
             if let Some(writer) = &mut particle_file {
                 particle_output::write_snapshot(writer, step_count,
-                    simulation_time(start_date, step_count, steps_per_day), simulation.get_particles())?;
+                    end, simulation.get_particles())?;
             }
         }
 
@@ -189,6 +224,7 @@ async fn run(config: Config, config_dir: &std::path::Path) -> Result<()> {
             |(step, lon, lat, evaporation_percent, emulsification_percent)| {
                 serde_json::json!({
                     "step": step,
+                    "time": run_time(start_date, *step as u32, steps_per_day, config.direction, config.duration_days).format("%Y-%m-%dT%H:%M:%SZ").to_string(),
                     "lon": lon,
                     "lat": lat,
                     "evaporation_percent": evaporation_percent,
@@ -314,9 +350,15 @@ fn resolve_tile_base_url(tile_url: Option<&str>, model: ForcingModel) -> String 
     }
 }
 
+fn run_time(start: NaiveDateTime, step: u32, steps_per_day: u32, direction: Direction, duration: Option<f64>) -> NaiveDateTime {
+    let days = step as f64 / steps_per_day as f64;
+    let millis = (duration.map_or(days, |limit| days.min(limit)) * 86_400_000.0).round() as i64;
+    start + chrono::Duration::milliseconds(if direction == Direction::Backward { -millis } else { millis })
+}
+
+#[cfg(test)]
 fn simulation_time(start: NaiveDateTime, step: u32, steps_per_day: u32) -> NaiveDateTime {
-    let seconds = (step as f64 * 86400.0 / steps_per_day as f64).round() as i64;
-    start + chrono::Duration::seconds(seconds)
+    run_time(start, step, steps_per_day, Direction::Forward, None)
 }
 
 #[cfg(test)]
@@ -368,6 +410,19 @@ mod tests {
         assert_eq!(simulation_time(start, 0, 96), start);
         assert_eq!(simulation_time(start, 1, 96).to_string(), "2026-10-24 00:00:00");
         assert_eq!(simulation_time(start, 2, 96).to_string(), "2026-10-24 00:15:00");
+    }
+
+    #[test]
+    fn backward_clock_and_override_keep_positive_steps_and_clip_the_final_advance() {
+        let start = NaiveDateTime::parse_from_str("2027-01-01 00:10", "%Y-%m-%d %H:%M").unwrap();
+        assert_eq!(run_time(start, 1, 96, Direction::Backward, Some(20.0/1440.0)).to_string(), "2026-12-31 23:55:00");
+        assert_eq!(run_time(start, 2, 96, Direction::Backward, Some(20.0/1440.0)).to_string(), "2026-12-31 23:50:00");
+        assert_eq!(run_time(start, 3, 96, Direction::Backward, Some(20.0/1440.0)), run_time(start, 2, 96, Direction::Backward, Some(20.0/1440.0)));
+        let args = Args::try_parse_from(["proteus", "config.json", "--direction", "backward"]).unwrap();
+        assert_eq!(args.direction, Some(Direction::Backward));
+        assert_eq!(serde_json::from_value::<Config>(config_value()).unwrap().direction, Direction::Forward);
+        let mut value = config_value(); value["direction"] = serde_json::json!("origin");
+        assert!(serde_json::from_value::<Config>(value).is_err());
     }
 
     #[tokio::test]

@@ -105,9 +105,7 @@
         />
     </div>
 </div>
-{#if config.direction === "backward"}
-    <span class="inline-label">All particles are seeded at Start; release schedules apply to forward runs.</span>
-{:else if config.tracerType !== "sar"}
+{#if config.tracerType !== "sar"}
     <div class="floating-container schedule" class:multiple-intervals={multipleIntervals}>
         <div class="schedule-heading">
             <span>Release Schedule</span>

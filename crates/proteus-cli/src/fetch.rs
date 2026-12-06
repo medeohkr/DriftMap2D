@@ -122,7 +122,8 @@ mod tests {
                 std::fs::remove_file(&path).unwrap();
                 assert_eq!(demand.fetch_bytes(&url).await.unwrap(), [4, 5, 6]);
                 fetcher.finish_plan(fetcher.begin_plan(), Vec::new());
-                assert!(demand.preloaded(&url).is_none());
+                // Superseding a plan cancels pending work but retains completed tiles.
+                assert_eq!(demand.preloaded(&url).unwrap(), [4, 5, 6]);
             })
             .await;
         if path.exists() {
