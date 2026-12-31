@@ -49,6 +49,7 @@
         padding: var(--spacing-mini);
         border: var(--border-color) solid var(--border-sm);
         border-radius: var(--border-sm);
+        box-shadow: var(--shadow-panel);
         font-family: var(--font-family);
         white-space: nowrap;
     }

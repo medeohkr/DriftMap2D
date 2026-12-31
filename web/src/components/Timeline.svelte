@@ -242,6 +242,7 @@
         background: var(--bg-primary);
         border: var(--border-sm) solid var(--border-color);
         border-radius: var(--border-md);
+        box-shadow: var(--shadow-panel);
     }
     .timeline-controls {
         display: flex;
