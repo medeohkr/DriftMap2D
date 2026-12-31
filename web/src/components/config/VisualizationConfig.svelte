@@ -1,6 +1,6 @@
 <script lang="ts">
     import ColorControl from "./ColorControl.svelte";
-    import { config } from "$lib/stores/index.svelte";
+    import { config, mapUi } from "$lib/stores/index.svelte";
     import { visualization } from "$lib/stores/visualization.svelte";
     import {
         readDisplayPreferences,
@@ -31,6 +31,8 @@
     );
     function resetDisplaySettings() {
         Object.assign(visualization, readDisplayPreferences(null));
+        mapUi.statsVisibility = "automatic";
+        mapUi.legendVisibility = "automatic";
     }
     type NumericSetting =
         | "markerOpacity"
@@ -120,6 +122,17 @@
     </label>
 {/snippet}
 
+{#snippet overlayRow(label: string, key: "statsVisibility" | "legendVisibility")}
+    <label class="container-secondary">
+        <span>{label}</span>
+        <select class="scheme-selector" bind:value={mapUi[key]}>
+            <option value="automatic">Auto</option>
+            <option value="shown">Show</option>
+            <option value="hidden">Hide</option>
+        </select>
+    </label>
+{/snippet}
+
 <section class="parameter-group display-group">
     <details open class="floating-container">
         <summary>Map</summary>
@@ -181,6 +194,15 @@
                     ></select
                 >
             </label>
+        </div>
+    </details>
+</section>
+<section class="parameter-group display-group">
+    <details open class="floating-container">
+        <summary>Overlays</summary>
+        <div class="box-container">
+            {@render overlayRow("Stats", "statsVisibility")}
+            {@render overlayRow("Legend", "legendVisibility")}
         </div>
     </details>
 </section>

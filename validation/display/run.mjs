@@ -21,7 +21,16 @@ const entry = `
     function change(input, value) { input.value = value; input.dispatchEvent(new Event('change', {bubbles: true})); flushSync(); }
     try {
         flushSync();
-        check([...document.querySelectorAll('section > details > summary')].map(node => node.textContent).join(',') === 'Map,Particles,Heatmap,Trajectory', 'Display has no Playback accordion');
+        check([...document.querySelectorAll('section > details > summary')].map(node => node.textContent).join(',') === 'Map,Overlays,Particles,Heatmap,Trajectory', 'Display includes the Overlays accordion');
+        const overlays = row('Stats').closest('details');
+        const statsSelect = row('Stats').querySelector('select');
+        const legendSelect = row('Legend').querySelector('select');
+        check(overlays.querySelectorAll('select').length === 2 && statsSelect.value === 'automatic' &&
+            legendSelect.value === 'automatic', 'Stats and Legend default to Auto');
+        change(statsSelect, 'shown');
+        check(mapUi.statsVisibility === 'shown' && document.getElementById('stats-container').getAttribute('aria-hidden') === 'false', 'Stats can be shown before a run');
+        change(statsSelect, 'automatic');
+        check(document.getElementById('stats-container').getAttribute('aria-hidden') === 'true', 'Auto hides Stats before a run');
         check(row('Max Plots').querySelector('input').value === '200', 'maximum plots defaults to 200');
         check(row('Line Thickness').querySelector('input').value === '0.5', 'trajectory thickness defaults to 0.5px');
         check(row('Line Opacity').querySelector('input').value === '30' && row('Line Opacity').textContent.includes('%'), 'trajectory opacity defaults to 30 percent');
@@ -81,9 +90,11 @@ const entry = `
         check(document.querySelector('.age-bar').style.background.includes('139, 82, 209'), 'trajectory legend uses the selected purple palette');
         flushSync(() => { config.endDate = '2026-12-03'; });
         check(ages() === '96,48,0', 'legend updates when the simulation interval changes');
-        flushSync(() => { config.endDate = '2026-12-01'; mapUi.legendVisibility = 'hidden'; });
+        flushSync(() => { config.endDate = '2026-12-01'; });
+        change(legendSelect, 'hidden');
         check(!document.querySelector('#concentration-legend'), 'manual legend hiding is preserved');
         flushSync(() => { mapUi.legendVisibility = 'automatic'; });
+        check(legendSelect.value === 'automatic', 'Legend selector follows changes to the shared visibility preference');
         document.getElementById('heatmap-toggle').click(); flushSync();
         check(!document.querySelector('.age-legend') && document.querySelector('.legend-labels').textContent.includes('t / km'), 'heatmap restores the concentration legend');
         document.getElementById('particle-toggle').click(); flushSync();
@@ -102,8 +113,11 @@ const entry = `
         check(![...document.querySelectorAll('label')].find(node => node.querySelector('span')?.textContent === 'Opacity (%)').querySelector('input').disabled, 'appearance remains editable during playback');
         const resetButton = document.querySelector('.reset-display');
         check(!resetButton.disabled, 'display reset is enabled during a simulation');
+        change(statsSelect, 'hidden');
+        change(legendSelect, 'hidden');
         flushSync(() => { config.snapshotInterval = 7; });
         resetButton.click();flushSync();
+        check(statsSelect.value === 'automatic' && legendSelect.value === 'automatic', 'display reset restores Auto for Stats and Legend');
         check(config.snapshotInterval === 7 && simulation.simulationActive && visualization.particleOpacity === 70,
             'display reset during simulation preserves recording settings and resets appearance');
         flushSync(() => { simulation.simulationActive = false; config.tracerType = 'sar'; });
@@ -173,7 +187,9 @@ const output = await build({
                 export const simulation = $state({simulationActive: false});
                 export const stats = $state({activeParticles:'10',stranded:'20',emulsified:'15.5',evaporated:'8',totalMass:'100'});
                 export const sidebarState = $state({collapseStage: 0});
-                export const mapUi = $state({showStats: false, legendVisibility: 'automatic', get showLegend() {
+                export const mapUi = $state({statsVisibility: 'automatic', legendVisibility: 'automatic', get showStats() {
+                    return this.statsVisibility === 'automatic' ? simulation.simulationActive : this.statsVisibility === 'shown';
+                }, get showLegend() {
                     return this.legendVisibility === 'automatic' ? simulation.simulationActive && ['heatmap', 'trajectory'].includes(visualization.visualizationMode) : this.legendVisibility === 'shown';
                 }});
                 export const timeline = $state({playbackMode: false});
