@@ -12,6 +12,11 @@
     let query = $state("");
     let results: SarObject[] = $state([]);
     let isFocused = $state(false);
+    let container: HTMLDivElement;
+
+    function closeOutside(target: EventTarget | null) {
+        if (target instanceof Node && !container.contains(target)) isFocused = false;
+    }
 
     $effect(() => {
         if (query.length > 0) {
@@ -30,7 +35,10 @@
     }
 </script>
 
-<div class="object-selector-container">
+<svelte:window onpointerdown={(event) => closeOutside(event.target)} />
+
+<div class="object-selector-container" bind:this={container}
+    onfocusout={(event) => closeOutside(event.relatedTarget)}>
     <div class="floating-container">
         <span>SAR Object</span>
         <input
@@ -38,19 +46,15 @@
             type="text"
             bind:value={query}
             onfocus={() => isFocused = true}
-            onblur={() => isFocused = false}
-            placeholder={objectOverrides.query}
+            placeholder={isFocused ? "Search objects…" : objectOverrides.query || "Search objects…"}
         />
     </div>
 
     {#if isFocused && results.length > 0}
-        <ul class="object-results">
+        <ul class="results" tabindex="-1">
             {#each results as object}
                 <li>
-                    <button
-                        class="object-item"
-                        onmousedown={() => selectObject(object)}
-                    >
+                    <button onmousedown={() => selectObject(object)}>
                         <span class="object-name">{object.name}</span>
                     </button>
                 </li>
@@ -68,52 +72,6 @@
 .object-search {
     width: 100%;
     text-overflow: ellipsis;
-}
-
-.object-results {
-    position: absolute;
-    top: 100%;
-    overflow-x: auto;
-    overflow-y: auto;
-    width: 100%;
-    max-height: var(--search-results-height);
-    padding: 0;
-    background: var(--bg-tertiary);
-    border-radius: var(--border-md);
-    box-shadow: var(--shadow-popup);
-    scrollbar-width: thin;
-    list-style: none;
-    z-index: 10;
-    margin-top: var(--search-results-offset);
-}
-
-.object-results li {
-    margin: 0;
-    padding: 0;
-}
-
-.object-item {
-    display: flex;
-    width: 100%;
-    padding: var(--spacing-xs) var(--spacing-sm);
-    font-family: var(--font-family);
-    font-size: var(--font-size-xxs);
-    font-weight: var(--weight-primary);
-    text-align: left;
-    background: none;
-    border: none;
-    cursor: pointer;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: var(--border-sm) solid var(--border-color);
-}
-
-.object-item:hover {
-    background: var(--bg-hover);
-}
-
-.object-item:last-child {
-    border-bottom: none;
 }
 
 .object-name {

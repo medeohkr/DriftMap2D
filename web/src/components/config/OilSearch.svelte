@@ -5,6 +5,11 @@
     let query = $state("");
     let results: OilRecord[] = $state([]);
     let isFocused = $state(false);
+    let container: HTMLDivElement;
+
+    function closeOutside(target: EventTarget | null) {
+        if (target instanceof Node && !container.contains(target)) isFocused = false;
+    }
 
     $effect(() => {
         if (query.length > 0) {
@@ -23,7 +28,10 @@
     }
 </script>
 
-<div class="oil-selector-container">
+<svelte:window onpointerdown={(event) => closeOutside(event.target)} />
+
+<div class="oil-selector-container" bind:this={container}
+    onfocusout={(event) => closeOutside(event.relatedTarget)}>
     <div class="floating-container">
         <span>Oil Type</span>
         <input
@@ -31,19 +39,15 @@
             type="text"
             bind:value={query}
             onfocus={() => isFocused = true}
-            onblur={() => isFocused = false}
-            placeholder={oilOverrides.query}
+            placeholder={isFocused ? "Search oils…" : oilOverrides.query || "Search oils…"}
         />
     </div>
 
     {#if isFocused && results.length > 0}
-        <ul class="oil-results">
+        <ul class="results" tabindex="-1">
             {#each results as oil}
                 <li>
-                    <button
-                        class="oil-item"
-                        onmousedown={() => selectOil(oil)}
-                    >
+                    <button onmousedown={() => selectOil(oil)}>
                         <span class="oil-name">{oil.name || oil.oil_id}</span>
                         <span class="oil-api">API: {oil.api_gravity?.toFixed(1) ?? '?'}</span>
                     </button>
@@ -62,51 +66,6 @@
 .oil-search {
     width: 100%;
     text-overflow: ellipsis;
-}
-
-.oil-results {
-    position: absolute;
-    top: 100%;
-    overflow-y: auto;
-    width: 100%;
-    max-height: var(--search-results-height);
-    padding: 0;
-    background: var(--bg-tertiary);
-    border-radius: var(--border-md);
-    box-shadow: var(--shadow-popup);
-    scrollbar-width: thin;
-    list-style: none;
-    z-index: 10;
-    margin-top: var(--search-results-offset);
-}
-
-.oil-results li {
-    margin: 0;
-    padding: 0;
-}
-
-.oil-item {
-    display: flex;
-    width: 100%;
-    padding: var(--spacing-xs) var(--spacing-sm);
-    font-family: var(--font-family);
-    font-size: var(--font-size-xxs);
-    font-weight: var(--weight-primary);
-    text-align: left;
-    background: none;
-    border: none;
-    cursor: pointer;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: var(--border-sm) solid var(--border-color);
-}
-
-.oil-item:hover {
-    background: var(--bg-hover);
-}
-
-.oil-item:last-child {
-    border-bottom: none;
 }
 
 .oil-name {
