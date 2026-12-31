@@ -108,6 +108,11 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type=
 select {
     height: var(--height-control);
 }
+button,
+[role="button"] {
+    -webkit-user-select: none;
+    user-select: none;
+}
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
@@ -231,14 +236,6 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 input[type="date"]::-webkit-calendar-picker-indicator:hover,
 input[type="time"]::-webkit-calendar-picker-indicator:hover {
     opacity: 1;
-}
-.run-actions button,
-.inspector-tabs button,
-.map-toggles button,
-.visualization-toggle-container button,
-.timeline-controls button {
-    -webkit-user-select: none;
-    user-select: none;
 }
 details > summary {
     color: var(--text-secondary);
