@@ -4,6 +4,8 @@ export interface Visualization extends DisplayPreferences {
     lastGridUpdate: number;
     visualizationMode: "particles" | "heatmap" | "trajectory";
     currentMarker: any;
+    releaseFilter: number | null;
+    activeProbabilityShare: number | null;
 }
 
 export const visualization: Visualization = $state({
@@ -11,6 +13,8 @@ export const visualization: Visualization = $state({
     lastGridUpdate: 0,
     visualizationMode: "particles",
     currentMarker: null,
+    releaseFilter: null,
+    activeProbabilityShare: null,
 });
 
 function loadPreferences(): DisplayPreferences {

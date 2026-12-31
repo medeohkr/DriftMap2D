@@ -6,7 +6,12 @@ import {
     stats,
     history,
 } from "./stores/index.svelte";
-import { map, zoom, updateReleaseFootprints, cancelMarkerPreloads } from "./map";
+import {
+    map,
+    zoom,
+    updateReleaseFootprints,
+    cancelMarkerPreloads,
+} from "./map";
 import {
     updateHeatmapVisualization,
     updateParticleVisualization,
@@ -20,11 +25,15 @@ import {
 import { SimulationLoop } from "./simulationLoop";
 import { Proteus, clear_preloads } from "../pkg/proteus_wasm";
 import { showToast } from "./stores/toast.svelte";
-import { getTotalDays, startDateTime, releasesToJson, getTracerJson, getCentroidPosition } from "./utils";
+import {
+    getTotalDays,
+    startDateTime,
+    releasesToJson,
+    getTracerJson,
+    getCentroidPosition,
+} from "./utils";
 import { validateSimulationStart } from "./validation";
 import { engineWork } from "./engineWork";
-
-
 
 export function createProteus() {
     resetVisualizationCaches();
@@ -44,20 +53,26 @@ export function createProteus() {
     );
 }
 
-
 let loop: SimulationLoop | null = null;
 let loopVersion = -1;
 let loopEngine: Proteus | null = null;
 
 export function simulationStep(version: number): Promise<void> {
     const engine = simulation.proteus;
-    if (!simulation.simulationRunning || version !== simulation.simulationVersion || !engine)
+    if (
+        !simulation.simulationRunning ||
+        version !== simulation.simulationVersion ||
+        !engine
+    )
         return Promise.resolve();
-    if (loop && loopVersion === version && loopEngine === engine) return loop.start();
+    if (loop && loopVersion === version && loopEngine === engine)
+        return loop.start();
     loop?.cancel();
     loopVersion = version;
     loopEngine = engine;
-    const current = () => version === simulation.simulationVersion && simulation.proteus === engine;
+    const current = () =>
+        version === simulation.simulationVersion &&
+        simulation.proteus === engine;
     let finishedEarly = false;
     loop = new SimulationLoop({
         isCurrent: current,
@@ -67,26 +82,39 @@ export function simulationStep(version: number): Promise<void> {
             try {
                 await engineWork.run(engine, () => engine.step(step));
             } finally {
-                if (simulation.proteus === engine) simulation.stepInFlight = false;
+                if (simulation.proteus === engine)
+                    simulation.stepInFlight = false;
             }
             if (!current()) return true;
             simulation.computationTimeMs = engine.computation_time_ms();
             simulation.stepCount = step + 1;
-            const finalStep = step >= getTotalDays() * Math.floor(1440 / config.timeStepMin);
+            const finalStep =
+                step >= getTotalDays() * Math.floor(1440 / config.timeStepMin);
             const frame = getParticleFrame();
             // All allocated particles must have been released, including delayed releases.
-            finishedEarly = !finalStep && frame !== null && frame.activePositions.length === 0 &&
+            finishedEarly =
+                !finalStep &&
+                frame !== null &&
+                frame.activePositions.length === 0 &&
                 frame.strandedPositions.length / 2 >= config.particleCount;
-            if (step % config.snapshotInterval === 0 || finalStep || finishedEarly) {
+            if (
+                step % config.snapshotInterval === 0 ||
+                finalStep ||
+                finishedEarly
+            ) {
                 captureSnapshot(engine.current_day());
             }
             return finalStep || finishedEarly;
         },
-        render: force => {
+        render: (force) => {
             if (!current()) return;
             updateStats();
             if (visualization.visualizationMode === "heatmap") {
-                if (force || performance.now() - visualization.lastGridUpdate > visualization.gridUpdateInterval) {
+                if (
+                    force ||
+                    performance.now() - visualization.lastGridUpdate >
+                        visualization.gridUpdateInterval
+                ) {
                     updateHeatmapVisualization();
                     visualization.lastGridUpdate = performance.now();
                 }
@@ -100,11 +128,16 @@ export function simulationStep(version: number): Promise<void> {
         complete: () => {
             simulation.simulationRunning = false;
             timeline.playbackMode = true;
-            if (finishedEarly) showToast("Simulation finished early: no active particles or pending releases.");
-            console.log(`total computation time: ${((simulation.computationTimeMs ?? 0) / 1000).toFixed(3)} s`);
+            if (finishedEarly)
+                showToast(
+                    "Simulation finished early: no active particles or pending releases.",
+                );
+            console.log(
+                `total computation time: ${((simulation.computationTimeMs ?? 0) / 1000).toFixed(3)} s`,
+            );
             console.log("centroid:", getCentroidPosition());
         },
-        error: error => {
+        error: (error) => {
             if (!current()) return;
             void resetSimulation();
             showToast(String(error), 7000, "error");
@@ -123,7 +156,7 @@ export async function startSimulation(): Promise<boolean> {
     let activated = false;
     let started = false;
     try {
-        if (!await validateSimulationStart()) return false;
+        if (!(await validateSimulationStart())) return false;
         createProteus();
         simulation.simulationActive = true;
         simulation.simulationRunning = true;
@@ -137,7 +170,8 @@ export async function startSimulation(): Promise<boolean> {
         simulationStep(version);
         return true;
     } catch (error) {
-        if (simulation.simulationVersion === version) showToast(String(error), 7000, "error");
+        if (simulation.simulationVersion === version)
+            showToast(String(error), 7000, "error");
         return false;
     } finally {
         startInFlight = false;
@@ -178,6 +212,8 @@ export async function resetSimulation() {
     simulation.stepCount = 0;
     simulation.computationTimeMs = null;
     history.simulationHistory = [];
+    history.particleReleaseIndices = undefined;
+    visualization.releaseFilter = null;
     timeline.playbackMode = false;
     updateReleaseFootprints(false);
 
@@ -190,5 +226,10 @@ export async function resetSimulation() {
 
 export function updateStats() {
     const frame = getParticleFrame();
-    if (frame) Object.assign(stats, frame.stats);
+    if (frame)
+        Object.assign(
+            stats,
+            frame.releaseStats?.[visualization.releaseFilter ?? -1] ??
+                frame.stats,
+        );
 }

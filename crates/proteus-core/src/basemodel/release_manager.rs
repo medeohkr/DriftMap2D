@@ -17,6 +17,7 @@ pub struct ReleaseManager {
     /// How many particles each release has already emitted.
     /// Used to compute step_particles = target - released.
     released_per_release: Vec<usize>,
+    particle_release_indices: Vec<u32>,
 
     /// Cumulative mass per release (amount × duration over all intervals).
     release_total_amounts: Vec<f32>,
@@ -91,6 +92,7 @@ impl ReleaseManager {
             releases,
             release_allocations,
             released_per_release: vec![0; n],
+            particle_release_indices: Vec::new(),
             release_total_amounts,
             rng: thread_rng(),
         }
@@ -172,6 +174,7 @@ impl ReleaseManager {
 
             self.released_per_release[i] = target_int;
             self.total_released += step_particles;
+            self.particle_release_indices.extend(std::iter::repeat_n(i as u32, step_particles));
             seeds.extend(release_seeds);
         }
         seeds
@@ -183,6 +186,14 @@ impl ReleaseManager {
 
     pub fn total_released(&self) -> usize {
         self.total_released
+    }
+
+    pub fn particle_release_indices(&self) -> &[u32] {
+        &self.particle_release_indices
+    }
+
+    pub fn release_count(&self) -> usize {
+        self.releases.len()
     }
 }
 
@@ -214,6 +225,18 @@ fn seed(
 mod tests {
     use super::*;
     use rand::{rngs::StdRng, SeedableRng};
+
+    #[test]
+    fn particle_ids_keep_their_release_when_schedules_interleave() {
+        let mut manager = ReleaseManager::new(
+            r#"[{"lon":3,"lat":59,"radius":0,"schedule":[{"amount":6,"duration":3}]},{"lon":4,"lat":59,"radius":0,"schedule":[{"amount":6,"duration":3}]}]"#,
+            12, 24,
+        );
+        assert_eq!(manager.update(0).len(), 4);
+        assert_eq!(manager.update(1).len(), 4);
+        assert_eq!(manager.release_all().len(), 4);
+        assert_eq!(manager.particle_release_indices(), [0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1]);
+    }
 
     #[test]
     fn completed_releases_return_an_unallocated_empty_vector() {

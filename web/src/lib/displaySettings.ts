@@ -22,22 +22,52 @@ export const displayDefaults = {
     linearStep: 0.25,
     logFactor: 5,
     probabilityLevels: [0.25, 0.5, 0.75, 0.95],
-    maxTrajectoryLines: 200,
+    maxTrajectoryLines: 500,
     trajectoryPalette: "orange" as "blue" | "green" | "orange" | "purple",
     trajectoryThickness: 0.5,
     trajectoryOpacity: 30,
 };
 export type DisplayPreferences = typeof displayDefaults;
 export const DISPLAY_STORAGE_KEY = "driftmap2d.display.v2";
-export const MAX_TRAJECTORY_LINES = 10_000;
+export const displayLimits = {
+    markerOpacity: { min: 0, max: 100 },
+    markerSize: { min: 8, max: 100 },
+    particleRadius: { min: 0, max: 100 },
+    particleOpacity: { min: 0, max: 100 },
+    heatmapOpacity: { min: 0, max: 100 },
+    gridSize: { min: 0.0001, max: 10 },
+    smoothLevel: { min: 0, max: 100 },
+    gridUpdateInterval: { min: 0, max: 60_000 },
+    colorBands: { min: 3, max: 9 },
+    linearStep: { min: 1e-12, max: 1e12 },
+    logFactor: { min: 1.01, max: 100 },
+    concentrationMax: { min: 1e-12, max: 1e12 },
+    maxTrajectoryLines: { min: 1, max: 10_000 },
+    trajectoryThickness: { min: 0.1, max: 20 },
+    trajectoryOpacity: { min: 0, max: 100 },
+} as const;
+export type NumericDisplaySetting = keyof typeof displayLimits;
 
-export function activeParticleColor(settings: Pick<DisplayPreferences, "mapStyle" | "particleColorMode" | "particleColor">): string {
+export function activeParticleColor(
+    settings: Pick<
+        DisplayPreferences,
+        "mapStyle" | "particleColorMode" | "particleColor"
+    >,
+): string {
     if (settings.particleColorMode === "custom") return settings.particleColor;
-    return settings.mapStyle === "light" ? "#000000" : displayDefaults.particleColor;
+    return settings.mapStyle === "light"
+        ? "#000000"
+        : displayDefaults.particleColor;
 }
 
-export function readDisplayPreferences(value: unknown, legacyTrajectoryOpacity = false): DisplayPreferences {
-    const result = { ...displayDefaults, probabilityLevels: [...displayDefaults.probabilityLevels] };
+export function readDisplayPreferences(
+    value: unknown,
+    legacyTrajectoryOpacity = false,
+): DisplayPreferences {
+    const result = {
+        ...displayDefaults,
+        probabilityLevels: [...displayDefaults.probabilityLevels],
+    };
     if (!value || typeof value !== "object") return result;
     const input = { ...value } as Record<string, unknown>;
     if (legacyTrajectoryOpacity && typeof input.trajectoryOpacity === "number")
@@ -45,50 +75,94 @@ export function readDisplayPreferences(value: unknown, legacyTrajectoryOpacity =
     for (const key of ["autoZoom", "showReleaseFootprints"] as const)
         if (typeof input[key] === "boolean") result[key] = input[key];
     for (const key of ["particleColor", "strandedColor"] as const)
-        if (typeof input[key] === "string" && /^#[\da-f]{6}$/i.test(input[key])) result[key] = input[key];
-    if (input.particleColorMode === "auto" || input.particleColorMode === "custom") {
+        if (typeof input[key] === "string" && /^#[\da-f]{6}$/i.test(input[key]))
+            result[key] = input[key];
+    if (
+        input.particleColorMode === "auto" ||
+        input.particleColorMode === "custom"
+    ) {
         result.particleColorMode = input.particleColorMode;
-    } else if (result.particleColor.toLowerCase() !== displayDefaults.particleColor) {
+    } else if (
+        result.particleColor.toLowerCase() !== displayDefaults.particleColor
+    ) {
         // Older preferences saved the color alone, with white as the default.
         result.particleColorMode = "custom";
     }
     if (input.mapStyle === "voyager") result.mapStyle = "light";
-    if (typeof input.palette === "string" && input.palette.endsWith("-dark")) input.palette = input.palette.slice(0, -5);
-    const choices = { mapStyle: ["dark", "light", "satellite"], palette: ["blue", "green", "orange", "purple"],
+    if (typeof input.palette === "string" && input.palette.endsWith("-dark"))
+        input.palette = input.palette.slice(0, -5);
+    const choices = {
+        mapStyle: ["dark", "light", "satellite"],
+        palette: ["blue", "green", "orange", "purple"],
         trajectoryPalette: ["blue", "green", "orange", "purple"],
-        colorScale: ["linear", "logarithmic"], particleOpacityMode: ["auto", "manual"] };
+        colorScale: ["linear", "logarithmic"],
+        particleOpacityMode: ["auto", "manual"],
+    };
     for (const key of Object.keys(choices) as (keyof typeof choices)[])
-        if (choices[key].includes(input[key] as string)) (result as any)[key] = input[key];
-    const limits = { markerOpacity: [0, 100], markerSize: [8, 100], particleRadius: [0, 100], particleOpacity: [0, 100], heatmapOpacity: [0, 100],
-        gridSize: [0.0001, 10], smoothLevel: [0, 100], gridUpdateInterval: [0, 60000],
-        colorBands: [3, 9], linearStep: [1e-12, 1e12], logFactor: [1.01, 100],
-        concentrationMax: [1e-12, 1e12], maxTrajectoryLines: [1, MAX_TRAJECTORY_LINES],
-        trajectoryThickness: [0.1, 20], trajectoryOpacity: [0, 100] };
-    for (const key of Object.keys(limits) as (keyof typeof limits)[]) {
+        if (choices[key].includes(input[key] as string))
+            (result as any)[key] = input[key];
+    for (const key of Object.keys(displayLimits) as NumericDisplaySetting[]) {
         const number = input[key];
         if (typeof number === "number" && Number.isFinite(number)) {
-            const bounded = Math.min(limits[key][1], Math.max(limits[key][0], number));
-            result[key] = ["smoothLevel", "colorBands", "maxTrajectoryLines"].includes(key) ? Math.round(bounded) : bounded;
+            const { min, max } = displayLimits[key];
+            const bounded = Math.min(max, Math.max(min, number));
+            result[key] = [
+                "smoothLevel",
+                "colorBands",
+                "maxTrajectoryLines",
+            ].includes(key)
+                ? Math.round(bounded)
+                : bounded;
         }
     }
     // Older saved preferences specified endpoints rather than a step.
-    if (typeof input.concentrationMin === "number" && input.concentrationMin > 0 && input.concentrationMin < result.concentrationMax) {
-        if (input.linearStep === undefined) result.linearStep = (result.concentrationMax - input.concentrationMin) / (result.colorBands - 1);
-        if (input.logFactor === undefined) result.logFactor = Math.pow(result.concentrationMax / input.concentrationMin, 1 / (result.colorBands - 1));
+    if (
+        typeof input.concentrationMin === "number" &&
+        input.concentrationMin > 0 &&
+        input.concentrationMin < result.concentrationMax
+    ) {
+        if (input.linearStep === undefined)
+            result.linearStep =
+                (result.concentrationMax - input.concentrationMin) /
+                (result.colorBands - 1);
+        if (input.logFactor === undefined)
+            result.logFactor = Math.pow(
+                result.concentrationMax / input.concentrationMin,
+                1 / (result.colorBands - 1),
+            );
     }
-    if (!(result.linearStep * (result.colorBands - 1) < result.concentrationMax))
+    if (
+        !(result.linearStep * (result.colorBands - 1) < result.concentrationMax)
+    )
         result.linearStep = result.concentrationMax / result.colorBands;
-    result.logFactor = Math.min(100, Math.max(1.01, result.logFactor));
-    if (Array.isArray(input.probabilityLevels) && input.probabilityLevels.length >= 2 && input.probabilityLevels.length <= 9 &&
-        input.probabilityLevels.every(n => typeof n === "number" && Number.isFinite(n) && n > 0 && n <= 1)) {
-        const levels = [...new Set(input.probabilityLevels)].sort((a, b) => a - b);
+    const { min, max } = displayLimits.logFactor;
+    result.logFactor = Math.min(max, Math.max(min, result.logFactor));
+    if (
+        Array.isArray(input.probabilityLevels) &&
+        input.probabilityLevels.length >= 2 &&
+        input.probabilityLevels.length <= 9 &&
+        input.probabilityLevels.every(
+            (n) =>
+                typeof n === "number" && Number.isFinite(n) && n > 0 && n <= 1,
+        )
+    ) {
+        const levels = [...new Set(input.probabilityLevels)].sort(
+            (a, b) => a - b,
+        );
         if (levels.length >= 2) result.probabilityLevels = levels;
     }
     return result;
 }
 
-export function pickDisplayPreferences(value: DisplayPreferences): DisplayPreferences {
-    return Object.fromEntries(Object.keys(displayDefaults).map(key => [key, value[key as keyof DisplayPreferences]])) as DisplayPreferences;
+export function pickDisplayPreferences(
+    value: DisplayPreferences,
+): DisplayPreferences {
+    return Object.fromEntries(
+        Object.keys(displayDefaults).map((key) => [
+            key,
+            value[key as keyof DisplayPreferences],
+        ]),
+    ) as DisplayPreferences;
 }
 
 const palettes = {
@@ -98,12 +172,16 @@ const palettes = {
     purple: ["#ffffff", "#e1c7ff", "#b88af2", "#8b52d1"],
 };
 
-export function paletteColors(palette: DisplayPreferences["palette"], count: number): string[] {
+export function paletteColors(
+    palette: DisplayPreferences["palette"],
+    count: number,
+): string[] {
     const anchors = palettes[palette];
     return Array.from({ length: count }, (_, index) => {
-        const position = index / (count - 1) * (anchors.length - 1);
-        const left = Math.floor(position), right = Math.min(left + 1, anchors.length - 1);
-        const rgb = [1, 3, 5].map(offset => {
+        const position = (index / (count - 1)) * (anchors.length - 1);
+        const left = Math.floor(position),
+            right = Math.min(left + 1, anchors.length - 1);
+        const rgb = [1, 3, 5].map((offset) => {
             const a = parseInt(anchors[left].slice(offset, offset + 2), 16);
             const b = parseInt(anchors[right].slice(offset, offset + 2), 16);
             return Math.round(a + (b - a) * (position - left));
@@ -113,11 +191,19 @@ export function paletteColors(palette: DisplayPreferences["palette"], count: num
 }
 
 /** Absolute particle age is normalized to the requested interval, including early completion. */
-export function trajectoryColorExpression(settings: DisplayPreferences, durationDays: number): any {
+export function trajectoryColorExpression(
+    settings: DisplayPreferences,
+    durationDays: number,
+): any {
     const colors = paletteColors(settings.trajectoryPalette, 4);
-    const duration = Number.isFinite(durationDays) && durationDays > 0 ? durationDays : 1;
-    return ["interpolate", ["linear"], ["min", 1, ["max", 0, ["/", ["get", "ageDays"], duration]]],
-        ...colors.flatMap((color, i) => [i / (colors.length - 1), color])];
+    const duration =
+        Number.isFinite(durationDays) && durationDays > 0 ? durationDays : 1;
+    return [
+        "interpolate",
+        ["linear"],
+        ["min", 1, ["max", 0, ["/", ["get", "ageDays"], duration]]],
+        ...colors.flatMap((color, i) => [i / (colors.length - 1), color]),
+    ];
 }
 
 export function concentrationLevels(settings: DisplayPreferences): number[] {
@@ -130,6 +216,12 @@ export function concentrationLevels(settings: DisplayPreferences): number[] {
 }
 
 /** Match the float32 thresholds serialized by the WASM contour generator. */
-export function contourColorStops(thresholds: readonly number[], colors: readonly string[]): (number | string)[] {
-    return thresholds.flatMap((threshold, i) => [Math.fround(threshold), colors[i]]);
+export function contourColorStops(
+    thresholds: readonly number[],
+    colors: readonly string[],
+): (number | string)[] {
+    return thresholds.flatMap((threshold, i) => [
+        Math.fround(threshold),
+        colors[i],
+    ]);
 }

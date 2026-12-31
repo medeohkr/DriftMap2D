@@ -44,7 +44,8 @@ window.fetch=async request=>{
     }
     return new Response(tile(url.includes('/2026/12/31/')?2:1));
 };
-function engine(start,backward,duration=20/1440,scheme='rk4',kind='generic') {
+function engine(start,backward,duration=20/1440,scheme='rk4',kind='generic',
+    releases=[{lon:5.04,lat:5.04,radius:0,schedule:[{amount:1,duration:6}]}]) {
     const properties={
         generic:{wind_factor:0,wind_deflection:0},
         sar:{downwind:[1,0,0],right:[0,0,0],left:[0,0,0],jibe_probability:1,capsizing:true,capsize_threshold:0,capsize_fraction:0.4,capsize_sigma:1},
@@ -52,8 +53,7 @@ function engine(start,backward,duration=20/1440,scheme='rk4',kind='generic') {
             interfacial_tension_n_m:[[0.03,15]],sara_mass_fractions:{asphaltenes:0.03},boiling_points_c:[100,400],
             molecular_weights_kg_mol:[0.1,0.3],component_mass_fractions:[0.5,0.5],bullwinkle_fraction:0.05,bulltime:0},
     };
-    return new Proteus(kind,JSON.stringify(properties[kind]),start,
-        '[{"lon":5.04,"lat":5.04,"radius":0,"schedule":[{"amount":1,"duration":6}]}]',
+    return new Proteus(kind,JSON.stringify(properties[kind]),start,JSON.stringify(releases),
         8,15,scheme,'constant',new Float32Array([0,0]),'global',backward,duration);
 }
 try {
@@ -98,6 +98,17 @@ try {
     check(forward.current_time_str()==='2027-01-01 00:30','forward partial-step clock remains correct');
     check(forward.get_particle_frame().activePositions[0]>5.04,'forward advection remains eastward');
     forward.free();clear_preloads();
+    const ensemble=engine('2027-01-01 00:10',false,20/1440,'euler','sar',[
+        {lon:5.04,lat:5.04,radius:0,schedule:[{amount:1,duration:0}]},
+        {lon:5.05,lat:5.04,radius:0,schedule:[{amount:0,duration:0.5},{amount:1,duration:0}]},
+    ]);
+    await ensemble.step(0);
+    check(ensemble.particle_release_indices().join(',')==='0,0,0,0', 'only seeded particles have release IDs');
+    check(ensemble.get_particle_frame().releaseSummaries[5]===0, 'scheduled release starts with zero active particles');
+    await ensemble.step(1);
+    check(ensemble.particle_release_indices().join(',')==='0,0,0,0,1,1,1,1', 'scheduled particles retain their original release IDs');
+    check(ensemble.get_particle_frame().releaseSummaries[5]===4, 'frame reports the second release statistics separately');
+    ensemble.free();clear_preloads();
     check(requests.some(url=>url.includes('/2026/12/31/')),'historical tiles are requested across the date boundary');
     document.body.innerHTML='<pre id="results">'+JSON.stringify({passed:true,checks})+'</pre>';
 }catch(error){document.body.innerHTML='<pre id="results">'+JSON.stringify({passed:false,error:String(error),checks})+'</pre>';}

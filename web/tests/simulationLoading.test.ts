@@ -386,7 +386,7 @@ test("a style reload after reset does not read particles from the old engine", (
             getSource: () => undefined, getLayer: () => true,
             addSource: noop, addLayer: noop, setPaintProperty: noop, setLayoutProperty: noop,
         },
-        config: { tracerType: "sar" }, timeline: { playbackMode: false }, simulation,
+        config: { tracerType: "sar" }, timeline: { playbackMode: false }, simulation, stats: {},
         visualization: { ...displayDefaults, visualizationMode: "particles", probabilityLevels: [0.5, 0.95] },
         activeParticleColor, paletteColors, contourColorStops: () => [],
         trajectoryColorExpression, getTotalDays: () => 2,
@@ -431,12 +431,28 @@ test("custom trajectory layers follow playback, appearance, style reload and res
         setAppearance(...args: unknown[]) { this.appearance = args; }
         clear() { this.segments = null; }
     }
-    const visualization = { ...displayDefaults, visualizationMode: "particles" };
+    const visualization = { ...displayDefaults, visualizationMode: "particles", releaseFilter: null as number | null,
+        activeProbabilityShare: null as number | null };
     const timeline = { playbackMode: true, timelineDay: 1 };
-    const history = { simulationHistory: [0, 1].map(x => ({ day: x,
-        activeIds: new Uint32Array([0, 1]), strandedIds: new Uint32Array(),
-        activePositions: new Float32Array([x, 0, 10+x, 0]), strandedPositions: new Float32Array(),
+    const stats = { activeParticles: "" };
+    const config = { tracerType: "generic", particleCount: 2 };
+    const history = { particleReleaseIndices: new Uint32Array([0, 1, 1]), simulationHistory: [0, 1].map(x => ({ day: x,
+        activeIds: new Uint32Array([0, 1]), strandedIds: new Uint32Array([2]),
+        activePositions: new Float32Array([x, 0, 10+x, 0]), strandedPositions: new Float32Array([11, 0]),
+        activeMasses: new Float32Array([1, 1]), strandedMasses: new Float32Array([1]),
+        stats: { activeParticles: "2" }, releaseStats: [{ activeParticles: "1" }, { activeParticles: "1" }],
     })) };
+    let heatmapPositions: number[] = [];
+    let heatmapLevels: number[] = [];
+    class ParticleHeatmap {
+        free() {}
+        generate(positions: Float32Array, _masses: Float32Array, _probability: boolean,
+            _cell: number, _smoothing: number, levels: Float32Array) {
+            heatmapPositions = [...positions];
+            heatmapLevels = [...levels];
+            return '{"type":"FeatureCollection","features":[]}';
+        }
+    }
     const api = loadFunctions("../src/lib/visualization.ts", {
         map: {
             on: (_event: string, callback: () => void) => { styleLoaded = callback; },
@@ -448,8 +464,8 @@ test("custom trajectory layers follow playback, appearance, style reload and res
                 const layer = layers.get(id); layer.layout ??= {}; layer.layout[name] = value;
             },
         },
-        simulation: { simulationActive: true, proteus: null }, config: { tracerType: "generic", particleCount: 2 },
-        visualization, timeline, history, stats: {}, ParticleLayer, HeatmapCache, ParticleFrameCache,
+        simulation: { simulationActive: true, proteus: null }, config, releaseConfig: { releases: [{lat: 0}, {lat: 0}] },
+        visualization, timeline, history, stats, ParticleLayer, HeatmapCache, ParticleFrameCache, ParticleHeatmap,
         TrajectoryBufferCache, TrajectoryLayer: TestTrajectoryLayer,
         activeParticleColor, concentrationLevels, paletteColors, contourColorStops,
         getTotalDays: () => 2, getAverageReleasePosition: () => [5, 60],
@@ -487,6 +503,26 @@ test("custom trajectory layers follow playback, appearance, style reload and res
     assert.equal(lines.segments, geometry, "seeking retains GPU geometry");
     assert.equal(lines.time, 0);
     assert.deepEqual([...dots.positions], [0, 0, 10, 0]);
+    visualization.releaseFilter = 1;
+    api.updateSnapshotVisualization();
+    assert.deepEqual([...dots.positions], [10, 0], "trajectory mode uses the selected release");
+    assert.equal(lines.segments.count, 1);
+    assert.equal(stats.activeParticles, "1");
+    api.toggleParticleMode();
+    assert.deepEqual([...api.particleLayer.positions], [10, 0], "particle mode uses the selected release");
+    visualization.visualizationMode = "heatmap";
+    api.updateSnapshotVisualization();
+    assert.deepEqual(heatmapPositions, [10, 0], "heatmap generation uses the selected release");
+    config.tracerType = "sar";
+    api.updateSnapshotVisualization();
+    assert.equal(visualization.activeProbabilityShare, 0.5, "the isolated release is only 50% active");
+    assert.deepEqual(heatmapLevels, displayDefaults.probabilityLevels.map(Math.fround),
+        "the reference scales the labels while retaining all contour bands");
+    config.tracerType = "generic";
+    visualization.releaseFilter = null;
+    api.toggleTrajectoryMode();
+    api.updateSnapshotVisualization();
+    assert.equal(stats.activeParticles, "2");
     visualization.maxTrajectoryLines = 1; api.updateTrajectoryVisualization();
     assert.equal(lines.segments.count, 1);
     layers.clear(); sources.clear(); styleLoaded();

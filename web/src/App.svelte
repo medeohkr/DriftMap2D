@@ -46,6 +46,7 @@
     });
     $effect(() => {
         const show = visualization.showReleaseFootprints;
+        visualization.releaseFilter;
         untrack(() => refreshReleaseFootprints(show));
     });
     $effect(() => {
@@ -64,6 +65,7 @@
     });
     $effect(() => {
         visualization.visualizationMode;
+        visualization.releaseFilter;
         simulation.simulationActive;
         untrack(() => {
             toggleVisualizationMode();
@@ -73,6 +75,7 @@
     $effect(() => {
         const settings = pickDisplayPreferences(visualization);
         const tracer = config.tracerType;
+        visualization.releaseFilter;
         untrack(() => {
             updateConcentrationLayer(settings, tracer);
             if (simulation.simulationActive && visualization.visualizationMode === "heatmap") updateHeatmapVisualization();

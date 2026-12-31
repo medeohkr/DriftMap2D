@@ -27,14 +27,17 @@ export class SimulationLoop {
     start(): Promise<void> {
         if (this.cancelled) return Promise.resolve();
         this.running = true;
-        if (!this.task) this.task = this.run().finally(() => {
-            this.task = null;
-            this.cancelFrame();
-        });
+        if (!this.task)
+            this.task = this.run().finally(() => {
+                this.task = null;
+                this.cancelFrame();
+            });
         return this.task;
     }
 
-    pause() { this.running = false; }
+    pause() {
+        this.running = false;
+    }
 
     cancel() {
         this.running = false;
@@ -43,7 +46,7 @@ export class SimulationLoop {
     }
 
     private waitForFrame(): Promise<void> {
-        return new Promise(resolve => {
+        return new Promise((resolve) => {
             this.wake = resolve;
             this.animationId = requestAnimationFrame(() => {
                 this.animationId = null;
@@ -61,7 +64,9 @@ export class SimulationLoop {
         wake?.();
     }
 
-    private current() { return !this.cancelled && this.options.isCurrent(); }
+    private current() {
+        return !this.cancelled && this.options.isCurrent();
+    }
 
     private async run() {
         try {

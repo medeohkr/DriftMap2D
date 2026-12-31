@@ -65,7 +65,10 @@ void main() {
 }`;
 
 /** project coordinates relative to a nearby origin to preserve precision at high zoom */
-export function projectParticles(positions: Float32Array, output: Float32Array) {
+export function projectParticles(
+    positions: Float32Array,
+    output: Float32Array,
+) {
     let originX = 0;
     let originY = 0;
     let minX = Infinity;
@@ -78,7 +81,11 @@ export function projectParticles(positions: Float32Array, output: Float32Array) 
         let x = (lon + 180) / 360;
         x -= Math.floor(x);
         const latitude = Math.max(-MAX_LATITUDE, Math.min(MAX_LATITUDE, lat));
-        const y = (1 - Math.log(Math.tan(Math.PI / 4 + latitude * Math.PI / 360)) / Math.PI) / 2;
+        const y =
+            (1 -
+                Math.log(Math.tan(Math.PI / 4 + (latitude * Math.PI) / 360)) /
+                    Math.PI) /
+            2;
         if (count === 0) {
             originX = x;
             originY = y;
@@ -97,7 +104,13 @@ export function projectParticles(positions: Float32Array, output: Float32Array) 
 class ParticleBatch {
     positions: Float32Array = EMPTY;
     projected = EMPTY;
-    bounds = { originX: 0, originY: 0, minX: Infinity, maxX: -Infinity, count: 0 };
+    bounds = {
+        originX: 0,
+        originY: 0,
+        minX: Infinity,
+        maxX: -Infinity,
+        count: 0,
+    };
     buffer: WebGLBuffer | null = null;
     vao: WebGLVertexArrayObject | null = null;
     capacity = 0;
@@ -114,7 +127,9 @@ class ParticleBatch {
     upload(gl: WebGL2RenderingContext) {
         if (!this.dirty) return;
         if (this.projected.length < this.positions.length) {
-            this.projected = new Float32Array(2 ** Math.ceil(Math.log2(this.positions.length)));
+            this.projected = new Float32Array(
+                2 ** Math.ceil(Math.log2(this.positions.length)),
+            );
         }
         this.bounds = projectParticles(this.positions, this.projected);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
@@ -123,7 +138,13 @@ class ParticleBatch {
             gl.bufferData(gl.ARRAY_BUFFER, this.capacity, gl.DYNAMIC_DRAW);
         }
         if (this.bounds.count) {
-            gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.projected, 0, this.bounds.count * 2);
+            gl.bufferSubData(
+                gl.ARRAY_BUFFER,
+                0,
+                this.projected,
+                0,
+                this.bounds.count * 2,
+            );
         }
         this.dirty = false;
     }
@@ -143,7 +164,10 @@ export class ParticleLayer {
     private visible = true;
     private radius = 1.5;
     private opacity: number | "auto" = 0.7;
-    private colors = [[1, 1, 1], [1, 59 / 255, 20 / 255]];
+    private colors = [
+        [1, 1, 1],
+        [1, 59 / 255, 20 / 255],
+    ];
     private recovering = false;
 
     private borderWidth: number;
@@ -166,7 +190,8 @@ export class ParticleLayer {
     };
     private styleLoaded = () => {
         // MapLibre restores its serialized style without custom layers
-        if (this.recovering && this.map && !this.map.getLayer(this.id)) this.map.addLayer(this);
+        if (this.recovering && this.map && !this.map.getLayer(this.id))
+            this.map.addLayer(this);
     };
     private contextRestored = () => {
         if (this.map?.isStyleLoaded()) this.styleLoaded();
@@ -204,8 +229,13 @@ export class ParticleLayer {
     }
 
     setAppearance(active: string, stranded: string, opacity: number | "auto") {
-        this.colors = [active, stranded].map(hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255));
-        this.opacity = opacity === "auto" ? opacity : Math.min(1, Math.max(0, opacity / 100));
+        this.colors = [active, stranded].map((hex) =>
+            [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255),
+        );
+        this.opacity =
+            opacity === "auto"
+                ? opacity
+                : Math.min(1, Math.max(0, opacity / 100));
         this.map?.triggerRepaint();
     }
 
@@ -216,18 +246,29 @@ export class ParticleLayer {
     /** draw instanced circles in each visible world copy using MapLibre's camera */
     render(gl: WebGL2RenderingContext, input: RenderInput) {
         const map = this.map;
-        if (!map || !this.visible || this.radius <= 0 || gl.isContextLost()) return;
+        if (!map || !this.visible || this.radius <= 0 || gl.isContextLost())
+            return;
         if (!this.program) this.createResources(gl);
         const canvas = map.getCanvas();
-        const pixelRatio = gl.drawingBufferWidth / Math.max(1, canvas.clientWidth);
+        const pixelRatio =
+            gl.drawingBufferWidth / Math.max(1, canvas.clientWidth);
         gl.useProgram(this.program);
-        gl.uniform2f(this.uniforms.u_pixel_scale,
-            2 * pixelRatio / gl.drawingBufferWidth, 2 * pixelRatio / gl.drawingBufferHeight);
+        gl.uniform2f(
+            this.uniforms.u_pixel_scale,
+            (2 * pixelRatio) / gl.drawingBufferWidth,
+            (2 * pixelRatio) / gl.drawingBufferHeight,
+        );
         gl.uniform1f(this.uniforms.u_radius, this.radius);
         gl.uniform1f(this.uniforms.u_border, this.borderWidth);
         // The same active + stranded count gives the same opacity in live view and playback.
-        const count = (this.batches[0].positions.length + this.batches[1].positions.length) / 2;
-        const opacity = this.opacity === "auto" ? 0.7 * Math.sqrt(10000 / Math.max(10000, count)) : this.opacity;
+        const count =
+            (this.batches[0].positions.length +
+                this.batches[1].positions.length) /
+            2;
+        const opacity =
+            this.opacity === "auto"
+                ? 0.7 * Math.sqrt(10000 / Math.max(10000, count))
+                : this.opacity;
         gl.uniform1f(this.uniforms.u_opacity, opacity);
         gl.uniform1f(this.uniforms.u_antialias, 1 / pixelRatio);
         gl.enable(gl.BLEND);
@@ -235,8 +276,10 @@ export class ParticleLayer {
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
         const bounds = map.getBounds();
-        const padding = (this.radius + this.borderWidth + 1) / (512 * 2 ** map.getZoom()) /
-            Math.max(0.01, Math.cos(map.getPitch() * Math.PI / 180));
+        const padding =
+            (this.radius + this.borderWidth + 1) /
+            (512 * 2 ** map.getZoom()) /
+            Math.max(0.01, Math.cos((map.getPitch() * Math.PI) / 180));
         const west = (bounds.getWest() + 180) / 360 - padding;
         const east = (bounds.getEast() + 180) / 360 + padding;
         const repeats = map.getRenderWorldCopies();
@@ -247,18 +290,34 @@ export class ParticleLayer {
             const { originX, originY, minX, maxX, count } = batch.bounds;
             if (!count) continue;
             gl.bindVertexArray(batch.vao);
-            gl.uniform3f(this.uniforms.u_color, this.colors[index][0], this.colors[index][1], this.colors[index][2]);
-            const first = Math.ceil((repeats ? west : Math.max(0, west)) - maxX);
-            const last = Math.floor((repeats ? east : Math.min(1, east)) - minX);
+            gl.uniform3f(
+                this.uniforms.u_color,
+                this.colors[index][0],
+                this.colors[index][1],
+                this.colors[index][2],
+            );
+            const first = Math.ceil(
+                (repeats ? west : Math.max(0, west)) - maxX,
+            );
+            const last = Math.floor(
+                (repeats ? east : Math.min(1, east)) - minX,
+            );
             for (let wrap = first; wrap <= last; wrap++) {
                 // translate in double precision before handing the matrix to the GPU
                 const x = originX + wrap;
                 for (let i = 0; i < 12; i++) this.matrix[i] = source[i];
                 for (let i = 0; i < 4; i++) {
-                    this.matrix[12 + i] = source[i] * x + source[4 + i] * originY + source[12 + i];
+                    this.matrix[12 + i] =
+                        source[i] * x +
+                        source[4 + i] * originY +
+                        source[12 + i];
                 }
                 gl.uniformMatrix4fv(this.uniforms.u_matrix, false, this.matrix);
-                gl.uniform2f(this.uniforms.u_world_limits, repeats ? -2 : -x, repeats ? 2 : 1 - x);
+                gl.uniform2f(
+                    this.uniforms.u_world_limits,
+                    repeats ? -2 : -x,
+                    repeats ? 2 : 1 - x,
+                );
                 gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
             }
         }
@@ -300,7 +359,8 @@ export class ParticleLayer {
         const vertex = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
         const fragment = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
         const program = gl.createProgram();
-        if (!program) throw new Error("Could not create particle shader program");
+        if (!program)
+            throw new Error("Could not create particle shader program");
         gl.attachShader(program, vertex);
         gl.attachShader(program, fragment);
         gl.linkProgram(program);
@@ -312,12 +372,25 @@ export class ParticleLayer {
             throw new Error(`Could not link particle shaders ${message}`);
         }
         this.program = program;
-        for (const name of ["u_matrix", "u_pixel_scale", "u_radius", "u_border", "u_antialias", "u_world_limits", "u_color", "u_opacity"]) {
+        for (const name of [
+            "u_matrix",
+            "u_pixel_scale",
+            "u_radius",
+            "u_border",
+            "u_antialias",
+            "u_world_limits",
+            "u_color",
+            "u_opacity",
+        ]) {
             this.uniforms[name] = gl.getUniformLocation(program, name);
         }
         this.corners = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, this.corners);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        gl.bufferData(
+            gl.ARRAY_BUFFER,
+            new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+            gl.STATIC_DRAW,
+        );
         for (const batch of this.batches) {
             batch.buffer = gl.createBuffer();
             // A new buffer has no storage, even when the CPU positions are retained.
@@ -338,7 +411,11 @@ export class ParticleLayer {
     }
 }
 
-function compileShader(gl: WebGL2RenderingContext, type: number, source: string) {
+function compileShader(
+    gl: WebGL2RenderingContext,
+    type: number,
+    source: string,
+) {
     const shader = gl.createShader(type);
     if (!shader) throw new Error("Could not create particle shader");
     gl.shaderSource(shader, source);

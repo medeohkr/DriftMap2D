@@ -7,7 +7,8 @@
         readDisplayPreferences,
         concentrationLevels,
         paletteColors,
-        MAX_TRAJECTORY_LINES,
+        displayLimits,
+        type NumericDisplaySetting,
     } from "$lib/displaySettings";
     const previewLevels = $derived(
         config.tracerType === "sar"
@@ -37,27 +38,7 @@
         mapUi.legendVisibility = "automatic";
         mapUi.computationTimeVisibility = "hidden";
     }
-    type NumericSetting =
-        | "markerOpacity"
-        | "markerSize"
-        | "particleRadius"
-        | "particleOpacity"
-        | "gridSize"
-        | "smoothLevel"
-        | "gridUpdateInterval"
-        | "heatmapOpacity"
-        | "colorBands"
-        | "linearStep"
-        | "logFactor"
-        | "concentrationMax";
-    type TrajectorySetting =
-        | "maxTrajectoryLines"
-        | "trajectoryThickness"
-        | "trajectoryOpacity";
-    function changeNumber(
-        event: Event,
-        key: NumericSetting | TrajectorySetting,
-    ) {
+    function changeNumber(event: Event, key: NumericDisplaySetting) {
         const input = event.currentTarget as HTMLInputElement;
         input.setCustomValidity("");
         const value = input.valueAsNumber;
@@ -103,15 +84,14 @@
 </script>
 
 {#snippet numberRow(
-    key: NumericSetting | TrajectorySetting,
+    key: NumericDisplaySetting,
     label: string,
     unit: string,
-    min: number,
-    max: number,
     step: number | "any",
     help?: string,
 )}
     {@const fieldLabel = unit ? `${label} (${unit})` : label}
+    {@const { min, max } = displayLimits[key]}
     <div class="container-secondary number-row">
         {#if help}
             <ParameterHelp label={fieldLabel} text={help} />
@@ -134,7 +114,7 @@
 {/snippet}
 
 {#snippet overlayRow(label: string, key: "statsVisibility" | "legendVisibility" | "computationTimeVisibility")}
-    <label class="container-secondary">
+    <label class="container-secondary" class:legend-setting={key === "legendVisibility"}>
         <span>{label}</span>
         <select class="scheme-selector" bind:value={mapUi[key]}>
             {#if key !== "computationTimeVisibility"}
@@ -176,22 +156,8 @@
                 role="group"
                 aria-label="Release markers"
             >
-                {@render numberRow(
-                    "markerSize",
-                    "Marker Height",
-                    "px",
-                    8,
-                    100,
-                    1,
-                )}
-                {@render numberRow(
-                    "markerOpacity",
-                    "Marker Opacity",
-                    "%",
-                    0,
-                    100,
-                    1,
-                )}
+                {@render numberRow("markerSize", "Marker Height", "px", 1)}
+                {@render numberRow("markerOpacity", "Marker Opacity", "%", 1)}
             </div>
             <label class="container-secondary"
                 ><span>Release Footprints</span>
@@ -240,7 +206,7 @@
                 label="Stranded Color"
                 bind:value={visualization.strandedColor}
             />
-            {@render numberRow("particleRadius", "Radius", "px", 0, 100, 0.1)}
+            {@render numberRow("particleRadius", "Radius", "px", 0.1)}
             <label class="container-secondary">
                 <span>Opacity Mode</span>
                 <select class="scheme-selector" bind:value={visualization.particleOpacityMode}>
@@ -249,7 +215,7 @@
                 </select>
             </label>
             {#if visualization.particleOpacityMode === "manual"}
-                {@render numberRow("particleOpacity", "Opacity", "%", 0, 100, 1)}
+                {@render numberRow("particleOpacity", "Opacity", "%", 1)}
             {/if}
         </div>
     </details>
@@ -272,12 +238,12 @@
                     >
                 </select>
             </label>
-            {@render numberRow("heatmapOpacity", "Opacity", "%", 0, 100, 1)}
+            {@render numberRow("heatmapOpacity", "Opacity", "%", 1)}
             <fieldset>
                 <div class="box-container">
                     {#if config.tracerType === "sar"}
                         <div class="probability-row">
-                            <ParameterHelp label="Probability Coverage (%)" text="Each contour encloses approximately the specified share of the modeled search probability, starting with the highest-density cells." />
+                            <ParameterHelp label="Probability Coverage (%)" text="Set coverage among particles afloat. Legend percentages use all particles released so far. At 80% afloat, the 95% band reads 76.0%." />
                             <input
                                 class="field-primary"
                                 type="text"
@@ -301,40 +267,12 @@
                                 ></select
                             >
                         </label>
-                        {@render numberRow(
-                            "colorBands",
-                            "Color Bands",
-                            "",
-                            3,
-                            9,
-                            1,
-                        )}
-                        {@render numberRow(
-                            "concentrationMax",
-                            "Maximum",
-                            "t/km²",
-                            1e-12,
-                            1e12,
-                            "any",
-                        )}
+                        {@render numberRow("colorBands", "Color Bands", "", 1)}
+                        {@render numberRow("concentrationMax", "Maximum", "t/km²", "any")}
                         {#if visualization.colorScale === "linear"}
-                            {@render numberRow(
-                                "linearStep",
-                                "Step",
-                                "t/km²",
-                                1e-12,
-                                1e12,
-                                "any",
-                            )}
+                            {@render numberRow("linearStep", "Step", "t/km²", "any")}
                         {:else}
-                            {@render numberRow(
-                                "logFactor",
-                                "Step Factor",
-                                "×",
-                                1.01,
-                                100,
-                                "any",
-                            )}
+                            {@render numberRow("logFactor", "Step Factor", "×", "any")}
                         {/if}
                     {/if}
                 </div>
@@ -368,16 +306,12 @@
                         "Grid Size",
                         "°",
                         0.0001,
-                        10,
-                        0.0001,
                         "Side length of a heatmap cell in degrees. Smaller cells show finer detail and increase contouring cost.",
                     )}
                     {@render numberRow(
                         "smoothLevel",
                         "Gaussian Smoothing",
                         "",
-                        0,
-                        100,
                         1,
                         "Number of Gaussian smoothing passes applied to the heatmap grid. More passes soften the contours.",
                     )}
@@ -385,8 +319,6 @@
                         "gridUpdateInterval",
                         "Update Interval",
                         "ms",
-                        0,
-                        60000,
                         1,
                         "Minimum real time between live heatmap redraws, in milliseconds. The final heatmap is always drawn.",
                     )}
@@ -399,14 +331,7 @@
     <details open class="floating-container">
         <summary>Trajectory</summary>
         <div class="box-container">
-            {@render numberRow(
-                "maxTrajectoryLines",
-                "Max Plots",
-                "",
-                1,
-                MAX_TRAJECTORY_LINES,
-                1,
-            )}
+            {@render numberRow("maxTrajectoryLines", "Max Plots", "", 1)}
             <label class="container-secondary">
                 <span>Color Palette</span>
                 <select
@@ -421,22 +346,8 @@
                     >
                 </select>
             </label>
-            {@render numberRow(
-                "trajectoryThickness",
-                "Line Thickness",
-                "px",
-                0.1,
-                20,
-                0.1,
-            )}
-            {@render numberRow(
-                "trajectoryOpacity",
-                "Line Opacity",
-                "%",
-                0,
-                100,
-                1,
-            )}
+            {@render numberRow("trajectoryThickness", "Line Thickness", "px", 0.1)}
+            {@render numberRow("trajectoryOpacity", "Line Opacity", "%", 1)}
         </div>
     </details>
 </section>
@@ -485,6 +396,9 @@
     }
     .marker-settings {
         margin-block: var(--spacing-xs);
+    }
+    .legend-setting {
+        margin-block-start: var(--spacing-xs);
     }
     .band-preview {
         margin: var(--spacing-xs) 0;

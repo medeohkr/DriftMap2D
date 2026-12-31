@@ -14,11 +14,13 @@ interface RawFrame {
     boundingBox: Float32Array;
     /** active count, stranded percent, evaporation percent, emulsification percent, floating tons */
     summary: Float64Array;
+    releaseSummaries?: Float64Array;
 }
 
 interface FrameSource {
     current_day(): number;
     get_particle_frame(): RawFrame;
+    particle_release_indices?(): Uint32Array;
 }
 
 export interface ParticleFrame {
@@ -32,15 +34,44 @@ export interface ParticleFrame {
     activeMasses: Float32Array;
     strandedMasses: Float32Array;
     stats: Stats;
+    releaseStats?: Stats[];
+    releaseIndices: Uint32Array | null;
+}
+
+function formatStats(values: Float64Array, offset = 0): Stats {
+    return {
+        activeParticles: String(values[offset]),
+        stranded: values[offset + 1].toFixed(1),
+        evaporated: values[offset + 2].toFixed(1),
+        emulsified: values[offset + 3].toFixed(1),
+        totalMass: values[offset + 4].toFixed(1),
+    };
 }
 
 export class ParticleFrameCache {
-    private cached: { source: FrameSource; day: number; frame: ParticleFrame } | null = null;
+    private cached: {
+        source: FrameSource;
+        day: number;
+        frame: ParticleFrame;
+    } | null = null;
 
     get(source: FrameSource): ParticleFrame {
         const day = source.current_day();
-        if (this.cached?.source === source && this.cached.day === day) return this.cached.frame;
+        if (this.cached?.source === source && this.cached.day === day)
+            return this.cached.frame;
         const raw = source.get_particle_frame();
+        const summaries = raw.releaseSummaries;
+        const count =
+            raw.activePositions.length / 2 + raw.strandedPositions.length / 2;
+        const previous =
+            this.cached?.source === source
+                ? this.cached.frame.releaseIndices
+                : null;
+        const releaseIndices = !summaries?.length
+            ? null
+            : previous?.length === count
+              ? previous
+              : (source.particle_release_indices?.() ?? null);
         const frame = {
             day,
             activeBirthDays: raw.activeBirthDays ?? null,
@@ -51,19 +82,21 @@ export class ParticleFrameCache {
             strandedPositions: raw.strandedPositions,
             activeMasses: raw.activeMasses,
             strandedMasses: raw.strandedMasses,
-            stats: {
-                activeParticles: String(raw.summary[0]),
-                stranded: raw.summary[1].toFixed(1),
-                evaporated: raw.summary[2].toFixed(1),
-                emulsified: raw.summary[3].toFixed(1),
-                totalMass: raw.summary[4].toFixed(1),
-            },
+            stats: formatStats(raw.summary),
+            releaseStats: summaries?.length
+                ? Array.from({ length: summaries.length / 5 }, (_, index) =>
+                      formatStats(summaries, index * 5),
+                  )
+                : undefined,
+            releaseIndices,
         };
-        this.cached = { source,day,frame };
+        this.cached = { source, day, frame };
         return frame;
     }
 
-    clear() { this.cached = null; }
+    clear() {
+        this.cached = null;
+    }
 
     peek(source: FrameSource) {
         return this.cached?.source === source ? this.cached.frame : null;

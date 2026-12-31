@@ -32,7 +32,21 @@ export function loadSnapshots(geojson: DriftMap2DGeoJson): void {
     const total = releaseConfig.releases.reduce((sum, release) =>
         sum + release.schedule.reduce((amount, interval) => amount + interval.amount, 0), 0);
     const initialMass = sar ? 1 : total / Math.max(config.particleCount, 1);
-    history.simulationHistory = geojson.features.map(feature => importSnapshot(feature, initialMass, sar));
+    const snapshots = geojson.features.map(feature => importSnapshot(feature, initialMass, sar));
+    const indices = geojson.properties?.particleReleaseIndices;
+    const releaseCount = releaseConfig.releases.length;
+    if (indices !== undefined && (!Array.isArray(indices) ||
+        indices.some(index => !Number.isInteger(index) || index < 0 || index >= releaseCount) ||
+        snapshots.some(({ activeIds, strandedIds, releaseStats }) =>
+            !activeIds || !strandedIds || (activeIds[activeIds.length - 1] ?? -1) >= indices.length ||
+            (strandedIds[strandedIds.length - 1] ?? -1) >= indices.length ||
+            !Array.isArray(releaseStats) || releaseStats.length !== releaseCount ||
+            releaseStats.some(summary => !summary || !["activeParticles", "stranded", "evaporated", "emulsified", "totalMass"]
+                .every(key => typeof summary[key as keyof typeof summary] === "string"))))) {
+        throw new Error("Invalid particle release information in scenario");
+    }
+    history.particleReleaseIndices = indices === undefined ? undefined : new Uint32Array(indices);
+    history.simulationHistory = snapshots;
     if (visualization.visualizationMode === "trajectory" && history.simulationHistory.some(
         snapshot => snapshot.activeIds === null || snapshot.strandedIds === null)) visualization.visualizationMode = "particles";
 }

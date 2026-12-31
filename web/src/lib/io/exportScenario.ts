@@ -10,6 +10,7 @@ import type { ScenarioSettings } from "../scenarioSettings";
 import { getTotalDays } from "../utils/datetime";
 import { getModuleProfiles } from "../scenarioState";
 import { exportSnapshot } from './snapshots';
+import type { Stats } from "../stores/stats.svelte";
 
 export interface DriftMap2DConfig extends Omit<ScenarioSettings, "sar"> {
     sar: Omit<ScenarioSettings["sar"], "query"> & { query?: string };
@@ -33,6 +34,8 @@ export interface DriftMap2DGeoJson {
         date: string;
         includesSnapshots: boolean;
         config: DriftMap2DConfig;
+        /** Release index for each particle ID, in creation order across the entire run. */
+        particleReleaseIndices?: number[];
     };
     features: Array<{
         type: "Feature";
@@ -47,6 +50,7 @@ export interface DriftMap2DGeoJson {
             strandedIds?: number[];
             activeBirthDays?: number[];
             strandedBirthDays?: number[];
+            releaseStats?: Stats[];
         };
         geometry: {
             type: "GeometryCollection";
@@ -165,6 +169,8 @@ export function exportScenario(filename?: string): void {
             date: new Date().toISOString(),
             includesSnapshots: hasSnapshots,
             config,
+            particleReleaseIndices: hasSnapshots && history.particleReleaseIndices
+                ? Array.from(history.particleReleaseIndices) : undefined,
         },
         features: history.simulationHistory.map(exportSnapshot),
     };

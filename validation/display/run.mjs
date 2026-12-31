@@ -12,7 +12,7 @@ const root = fileURLToPath(new URL('../../web', import.meta.url)).replaceAll('\\
 const entry = `
     import { mount, flushSync } from 'svelte';
     import App from '${root}/src/App.svelte';
-    import { config, simulation, mapUi, stats, timeline, oilOverrides } from '$lib/stores/index.svelte';
+    import { config, simulation, mapUi, stats, timeline, oilOverrides, releaseConfig } from '$lib/stores/index.svelte';
     import { visualization } from '$lib/stores/visualization.svelte';
     mount(App, { target: document.body });
     const checks = [];
@@ -68,8 +68,9 @@ const entry = `
         flushSync(() => { config.tracerType = 'sar'; });
         check(snapshotOutput.textContent === '60 min' && hint('Jibing Probability (%)').textContent.includes('one hour') &&
             help('Object Can Capsize') && help('Probability Coverage (%)'), 'snapshot duration follows time step and SAR exposes its own help');
+        check(!document.querySelector('[aria-label="Probability Reference"]'), 'SAR uses a single probability reference');
         flushSync(() => { config.tracerType = 'oil'; oilOverrides.emulOnset = 'fraction'; });
-        check(row('Max Plots').querySelector('input').value === '200', 'maximum plots defaults to 200');
+        check(row('Max Plots').querySelector('input').value === '500', 'maximum plots defaults to 500');
         check(row('Line Thickness').querySelector('input').value === '0.5', 'trajectory thickness defaults to 0.5px');
         check(row('Line Opacity').querySelector('input').value === '30' && row('Line Opacity').textContent.includes('%'), 'trajectory opacity defaults to 30 percent');
         const trajectoryPanel = row('Max Plots').closest('details');
@@ -125,6 +126,16 @@ const entry = `
         change(row('Step (').querySelector('input'), '100');
         check(visualization.linearStep === 100, 'linear step updates with concentration units');
         flushSync(() => { simulation.simulationActive = true; });
+        const releaseFilter = () => document.querySelector('[aria-label="Filter by release"]');
+        check(!releaseFilter(), 'single simulations have no release selector');
+        flushSync(() => { releaseConfig.releases.push({}); });
+        check([...releaseFilter().options].map(option => option.text).join(',') === 'All releases,Release 1,Release 2', 'multiple releases expose isolation options');
+        releaseFilter().selectedIndex = 2;
+        releaseFilter().dispatchEvent(new Event('change', { bubbles: true })); flushSync();
+        check(visualization.releaseFilter === 1, 'the release selector isolates Release 2');
+        releaseFilter().selectedIndex = 0;
+        releaseFilter().dispatchEvent(new Event('change', { bubbles: true })); flushSync();
+        check(visualization.releaseFilter === null, 'the release selector restores All releases');
         const ages = () => [...document.querySelectorAll('.age-labels span')].map(node => node.textContent).join(',');
         check(document.querySelector('.age-legend strong').textContent === 'Particle age (h)', 'trajectory legend identifies particle age');
         flushSync(()=>{config.direction='backward';});
@@ -184,6 +195,16 @@ const entry = `
         check(stats.emulsified==='15.5' && stats.evaporated==='8', 'backward statistics display preserves the underlying diagnostics');
         flushSync(()=>{config.direction='forward';});
         check(document.getElementById('emulsified').textContent.trim()==='15.5%' && document.getElementById('evaporated').textContent.trim()==='8%', 'forward weathering percentages return when direction changes');
+        flushSync(() => { config.tracerType = 'sar'; visualization.visualizationMode = 'heatmap';
+            visualization.activeProbabilityShare = 0.8; });
+        const coverageLabels = () => [...document.querySelectorAll('.legend-labels > div')].map(node => node.textContent.trim());
+        const afloatCaption = () => document.querySelector('.coverage-reference').textContent.trim();
+        check(coverageLabels().join(',') === '20.0% Coverage,40.0% Coverage,60.0% Coverage,76.0% Coverage',
+            'all probability bands are expressed as percentages of the released pool');
+        check(afloatCaption() === '80.0% of particles afloat', 'the caption shows the share of particles afloat');
+        flushSync(() => { visualization.activeProbabilityShare = 0.5; });
+        check(coverageLabels().at(-1) === '47.5% Coverage' && afloatCaption() === '50.0% of particles afloat',
+            'coverage labels and the caption follow the shrinking active pool');
         document.body.innerHTML = '<pre id="results">' + JSON.stringify({passed: true, checks}) + '</pre>';
     } catch (error) {
         document.body.innerHTML = '<pre id="results">' + JSON.stringify({passed: false, error: String(error), checks}) + '</pre>';
@@ -254,6 +275,7 @@ const output = await build({
                 }});
                 export const timeline = $state({playbackMode: false});
                 export const history = {simulationHistory: []};
+                export const releaseConfig = $state({releases: [{}]});
                 export {visualization} from './visualization.svelte';
             `;
         }

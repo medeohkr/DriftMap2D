@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { visualization, simulation, timeline, history } from "$lib/stores/index.svelte";
+    import { visualization, simulation, timeline, history, releaseConfig } from "$lib/stores/index.svelte";
     import {
         toggleParticleMode,
         toggleHeatmapMode,
@@ -7,6 +7,7 @@
     } from "../lib/visualization";
     const trajectoriesAvailable = $derived(!timeline.playbackMode || history.simulationHistory.every(
         snapshot => snapshot.activeIds !== null && snapshot.strandedIds !== null));
+    const canIsolate = $derived(!timeline.playbackMode || history.particleReleaseIndices !== undefined);
 </script>
 
 <div
@@ -36,6 +37,17 @@
         aria-label={trajectoriesAvailable ? "Trajectory" : "Trajectory requires a scenario saved with particle IDs"}
         onclick={toggleTrajectoryMode}>Trajectory</button
     >
+    {#if simulation.simulationActive && releaseConfig.releases.length > 1}
+        <div class="release-filter">
+            <select class="scheme-selector" aria-label="Filter by release" bind:value={visualization.releaseFilter}
+                disabled={!canIsolate} title={canIsolate ? undefined : "This scenario was saved without particle release information"}>
+                <option value={null}>All releases</option>
+                {#each releaseConfig.releases as _, index}
+                    <option value={index}>Release {index + 1}</option>
+                {/each}
+            </select>
+        </div>
+    {/if}
 </div>
 
 <style>
@@ -70,6 +82,11 @@
         color: var(--text-primary);
         border-color: var(--border-selected);
     }
+    .release-filter {
+        border-left: var(--border-sm) solid var(--border-subtle);
+        margin-left: var(--spacing-xs);
+        padding-left: var(--spacing-xs);
+    }
     @media (max-width: 768px) {
         .visualization-toggle-container {
             top: calc(var(--height-header) + var(--spacing-overlay));
@@ -80,6 +97,14 @@
         }
         .visualization-toggle-container.simulation-active {
             display: none;
+        }
+    }
+    @media (max-width: 480px) {
+        .visualization-toggle-container:has(.release-filter) {
+            transform: scale(0.6);
+        }
+        .visualization-toggle-container:has(.release-filter) .visualization-toggle {
+            padding-inline: var(--spacing-xs);
         }
     }
 </style>

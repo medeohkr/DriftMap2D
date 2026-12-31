@@ -13,10 +13,12 @@ export interface Snapshot {
     activeMasses: Float32Array;
     strandedMasses: Float32Array;
     stats: Stats;
+    releaseStats?: Stats[];
 }
 
 export interface History {
     simulationHistory: Snapshot[];
+    particleReleaseIndices?: Uint32Array;
 }
 
 export const history: History = {

@@ -272,12 +272,21 @@ impl Proteus {
 
     /// export one owned frame for rendering, snapshots, bounds, and statistics
     pub fn get_particle_frame(&mut self) -> JsValue {
+        let releases = &self.simulation.release_manager;
+        let count = releases.release_count();
+        let (indices, count) = if count > 1 { (releases.particle_release_indices(), count) } else { (&[][..], 0) };
         self.frame.collect(
             &self.simulation.particles,
-            self.simulation.release_manager.initial_mass_per_particle(),
+            releases.initial_mass_per_particle(),
+            indices,
+            count,
         );
         self.frame.set_birth_days(&self.particle_birth_days);
         self.frame.to_js()
+    }
+
+    pub fn particle_release_indices(&self) -> Vec<u32> {
+        self.simulation.release_manager.particle_release_indices().to_vec()
     }
 
     pub fn get_positions(&self) -> Vec<f32> {

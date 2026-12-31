@@ -6,6 +6,7 @@ import { createDefaultScenario, createDefaultRelease, createDefaultSchedule, rea
     scenarioDefaults, releaseLocations, createModuleProfiles, moduleGroup } from "../src/lib/scenarioSettings.ts";
 import { DISPLAY_STORAGE_KEY, displayDefaults, readDisplayPreferences, pickDisplayPreferences } from "../src/lib/displaySettings.ts";
 import { getReleaseColor, resetReleaseColors } from "../src/lib/releaseColors.ts";
+import { exportSnapshot, importSnapshot } from "../src/lib/io/snapshots.ts";
 
 const today = new Date("2026-11-29T23:59:00Z");
 
@@ -36,13 +37,34 @@ function fixture() {
     }, ["getCurrentConfig"]);
     const toasts: string[] = [];
     let resets = 0;
-    const imported = load("../src/lib/io/importScenario.ts", { ...stores, ...state, readScenarioSettings, readDisplayPreferences,
+    const imported = load("../src/lib/io/importScenario.ts", { ...stores, ...state, readScenarioSettings, readDisplayPreferences, importSnapshot,
         showToast: (message: string) => toasts.push(message),
         resetSimulation: async () => { resets++; stores.simulation.simulationActive = false; },
         zoom() {}, updateReleaseFootprints() {}, updateConcentrationLayer() {}, console: { error() {} },
-    }, ["applyConfig", "importScenario"]);
+    }, ["applyConfig", "importScenario", "loadSnapshots"]);
     return { ...stores, ...state, ...imported, getCurrentConfig, toasts, get resets() { return resets; } };
 }
+
+test("saved release membership and statistics survive playback import, including legacy files", () => {
+    const app = fixture();
+    app.releaseConfig.addRelease({});
+    const active = { activeParticles: "1", stranded: "0.0", evaporated: "0.0", emulsified: "0.0", totalMass: "1.0" };
+    const stranded = { ...active, activeParticles: "0", stranded: "100.0", totalMass: "0.0" };
+    const feature = exportSnapshot({
+        day: 0, dateStr: "", stats: active, releaseStats: [active, stranded],
+        activePositions: new Float32Array([5, 60]), strandedPositions: new Float32Array([6, 61]),
+        activeMasses: new Float32Array([1]), strandedMasses: new Float32Array([1]),
+        activeIds: new Uint32Array([0]), strandedIds: new Uint32Array([1]),
+        activeBirthDays: null, strandedBirthDays: null,
+    });
+    app.loadSnapshots(JSON.parse(JSON.stringify({ properties: { particleReleaseIndices: [0, 1] }, features: [feature] })));
+    assert.deepEqual(app.history.particleReleaseIndices, new Uint32Array([0, 1]));
+    assert.deepEqual(app.history.simulationHistory[0].releaseStats, [active, stranded]);
+    assert.throws(() => app.loadSnapshots({ properties: { particleReleaseIndices: [0] }, features: [feature] }), /release information/);
+    app.loadSnapshots({ properties: {}, features: [feature] });
+    assert.equal(app.history.particleReleaseIndices, undefined);
+    assert.equal(app.history.simulationHistory.length, 1);
+});
 
 test("release colors follow the original palette and reset when a scenario is replaced", () => {
     const app = fixture();

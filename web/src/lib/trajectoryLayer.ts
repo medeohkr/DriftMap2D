@@ -114,8 +114,15 @@ class SegmentBatch {
 
     upload(gl: WebGL2RenderingContext) {
         const source = this.source;
-        if (!source || (source === this.boundSource && source.version === this.version)) return;
-        let from = source.appendOnly && source === this.boundSource ? Math.min(this.uploaded, source.dirtyFrom) : 0;
+        if (
+            !source ||
+            (source === this.boundSource && source.version === this.version)
+        )
+            return;
+        let from =
+            source.appendOnly && source === this.boundSource
+                ? Math.min(this.uploaded, source.dirtyFrom)
+                : 0;
         gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
         if (this.capacity < source.data.byteLength) {
             this.capacity = source.data.byteLength;
@@ -123,8 +130,14 @@ class SegmentBatch {
             from = 0;
         }
         if (source.count < from) from = 0;
-        if (source.count > from) gl.bufferSubData(gl.ARRAY_BUFFER, from*TRAJECTORY_STRIDE*4,
-            source.data, from*TRAJECTORY_STRIDE, (source.count-from)*TRAJECTORY_STRIDE);
+        if (source.count > from)
+            gl.bufferSubData(
+                gl.ARRAY_BUFFER,
+                from * TRAJECTORY_STRIDE * 4,
+                source.data,
+                from * TRAJECTORY_STRIDE,
+                (source.count - from) * TRAJECTORY_STRIDE,
+            );
         source.dirtyFrom = source.count;
         this.boundSource = source;
         this.uploaded = source.count;
@@ -149,19 +162,29 @@ export class TrajectoryLayer {
     private width = 2;
     private opacity = 0.5;
     private duration = 2;
-    private colors = [[1,1,1], [1,224/255,163/255], [1,180/255,79/255], [237/255,132/255,36/255]];
+    private colors = [
+        [1, 1, 1],
+        [1, 224 / 255, 163 / 255],
+        [1, 180 / 255, 79 / 255],
+        [237 / 255, 132 / 255, 36 / 255],
+    ];
 
     private contextLost = () => {
         this.recovering = true;
         this.program = null;
         this.corners = null;
         for (const batch of this.batches) {
-            batch.buffer = null; batch.vao = null; batch.capacity = 0;
-            batch.uploaded = 0; batch.version = -1; batch.boundSource = null;
+            batch.buffer = null;
+            batch.vao = null;
+            batch.capacity = 0;
+            batch.uploaded = 0;
+            batch.version = -1;
+            batch.boundSource = null;
         }
     };
     private styleLoaded = () => {
-        if (this.recovering && this.map && !this.map.getLayer(this.id)) this.map.addLayer(this);
+        if (this.recovering && this.map && !this.map.getLayer(this.id))
+            this.map.addLayer(this);
     };
     private contextRestored = () => {
         if (this.map?.isStyleLoaded()) this.styleLoaded();
@@ -180,51 +203,97 @@ export class TrajectoryLayer {
         map.on("remove", this.mapRemoved);
     }
 
-    setData(segments: TrajectorySegments, tips: TrajectorySegments, time: number) {
+    setData(
+        segments: TrajectorySegments,
+        tips: TrajectorySegments,
+        time: number,
+    ) {
         this.batches[0].source = segments;
         this.batches[1].source = tips;
         this.time = time;
         this.map?.triggerRepaint();
     }
 
-    setAppearance(colors: string[], width: number, opacity: number, duration: number) {
-        this.colors = colors.map(color => {
+    setAppearance(
+        colors: string[],
+        width: number,
+        opacity: number,
+        duration: number,
+    ) {
+        this.colors = colors.map((color) => {
             const channels = color.match(/[\d.]+/g);
-            if (!channels || channels.length < 3) throw new Error("Invalid trajectory palette color");
-            return channels.slice(0,3).map(Number).map(value => value/255);
+            if (!channels || channels.length < 3)
+                throw new Error("Invalid trajectory palette color");
+            return channels
+                .slice(0, 3)
+                .map(Number)
+                .map((value) => value / 255);
         });
         this.width = Math.max(0, width);
         this.opacity = Math.max(0, Math.min(1, opacity));
-        this.duration = Number.isFinite(duration) && duration>0 ? duration : 1;
+        this.duration =
+            Number.isFinite(duration) && duration > 0 ? duration : 1;
         this.map?.triggerRepaint();
     }
 
-    setVisible(visible: boolean) { this.visible = visible; this.map?.triggerRepaint(); }
+    setVisible(visible: boolean) {
+        this.visible = visible;
+        this.map?.triggerRepaint();
+    }
 
     clear() {
         for (const batch of this.batches) batch.source = null;
         this.map?.triggerRepaint();
     }
 
-    render(gl: WebGL2RenderingContext, input: { defaultProjectionData: { mainMatrix: ArrayLike<number> } }) {
+    render(
+        gl: WebGL2RenderingContext,
+        input: { defaultProjectionData: { mainMatrix: ArrayLike<number> } },
+    ) {
         const map = this.map;
-        if (!map || !this.visible || this.width<=0 || gl.isContextLost()) return;
+        if (!map || !this.visible || this.width <= 0 || gl.isContextLost())
+            return;
         if (!this.program) this.createResources(gl);
-        const ratio = gl.drawingBufferWidth/Math.max(1,map.getCanvas().clientWidth);
+        const ratio =
+            gl.drawingBufferWidth / Math.max(1, map.getCanvas().clientWidth);
         gl.useProgram(this.program);
-        gl.uniform2f(this.uniforms.u_pixel_scale,2*ratio/gl.drawingBufferWidth,2*ratio/gl.drawingBufferHeight);
-        gl.uniform1f(this.uniforms.u_pixel_ratio,ratio);
-        gl.uniform2f(this.uniforms.u_viewport,gl.drawingBufferWidth,gl.drawingBufferHeight);
-        for (const [key,value] of Object.entries({u_time:this.time,u_width:this.width,u_opacity:this.opacity,
-            u_duration:this.duration,u_antialias:1/ratio})) gl.uniform1f(this.uniforms[key],value);
-        this.colors.forEach((color,i) => gl.uniform3f(this.uniforms[`u_palette${i}`],color[0],color[1],color[2]));
+        gl.uniform2f(
+            this.uniforms.u_pixel_scale,
+            (2 * ratio) / gl.drawingBufferWidth,
+            (2 * ratio) / gl.drawingBufferHeight,
+        );
+        gl.uniform1f(this.uniforms.u_pixel_ratio, ratio);
+        gl.uniform2f(
+            this.uniforms.u_viewport,
+            gl.drawingBufferWidth,
+            gl.drawingBufferHeight,
+        );
+        for (const [key, value] of Object.entries({
+            u_time: this.time,
+            u_width: this.width,
+            u_opacity: this.opacity,
+            u_duration: this.duration,
+            u_antialias: 1 / ratio,
+        }))
+            gl.uniform1f(this.uniforms[key], value);
+        this.colors.forEach((color, i) =>
+            gl.uniform3f(
+                this.uniforms[`u_palette${i}`],
+                color[0],
+                color[1],
+                color[2],
+            ),
+        );
         gl.enable(gl.BLEND);
         gl.blendEquation(gl.FUNC_ADD);
-        gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         const bounds = map.getBounds();
-        const padding = (this.width+2)/(512*2**map.getZoom())/Math.max(0.01,Math.cos(map.getPitch()*Math.PI/180));
-        const west = (bounds.getWest()+180)/360-padding;
-        const east = (bounds.getEast()+180)/360+padding;
+        const padding =
+            (this.width + 2) /
+            (512 * 2 ** map.getZoom()) /
+            Math.max(0.01, Math.cos((map.getPitch() * Math.PI) / 180));
+        const west = (bounds.getWest() + 180) / 360 - padding;
+        const east = (bounds.getEast() + 180) / 360 + padding;
         const repeats = map.getRenderWorldCopies();
         const source = input.defaultProjectionData.mainMatrix;
         for (const batch of this.batches) {
@@ -232,78 +301,139 @@ export class TrajectoryLayer {
             if (!data || !data.count) continue;
             batch.upload(gl);
             gl.bindVertexArray(batch.vao);
-            const first = Math.ceil((repeats?west:Math.max(0,west))-data.maxX);
-            const last = Math.floor((repeats?east:Math.min(1,east))-data.minX);
-            for (let wrap=first;wrap<=last;wrap++) {
-                const x = data.originX+wrap;
-                for (let i=0;i<12;i++) this.matrix[i]=source[i];
-                for (let i=0;i<4;i++) this.matrix[12+i]=source[i]*x+source[4+i]*data.originY+source[12+i];
-                gl.uniformMatrix4fv(this.uniforms.u_matrix,false,this.matrix);
-                gl.uniform2f(this.uniforms.u_world_limits,repeats?-2:-x,repeats?2:1-x);
-                gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,data.count);
+            const first = Math.ceil(
+                (repeats ? west : Math.max(0, west)) - data.maxX,
+            );
+            const last = Math.floor(
+                (repeats ? east : Math.min(1, east)) - data.minX,
+            );
+            for (let wrap = first; wrap <= last; wrap++) {
+                const x = data.originX + wrap;
+                for (let i = 0; i < 12; i++) this.matrix[i] = source[i];
+                for (let i = 0; i < 4; i++)
+                    this.matrix[12 + i] =
+                        source[i] * x +
+                        source[4 + i] * data.originY +
+                        source[12 + i];
+                gl.uniformMatrix4fv(this.uniforms.u_matrix, false, this.matrix);
+                gl.uniform2f(
+                    this.uniforms.u_world_limits,
+                    repeats ? -2 : -x,
+                    repeats ? 2 : 1 - x,
+                );
+                gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, data.count);
             }
         }
         gl.bindVertexArray(null);
-        gl.bindBuffer(gl.ARRAY_BUFFER,null);
+        gl.bindBuffer(gl.ARRAY_BUFFER, null);
     }
 
     onRemove(_map: TrajectoryMap, gl: WebGL2RenderingContext) {
-        if (gl.isContextLost()) { this.contextLost(); return; }
+        if (gl.isContextLost()) {
+            this.contextLost();
+            return;
+        }
         gl.deleteProgram(this.program);
         gl.deleteBuffer(this.corners);
-        for (const batch of this.batches) { gl.deleteBuffer(batch.buffer); gl.deleteVertexArray(batch.vao); }
+        for (const batch of this.batches) {
+            gl.deleteBuffer(batch.buffer);
+            gl.deleteVertexArray(batch.vao);
+        }
         this.contextLost();
         this.detach();
     }
 
     private removeListeners() {
-        this.map?.off("webglcontextlost",this.contextLost);
-        this.map?.off("webglcontextrestored",this.contextRestored);
-        this.map?.off("style.load",this.styleLoaded);
-        this.map?.off("remove",this.mapRemoved);
+        this.map?.off("webglcontextlost", this.contextLost);
+        this.map?.off("webglcontextrestored", this.contextRestored);
+        this.map?.off("style.load", this.styleLoaded);
+        this.map?.off("remove", this.mapRemoved);
     }
-    private detach() { this.removeListeners(); this.map=undefined; this.recovering=false; }
+    private detach() {
+        this.removeListeners();
+        this.map = undefined;
+        this.recovering = false;
+    }
 
     private createResources(gl: WebGL2RenderingContext) {
         const compile = (type: number, source: string) => {
             const shader = gl.createShader(type);
             if (!shader) throw new Error("Could not create trajectory shader");
-            gl.shaderSource(shader,source); gl.compileShader(shader);
-            if (!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) {
-                const info = gl.getShaderInfoLog(shader); gl.deleteShader(shader);
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+            if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+                const info = gl.getShaderInfoLog(shader);
+                gl.deleteShader(shader);
                 throw new Error(`Could not compile trajectory shader: ${info}`);
             }
             return shader;
         };
-        const vertex=compile(gl.VERTEX_SHADER,VERTEX), fragment=compile(gl.FRAGMENT_SHADER,FRAGMENT);
-        const program=gl.createProgram();
+        const vertex = compile(gl.VERTEX_SHADER, VERTEX),
+            fragment = compile(gl.FRAGMENT_SHADER, FRAGMENT);
+        const program = gl.createProgram();
         if (!program) throw new Error("Could not create trajectory program");
-        gl.attachShader(program,vertex); gl.attachShader(program,fragment); gl.linkProgram(program);
-        gl.deleteShader(vertex); gl.deleteShader(fragment);
-        if (!gl.getProgramParameter(program,gl.LINK_STATUS)) {
-            const info=gl.getProgramInfoLog(program); gl.deleteProgram(program);
+        gl.attachShader(program, vertex);
+        gl.attachShader(program, fragment);
+        gl.linkProgram(program);
+        gl.deleteShader(vertex);
+        gl.deleteShader(fragment);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+            const info = gl.getProgramInfoLog(program);
+            gl.deleteProgram(program);
             throw new Error(`Could not link trajectory shaders: ${info}`);
         }
-        this.program=program;
-        for (const name of ["u_matrix","u_pixel_scale","u_time","u_width","u_opacity","u_duration","u_antialias",
-            "u_world_limits","u_pixel_ratio","u_viewport","u_palette0","u_palette1","u_palette2","u_palette3"])
-            this.uniforms[name]=gl.getUniformLocation(program,name);
-        this.corners=gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER,this.corners);
-        gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,-1,1,-1,0,1,1,1]),gl.STATIC_DRAW);
+        this.program = program;
+        for (const name of [
+            "u_matrix",
+            "u_pixel_scale",
+            "u_time",
+            "u_width",
+            "u_opacity",
+            "u_duration",
+            "u_antialias",
+            "u_world_limits",
+            "u_pixel_ratio",
+            "u_viewport",
+            "u_palette0",
+            "u_palette1",
+            "u_palette2",
+            "u_palette3",
+        ])
+            this.uniforms[name] = gl.getUniformLocation(program, name);
+        this.corners = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.corners);
+        gl.bufferData(
+            gl.ARRAY_BUFFER,
+            new Float32Array([0, -1, 1, -1, 0, 1, 1, 1]),
+            gl.STATIC_DRAW,
+        );
         for (const batch of this.batches) {
-            batch.buffer=gl.createBuffer(); batch.vao=gl.createVertexArray();
-            batch.capacity=0; batch.uploaded=0; batch.version=-1; batch.boundSource=null;
+            batch.buffer = gl.createBuffer();
+            batch.vao = gl.createVertexArray();
+            batch.capacity = 0;
+            batch.uploaded = 0;
+            batch.version = -1;
+            batch.boundSource = null;
             gl.bindVertexArray(batch.vao);
-            gl.bindBuffer(gl.ARRAY_BUFFER,this.corners);
-            gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-            gl.bindBuffer(gl.ARRAY_BUFFER,batch.buffer);
-            const stride = TRAJECTORY_STRIDE*4;
-            gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1,4,gl.FLOAT,false,stride,0); gl.vertexAttribDivisor(1,1);
-            gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2,3,gl.FLOAT,false,stride,16); gl.vertexAttribDivisor(2,1);
-            gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3,4,gl.FLOAT,false,stride,28); gl.vertexAttribDivisor(3,1);
-            gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4,2,gl.FLOAT,false,stride,44); gl.vertexAttribDivisor(4,1);
+            gl.bindBuffer(gl.ARRAY_BUFFER, this.corners);
+            gl.enableVertexAttribArray(0);
+            gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+            gl.bindBuffer(gl.ARRAY_BUFFER, batch.buffer);
+            const stride = TRAJECTORY_STRIDE * 4;
+            gl.enableVertexAttribArray(1);
+            gl.vertexAttribPointer(1, 4, gl.FLOAT, false, stride, 0);
+            gl.vertexAttribDivisor(1, 1);
+            gl.enableVertexAttribArray(2);
+            gl.vertexAttribPointer(2, 3, gl.FLOAT, false, stride, 16);
+            gl.vertexAttribDivisor(2, 1);
+            gl.enableVertexAttribArray(3);
+            gl.vertexAttribPointer(3, 4, gl.FLOAT, false, stride, 28);
+            gl.vertexAttribDivisor(3, 1);
+            gl.enableVertexAttribArray(4);
+            gl.vertexAttribPointer(4, 2, gl.FLOAT, false, stride, 44);
+            gl.vertexAttribDivisor(4, 1);
         }
-        gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER,null);
+        gl.bindVertexArray(null);
+        gl.bindBuffer(gl.ARRAY_BUFFER, null);
     }
 }

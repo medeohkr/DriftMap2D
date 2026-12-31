@@ -2,10 +2,20 @@ import { awaitLandmaskPreload } from "./map";
 import { config, releaseConfig, simulation } from "./stores/index.svelte";
 import { showToast } from "./stores/toast.svelte";
 import { engineWork } from "./engineWork";
-import { getReleasesOutsideDomain, loadForcingWindow, normalizeLongitude, utcInputTimestamp, validateForcingWindow } from "./utils";
+import {
+    getReleasesOutsideDomain,
+    loadForcingWindow,
+    normalizeLongitude,
+    utcInputTimestamp,
+    validateForcingWindow,
+} from "./utils";
 
-function releaseMessage(releases: readonly { lon: number; lat: number }[], issue: string): string {
-    if (releases.length !== 1) return `${releases.length} releases are ${issue}`;
+function releaseMessage(
+    releases: readonly { lon: number; lat: number }[],
+    issue: string,
+): string {
+    if (releases.length !== 1)
+        return `${releases.length} releases are ${issue}`;
     const release = releases[0];
     const lon = normalizeLongitude(release.lon);
     const latitude = `${Math.abs(release.lat).toFixed(1)}°${release.lat < 0 ? "S" : "N"}`;
@@ -29,14 +39,19 @@ export async function validateSimulationStart(): Promise<boolean> {
 
     const engine = simulation.proteus;
     if (!engine || engineWork.busy) return false;
-    const onLand = releaseConfig.releases.filter(release =>
-        engine.is_on_land(release.lon, release.lat));
+    const onLand = releaseConfig.releases.filter((release) =>
+        engine.is_on_land(release.lon, release.lat),
+    );
     if (onLand.length) {
         showToast(releaseMessage(onLand, "on land"), 3500, "error");
         return false;
     }
     if (outside.length) {
-        showToast(releaseMessage(outside, "outside forcing coverage"), 3500, "error");
+        showToast(
+            releaseMessage(outside, "outside forcing coverage"),
+            3500,
+            "error",
+        );
         return false;
     }
     validateForcingWindow(

@@ -23,7 +23,7 @@ const entry = `
     const inspect = label => {
         const slider = document.querySelector('#timeline-slider');
         const result = { label, value: +slider.value, max: +slider.max, index: timeline.timelineDay,
-            date: document.querySelector('.timeline-labels').textContent.trim(), rendered: window.rendered };
+            date: document.querySelector('.timeline-date').textContent.trim(), rendered: window.rendered };
         results.push(result);
         if (result.value !== result.index || result.rendered !== result.index || result.date !== 'snapshot ' + result.index) {
             throw new Error('slider and snapshot diverged ' + JSON.stringify(result));
@@ -66,12 +66,11 @@ const output = await build({
             if (normalized === stores) return `
                 export { timeline } from './timeline.svelte';
                 export { history } from './history.svelte';
-                export const config = { timeStepMin: 30 };
-                export const visualization = { snapshotInterval: 1 };
-                export const stats = {};
+                export const config = { timeStepMin: 30, snapshotInterval: 1 };
             `;
-            if (normalized === `${root}/src/lib/map.ts`.replaceAll('\\', '/')) {
-                return 'export const map = { getSource: () => ({ setData: data => { window.rendered = data.index; } }) };';
+            if (normalized === `${root}/src/lib/visualization.ts`.replaceAll('\\', '/')) {
+                return `import { timeline } from '$lib/stores/index.svelte';
+                    export function updateSnapshotVisualization() { window.rendered = timeline.timelineDay; }`;
             }
         },
     }, svelte()],

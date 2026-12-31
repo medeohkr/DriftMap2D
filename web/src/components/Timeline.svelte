@@ -2,7 +2,6 @@
     import { onDestroy, untrack } from "svelte";
     import {
         config,
-        stats,
         timeline,
         history,
     } from "$lib/stores/index.svelte";
@@ -62,12 +61,6 @@
         if (!s) return;
         timeline.timelineDay = index;
         timeline.timelineDate = s.dateStr;
-
-        stats.activeParticles = s.stats.activeParticles;
-        stats.stranded = s.stats.stranded;
-        stats.emulsified = s.stats.emulsified;
-        stats.evaporated = s.stats.evaporated;
-        stats.totalMass = s.stats.totalMass;
 
         updateSnapshotVisualization();
     }

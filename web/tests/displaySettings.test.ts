@@ -33,7 +33,7 @@ test("linear and logarithmic bands use equal differences and ratios with positiv
 });
 
 test("trajectory defaults and saved preferences preserve valid rendering limits", () => {
-    assert.equal(displayDefaults.maxTrajectoryLines, 200);
+    assert.equal(displayDefaults.maxTrajectoryLines, 500);
     assert.equal(displayDefaults.trajectoryThickness, 0.5);
     assert.equal(displayDefaults.trajectoryOpacity, 30);
     const settings = readDisplayPreferences({ maxTrajectoryLines: 50.6, trajectoryPalette: "purple",
@@ -74,7 +74,7 @@ test("trajectory age colors use the requested interval and valid MapLibre paint 
 
 test("storage and scenario preferences round trip without engine or transient UI state", () => {
     const state = { ...displayDefaults, mapStyle: "light" as const, particleColorMode: "custom" as const, particleColor: "#22d3ee", colorBands: 7,
-        particleOpacityMode: "auto" as const, particleOpacity: 45,
+        particleOpacityMode: "auto" as const, particleOpacity: 45, probabilityReference: "released" as const,
         probabilityLevels: [0.9, 0.25, 0.5], currentMarker: { element: "not serializable" }, lastGridUpdate: 123 };
     const serialized = JSON.stringify(pickDisplayPreferences(state));
     assert.ok(!serialized.includes("currentMarker") && !serialized.includes("lastGridUpdate"));
@@ -85,6 +85,7 @@ test("storage and scenario preferences round trip without engine or transient UI
     assert.equal(restored.colorBands, 7);
     assert.equal(restored.particleOpacityMode, "auto");
     assert.equal(restored.particleOpacity, 45);
+    assert.equal("probabilityReference" in restored, false);
     assert.deepEqual(restored.probabilityLevels, [0.25, 0.5, 0.9]);
 });
 
