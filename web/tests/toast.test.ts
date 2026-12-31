@@ -70,3 +70,17 @@ test("replacement while paused waits for interaction to end, and dismissal clear
     app.tick(1000);
     assert.equal(app.toast.visible, false);
 });
+
+test("a persistent error stays visible until dismissed", t => {
+    const app = fixture(t);
+    app.showToast("Loading");
+    app.showToast("WebGL2 is required", null, "error");
+    app.tick(30000);
+    app.pauseToast("hover");
+    app.resumeToast("hover");
+    app.tick(30000);
+    assert.equal(app.toast.visible, true);
+    assert.equal(app.toast.timeoutId, null);
+    app.dismissToast();
+    assert.equal(app.toast.visible, false);
+});

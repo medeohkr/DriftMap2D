@@ -104,7 +104,7 @@ test("snapshot import rejects duplicate, unsorted, incomplete or invalid IDs", (
 
 // real shader compilation and pixel placement are checked in the browser harness
 function environment() {
-    const calls = { allocations: 0, uploads: 0, draws: 0, instances: 0, deleted: 0 };
+    const calls = { allocations: 0, uploads: 0, draws: 0, instances: 0, deleted: 0, opacity: 0 };
     const listeners = new Map<string, () => void>();
     let west = -180;
     let east = 540;
@@ -114,13 +114,14 @@ function environment() {
         createShader: () => ({}), shaderSource() {}, compileShader() {},
         getShaderParameter: () => true, deleteShader() {},
         createProgram: () => ({}), attachShader() {}, linkProgram() {},
-        getProgramParameter: () => true, getUniformLocation: () => ({}),
+        getProgramParameter: () => true, getUniformLocation: (_program: unknown, name: string) => name,
         createBuffer: () => ({}), bindBuffer() {},
         bufferData: () => calls.allocations++, bufferSubData: () => calls.uploads++,
         createVertexArray: () => ({}), bindVertexArray() {},
         enableVertexAttribArray() {}, vertexAttribPointer() {}, vertexAttribDivisor() {},
         isContextLost: () => false, useProgram() {},
-        uniform1f() {}, uniform2f() {}, uniform3f() {}, uniformMatrix4fv() {},
+        uniform1f(name: string, value: number) { if (name === "u_opacity") calls.opacity = value; },
+        uniform2f() {}, uniform3f() {}, uniformMatrix4fv() {},
         enable() {}, blendEquation() {}, blendFunc() {},
         drawArraysInstanced: (_mode: number, _first: number, _vertices: number, count: number) => {
             calls.draws++;
@@ -144,6 +145,29 @@ function environment() {
 }
 
 const input = { defaultProjectionData: { mainMatrix: new Float64Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]) } };
+
+test("auto opacity follows total particle count consistently when a frame is revisited", () => {
+    const { gl, map, calls } = environment();
+    const layer = new ParticleLayer();
+    const small = new Float32Array(20_000);
+    const large = new Float32Array(180_000);
+    const empty = new Float32Array();
+    layer.onAdd(map, gl);
+    layer.setAppearance("#ffffff", "#ff3b14", "auto");
+    layer.setPositions(small, empty);
+    layer.render(gl, input);
+    assert.equal(calls.opacity, 0.7);
+    layer.setPositions(large, small);
+    layer.render(gl, input);
+    const denseOpacity = calls.opacity;
+    assert.ok(denseOpacity > 0.2 && denseOpacity < 0.25);
+    layer.setPositions(small, large);
+    layer.render(gl, input);
+    assert.equal(calls.opacity, denseOpacity);
+    layer.setAppearance("#ffffff", "#ff3b14", 45);
+    layer.render(gl, input);
+    assert.equal(calls.opacity, 0.45);
+});
 
 test("renderer draws 100k particles per world copy without uploading again on camera movement", () => {
     const { gl, map, calls, view } = environment();

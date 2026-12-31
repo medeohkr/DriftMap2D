@@ -33,15 +33,15 @@
         untrack(() => updateMapStyle(style));
     });
     $effect(() => {
-        const appearance = { markerColor: visualization.markerColor,
-            markerOpacity: visualization.markerOpacity, markerSize: visualization.markerSize };
+        const appearance = { markerOpacity: visualization.markerOpacity, markerSize: visualization.markerSize };
         untrack(() => updateMarkerAppearance(appearance));
     });
     $effect(() => {
         const appearance = {
             mapStyle: visualization.mapStyle, particleColorMode: visualization.particleColorMode,
             particleColor: visualization.particleColor, strandedColor: visualization.strandedColor,
-            particleRadius: visualization.particleRadius, particleOpacity: visualization.particleOpacity };
+            particleRadius: visualization.particleRadius, particleOpacityMode: visualization.particleOpacityMode,
+            particleOpacity: visualization.particleOpacity };
         untrack(() => updateParticleAppearance(appearance));
     });
     $effect(() => {

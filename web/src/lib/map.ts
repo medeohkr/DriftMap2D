@@ -10,6 +10,7 @@ import { preload_forcing, cancel_marker_preloads } from "../pkg/proteus_wasm";
 import { getReleasePositions, normalizeLongitude, getReleaseBounds, renderForcingCoverage } from "./utils";
 import { getGraticuleSpacing, formatGraticuleLabel, hideOverlappingGraticuleLabels } from "./utils";
 import { releaseLabelColor, renderReleaseFootprints } from "./releaseFootprints";
+import { getReleaseColor } from "./releaseColors";
 import { engineWork } from "./engineWork";
 import { particleLayer } from "./visualization";
 
@@ -200,21 +201,18 @@ let markerPreloadRevision = 0;
 let pendingLandmaskPreload: Float32Array | null = null;
 let releaseMarkers: any[] = [];
 
-export function updateMarkerAppearance(appearance: { markerColor: string; markerOpacity: number; markerSize: number }) {
-    if (map) {
-        void updateMarker(false, appearance);
-        refreshReleaseFootprints();
-    }
+export function updateMarkerAppearance(appearance: { markerOpacity: number; markerSize: number }) {
+    if (map) void updateMarker(false, appearance);
 }
 
-export async function updateMarker(preload = true, appearance: { markerColor: string; markerOpacity: number; markerSize: number } = visualization) {
+export async function updateMarker(preload = true, appearance: { markerOpacity: number; markerSize: number } = visualization) {
     // A reused marker can retain its previous world-copy position through
     // MapLibre's smart wrapping. Start fresh at the unwrapped release longitude.
     releaseMarkers.forEach(marker => marker.remove());
     releaseMarkers = releaseConfig.releases.map((release, index) => {
         const active = index === releaseConfig.activeReleaseIndex;
         const marker = new maplibregl.Marker({
-            color: appearance.markerColor,
+            color: getReleaseColor(release),
             scale: appearance.markerSize / 41,
             opacity: appearance.markerOpacity / 100 * (active ? 1 : 0.5),
             draggable: !simulation.simulationActive,
@@ -375,7 +373,7 @@ export function updateReleaseFootprints(visible: boolean, show = visualization.s
         lon: release.lon,
         lat: release.lat,
         radius: release.radius,
-        color: visualization.markerColor,
+        color: getReleaseColor(release),
     })) : []);
 }
 

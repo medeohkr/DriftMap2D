@@ -2,14 +2,17 @@
     import { config } from "$lib/stores/config.svelte";
     import { genericOverrides, objectOverrides, oilOverrides } from "$lib/stores/index.svelte";
     import { numberInput } from "$lib/utils";
+    import ParameterHelp from "./ParameterHelp.svelte";
 
+    const windageHelp = "Percentage of wind speed added to surface drift (e.g., 3% of a 10 m/s wind adds 0.3 m/s).";
+    const angleHelp = "Angle from downwind. Positive angles deflect left in the Northern Hemisphere and right in the Southern Hemisphere; negative angles reverse the direction.";
 </script>
 
 <summary style="cursor: pointer; user-select: none;">Tracer Settings</summary>
 {#if config.tracerType === "oil"}
     <div class="box-container">
         <div class="container-secondary">
-            <span>Windage Factor (%)</span>
+            <ParameterHelp label="Windage Factor (%)" text={windageHelp} />
             <input
                 type="number"
                 class="field-primary"
@@ -20,7 +23,7 @@
             />
         </div>
         <div class="container-secondary">
-            <span>Deflection Scheme</span>
+            <ParameterHelp label="Deflection Scheme" text="Constant uses a fixed angle. Samuels uses an empirical wind-speed relation for Coriolis-related surface drift. The angle is largest in light winds and decreases as wind strengthens." />
             <select bind:value={oilOverrides.deflectionScheme} class="scheme-selector">
                 <option value="constant">Constant</option>
                 <option value="samuels">Samuels</option>
@@ -28,7 +31,7 @@
         </div>
         {#if oilOverrides.deflectionScheme === "constant"}
             <div class="container-secondary">
-                <span>Deflection Angle (°)</span>
+                <ParameterHelp label="Deflection Angle (°)" text={angleHelp} />
                 <input
                     type="number"
                     class="field-primary"
@@ -44,7 +47,7 @@
     {#if oilOverrides.id.length > 0}
         <div class="box-container" style="margin-top: 12px;">
             <div class="container-secondary">
-                <span>Emulsification Onset</span>
+                <ParameterHelp label="Emulsification Onset" text="Oil Default uses the oil record’s onset criteria. After Time uses hours since each particle was released. At Evap % uses the fraction of its initial oil mass that has evaporated." />
                 <select bind:value={oilOverrides.emulOnset} class="scheme-selector" disabled={config.direction === "backward"}>
                     <option value="oil">Oil Default</option>
                     <option value="time">After Time</option>
@@ -66,7 +69,7 @@
                 </div>
             {:else if oilOverrides.emulOnset === "fraction"}
                 <div class="container-secondary">
-                    <span>Evaporated (%)</span>
+                    <ParameterHelp label="Evaporated (%)" text="Percentage of a particle’s initial oil mass that must evaporate before emulsification starts. Zero disables this threshold." />
                     <input
                         type="number"
                         class="field-primary"
@@ -86,7 +89,7 @@
 {:else if config.tracerType === "sar"}
     <div class="box-container">
         <div class="container-secondary">
-            <span>Jibing Probability (%)</span>
+            <ParameterHelp label="Jibing Probability (%)" text="Chance of switching between left and right crosswind drift over one hour. The engine scales it to the integration time step." />
             <input
                 type="number"
                 class="field-primary"
@@ -97,7 +100,7 @@
             />
         </div>
         <div class="container-secondary">
-            <span>Object Can Capsize</span>
+            <ParameterHelp label="Object Can Capsize" text="Allows wind-dependent capsizing in forward runs. Once capsized, the object keeps the configured fraction of its original leeway." />
             <select value={config.direction === "backward" ? false : objectOverrides.capsizing} class="scheme-selector"
                 disabled={config.direction === "backward"}
                 onchange={event => { objectOverrides.capsizing = event.currentTarget.value === "true"; }}>
@@ -150,7 +153,7 @@
 {:else}
     <div class="box-container">
         <div class="container-secondary">
-            <span>Windage Factor (%)</span>
+            <ParameterHelp label="Windage Factor (%)" text={windageHelp} />
             <input
                 type="number"
                 class="field-primary"
@@ -161,7 +164,7 @@
             />
         </div>
         <div class="container-secondary">
-            <span>Deflection Angle (°)</span>
+            <ParameterHelp label="Deflection Angle (°)" text={angleHelp} />
             <input
                 type="number"
                 class="field-primary"

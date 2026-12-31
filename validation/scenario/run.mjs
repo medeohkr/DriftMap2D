@@ -19,11 +19,15 @@ import {config,releaseConfig,oilOverrides,objectOverrides,genericOverrides,simul
 import {createDefaultScenario,readScenarioSettings,scenarioDefaults} from '$lib/scenarioSettings';
 import {getCurrentConfig} from '$lib/io/exportScenario';
 import {applyConfig} from '$lib/io/importScenario';
+import {getReleaseColor} from '$lib/releaseColors';
 mount(UtilityBar,{target:document.body});mount(AdvancedConfig,{target:document.body});mount(ModuleSelection,{target:document.body});
 mount(TracerConfig,{target:document.body});
 mount(SimulationTime,{target:document.body});
 const checks=[];
 function check(value,message){if(!value)throw new Error(message);checks.push(message);}
+function rowLabel(row) {
+    return (row.querySelector('.parameter-label > span') ?? row.querySelector(':scope > span'))?.textContent;
+}
 function same(a,b){
     const normalize=value=>Array.isArray(value)?value.map(normalize):value && typeof value==='object'
         ? Object.fromEntries(Object.keys(value).sort().map(key=>[key,normalize(value[key])])):value;
@@ -43,11 +47,11 @@ try {
     const model=document.getElementById('model-selector-basic');
     function selectModel(value){model.value=value;model.dispatchEvent(new Event('change',{bubbles:true}));flushSync();}
     flushSync(()=>{objectOverrides.capsizing=true;});selectModel('sar');
-    const capsize=()=>[...document.querySelectorAll('.container-secondary')].find(node=>node.querySelector('span')?.textContent==='Object Can Capsize').querySelector('select');
+    const capsize=()=>[...document.querySelectorAll('.container-secondary')].find(node=>rowLabel(node)==='Object Can Capsize').querySelector('select');
     check(capsize().disabled&&capsize().value==='false'&&objectOverrides.capsizing,
         'backward SAR disables capsizing while preserving its forward preference');
     selectModel('oil');
-    const weathering=[...document.querySelectorAll('.container-secondary')].find(node=>node.querySelector('span')?.textContent==='Emulsification Onset').querySelector('select');
+    const weathering=[...document.querySelectorAll('.container-secondary')].find(node=>rowLabel(node)==='Emulsification Onset').querySelector('select');
     check(weathering.disabled&&direction.value==='backward','backward Oil freezes weathering controls');
     selectModel('sar');
     flushSync(()=>{simulation.simulationActive=true;});
@@ -58,7 +62,7 @@ try {
     check(timeLabels().join(',')==='Start,End'&&dateInputs().join(',')===[config.startDate,config.endDate].join(','),
         'forward mode restores chronological Start and End without changing dates');
     selectModel('generic');flushSync(()=>{objectOverrides.capsizing=false;});
-    const field=label=>[...document.querySelectorAll('.container-secondary')].find(node=>node.querySelector('span')?.textContent===label)?.querySelector('input');
+    const field=label=>[...document.querySelectorAll('.container-secondary')].find(node=>rowLabel(node)===label)?.querySelector('input');
     const commit=(input,value)=>{input.value=value;input.dispatchEvent(new Event('change',{bubbles:true}));flushSync();};
     const count=field('Particle Count'),timeStep=field('Time Step (minutes)');
     for(const invalid of ['1.5','0','100001','']) commit(count,invalid);
@@ -74,7 +78,7 @@ try {
     check(genericOverrides.windDeflection===-30 && deflection.checkValidity(),'negative deflection angles are accepted');
     flushSync(()=>{config.particleCount=10000;config.timeStepMin=15;genericOverrides.windDeflection=0;});
     const snapshotInput=document.querySelector('[aria-label="Snapshot interval in steps"]');
-    const settingLabels=[...snapshotInput.parentElement.parentElement.querySelectorAll('.container-secondary > span')].map(node=>node.textContent);
+    const settingLabels=[...snapshotInput.parentElement.parentElement.querySelectorAll('.container-secondary')].map(rowLabel);
     check(settingLabels.indexOf('Snapshot Interval (steps)')===settingLabels.indexOf('Time Step (minutes)')+1,
         'snapshot interval appears directly below Time Step');
     snapshotInput.value='7';snapshotInput.dispatchEvent(new Event('change',{bubbles:true}));flushSync();
@@ -88,6 +92,8 @@ try {
     flushSync(()=>{visualization.maxTrajectoryLines=123;config.diffusionCoeffs=[99,0.7];oilOverrides.id='custom';
         oilOverrides.windDeflection=null;genericOverrides.windFactor=10;objectOverrides.jibeProbability=40;
         releaseConfig.addRelease({});releaseConfig.activeRelease.schedule[0].amount=999;});
+    check(releaseConfig.releases.map(getReleaseColor).join(',')==='hsl(220 40% 35%),hsl(270 40% 35%)',
+        'release colors follow the restored palette');
     const reset=[...document.querySelectorAll('button')].find(button=>button.textContent==='Reset Config');
     const version=simulationTimeState.version;
     reset.click();flushSync();
@@ -95,6 +101,7 @@ try {
     check(simulationTimeState.version===version+1,'reset refreshes simulation-time availability exactly once');
     check(visualization.maxTrajectoryLines===123,'Reset Config preserves display preferences');
     check(releaseConfig.releases.length===1 && releaseConfig.activeReleaseIndex===0,'reset restores release selection');
+    check(getReleaseColor(releaseConfig.activeRelease)==='hsl(220 40% 35%)','reset starts the release palette over');
     check(typeof releaseConfig.addInterval==='function','reset preserves release-store actions');
     flushSync(()=>{simulation.simulationActive=true;});
     check(reset.disabled,'Reset Config is disabled during a simulation');

@@ -1,11 +1,13 @@
 <script lang="ts">
     import ColorControl from "./ColorControl.svelte";
+    import ParameterHelp from "./ParameterHelp.svelte";
     import { config, mapUi } from "$lib/stores/index.svelte";
     import { visualization } from "$lib/stores/visualization.svelte";
     import {
         readDisplayPreferences,
         concentrationLevels,
         paletteColors,
+        MAX_TRAJECTORY_LINES,
     } from "$lib/displaySettings";
     const previewLevels = $derived(
         config.tracerType === "sar"
@@ -33,6 +35,7 @@
         Object.assign(visualization, readDisplayPreferences(null));
         mapUi.statsVisibility = "automatic";
         mapUi.legendVisibility = "automatic";
+        mapUi.computationTimeVisibility = "hidden";
     }
     type NumericSetting =
         | "markerOpacity"
@@ -106,10 +109,18 @@
     min: number,
     max: number,
     step: number | "any",
+    help?: string,
 )}
-    <label class="container-secondary">
-        <span>{label}{unit ? ` (${unit})` : ""}</span>
+    {@const fieldLabel = unit ? `${label} (${unit})` : label}
+    <div class="container-secondary number-row">
+        {#if help}
+            <ParameterHelp label={fieldLabel} text={help} />
+        {:else}
+            <label for={`display-${key}`}>{fieldLabel}</label>
+        {/if}
         <input
+            id={`display-${key}`}
+            aria-label={help ? fieldLabel : undefined}
             type="number"
             class="field-primary"
             value={visualization[key]}
@@ -119,14 +130,16 @@
             required
             onchange={(event) => changeNumber(event, key)}
         />
-    </label>
+    </div>
 {/snippet}
 
-{#snippet overlayRow(label: string, key: "statsVisibility" | "legendVisibility")}
+{#snippet overlayRow(label: string, key: "statsVisibility" | "legendVisibility" | "computationTimeVisibility")}
     <label class="container-secondary">
         <span>{label}</span>
         <select class="scheme-selector" bind:value={mapUi[key]}>
-            <option value="automatic">Auto</option>
+            {#if key !== "computationTimeVisibility"}
+                <option value="automatic">Auto</option>
+            {/if}
             <option value="shown">Show</option>
             <option value="hidden">Hide</option>
         </select>
@@ -163,10 +176,6 @@
                 role="group"
                 aria-label="Release markers"
             >
-                <ColorControl
-                    label="Marker Color"
-                    bind:value={visualization.markerColor}
-                />
                 {@render numberRow(
                     "markerSize",
                     "Marker Height",
@@ -202,6 +211,7 @@
         <summary>Overlays</summary>
         <div class="box-container">
             {@render overlayRow("Stats", "statsVisibility")}
+            {@render overlayRow("Computation Time", "computationTimeVisibility")}
             {@render overlayRow("Legend", "legendVisibility")}
         </div>
     </details>
@@ -231,7 +241,16 @@
                 bind:value={visualization.strandedColor}
             />
             {@render numberRow("particleRadius", "Radius", "px", 0, 100, 0.1)}
-            {@render numberRow("particleOpacity", "Opacity", "%", 0, 100, 1)}
+            <label class="container-secondary">
+                <span>Opacity Mode</span>
+                <select class="scheme-selector" bind:value={visualization.particleOpacityMode}>
+                    <option value="auto">Auto</option>
+                    <option value="manual">Manual</option>
+                </select>
+            </label>
+            {#if visualization.particleOpacityMode === "manual"}
+                {@render numberRow("particleOpacity", "Opacity", "%", 0, 100, 1)}
+            {/if}
         </div>
     </details>
 </section>
@@ -257,8 +276,8 @@
             <fieldset>
                 <div class="box-container">
                     {#if config.tracerType === "sar"}
-                        <label class="probability-row"
-                            ><span>Probability Coverage (%)</span>
+                        <div class="probability-row">
+                            <ParameterHelp label="Probability Coverage (%)" text="Each contour encloses approximately the specified share of the modeled search probability, starting with the highest-density cells." />
                             <input
                                 class="field-primary"
                                 type="text"
@@ -270,7 +289,7 @@
                                 onchange={changeProbabilities}
                                 aria-label="Probability coverage percentages, separated by commas"
                             />
-                        </label>
+                        </div>
                     {:else}
                         <label class="container-secondary"
                             ><span>Color Scale</span>
@@ -351,14 +370,16 @@
                         0.0001,
                         10,
                         0.0001,
+                        "Side length of a heatmap cell in degrees. Smaller cells show finer detail and increase contouring cost.",
                     )}
                     {@render numberRow(
                         "smoothLevel",
                         "Gaussian Smoothing",
-                        "passes",
+                        "",
                         0,
                         100,
                         1,
+                        "Number of Gaussian smoothing passes applied to the heatmap grid. More passes soften the contours.",
                     )}
                     {@render numberRow(
                         "gridUpdateInterval",
@@ -367,6 +388,7 @@
                         0,
                         60000,
                         1,
+                        "Minimum real time between live heatmap redraws, in milliseconds. The final heatmap is always drawn.",
                     )}
                 </div>
             </details>
@@ -382,7 +404,7 @@
                 "Max Plots",
                 "",
                 1,
-                1000,
+                MAX_TRAJECTORY_LINES,
                 1,
             )}
             <label class="container-secondary">

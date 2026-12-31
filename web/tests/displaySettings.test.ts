@@ -8,6 +8,7 @@ test("old scenarios gain defaults and malformed preferences cannot reach the ren
     assert.equal(old.particleRadius, 3);
     assert.equal(old.autoZoom, false);
     assert.equal(old.particleOpacity, 70);
+    assert.equal(readDisplayPreferences({ particleOpacity: 45 }).particleOpacityMode, "manual");
     const invalid = readDisplayPreferences({ particleColor: "red", particleOpacity: NaN, gridSize: -1,
         colorBands: 100, snapshotInterval: 0, concentrationMin: 5, concentrationMax: 1,
         probabilityLevels: [0, 0.5], mapStyle: "unknown" });
@@ -47,7 +48,7 @@ test("trajectory defaults and saved preferences preserve valid rendering limits"
     const dots = readDisplayPreferences({ trajectoryParticleSize: -1, trajectoryParticleOpacity: 500,
         trajectoryParticleStrokeWidth: -1, trajectoryParticleStrokeColor: "bad" });
     assert.equal(Object.keys(pickDisplayPreferences(dots)).some(key => key.startsWith("trajectoryParticle")), false);
-    assert.equal(readDisplayPreferences({ maxTrajectoryLines: 100000 }).maxTrajectoryLines, 1000);
+    assert.equal(readDisplayPreferences({ maxTrajectoryLines: 100000 }).maxTrajectoryLines, 10_000);
     assert.deepEqual(readDisplayPreferences(JSON.parse(JSON.stringify(pickDisplayPreferences(settings)))), settings);
 });
 
@@ -73,6 +74,7 @@ test("trajectory age colors use the requested interval and valid MapLibre paint 
 
 test("storage and scenario preferences round trip without engine or transient UI state", () => {
     const state = { ...displayDefaults, mapStyle: "light" as const, particleColorMode: "custom" as const, particleColor: "#22d3ee", colorBands: 7,
+        particleOpacityMode: "auto" as const, particleOpacity: 45,
         probabilityLevels: [0.9, 0.25, 0.5], currentMarker: { element: "not serializable" }, lastGridUpdate: 123 };
     const serialized = JSON.stringify(pickDisplayPreferences(state));
     assert.ok(!serialized.includes("currentMarker") && !serialized.includes("lastGridUpdate"));
@@ -81,6 +83,8 @@ test("storage and scenario preferences round trip without engine or transient UI
     assert.equal(restored.particleColor, "#22d3ee");
     assert.equal(activeParticleColor(restored), "#22d3ee");
     assert.equal(restored.colorBands, 7);
+    assert.equal(restored.particleOpacityMode, "auto");
+    assert.equal(restored.particleOpacity, 45);
     assert.deepEqual(restored.probabilityLevels, [0.25, 0.5, 0.9]);
 });
 

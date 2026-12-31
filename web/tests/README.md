@@ -42,7 +42,7 @@ unchanged. The trajectory WebGL layer receives the normalized fraction at the re
 
 Trajectory dots use a fixed 3px radius, full opacity and a 1px inverted-color border.
 Their fill follows the configured active/stranded particle colors. Trajectory controls
-only adjust lines, their palette and the plot count, capped at 1,000.
+only adjust lines, their palette and the plot count, capped at 10,000.
 
 run the array conversion, projection, buffer reuse, and resource lifecycle tests with Node 24 or newer
 

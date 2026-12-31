@@ -5,6 +5,7 @@ import test from "node:test";
 import { createDefaultScenario, createDefaultRelease, createDefaultSchedule, readScenarioSettings,
     scenarioDefaults, releaseLocations, createModuleProfiles, moduleGroup } from "../src/lib/scenarioSettings.ts";
 import { DISPLAY_STORAGE_KEY, displayDefaults, readDisplayPreferences, pickDisplayPreferences } from "../src/lib/displaySettings.ts";
+import { getReleaseColor, resetReleaseColors } from "../src/lib/releaseColors.ts";
 
 const today = new Date("2026-11-29T23:59:00Z");
 
@@ -27,7 +28,7 @@ function fixture() {
         simulation: { simulationActive: false }, visualization: { ...displayDefaults, visualizationMode: "particles" },
         history: { simulationHistory: [] }, timeline: { playbackMode: false },
     };
-    const state = load("../src/lib/scenarioState.ts", { ...stores, ...defaults },
+    const state = load("../src/lib/scenarioState.ts", { ...stores, ...defaults, resetReleaseColors },
         ["resetScenarioConfig", "applyScenarioSettings", "switchScenarioModule", "getModuleProfiles"]);
     const { getCurrentConfig } = load("../src/lib/io/exportScenario.ts", { ...stores, ...state, pickDisplayPreferences,
         getTotalDays: () => (Date.parse(`${stores.config.endDate}T${stores.config.endTime}Z`) -
@@ -42,6 +43,26 @@ function fixture() {
     }, ["applyConfig", "importScenario"]);
     return { ...stores, ...state, ...imported, getCurrentConfig, toasts, get resets() { return resets; } };
 }
+
+test("release colors follow the original palette and reset when a scenario is replaced", () => {
+    const app = fixture();
+    app.resetScenarioConfig(today);
+    const first = app.releaseConfig.activeRelease;
+    app.releaseConfig.addRelease({});
+    const second = app.releaseConfig.activeRelease;
+    assert.equal(getReleaseColor(first), "hsl(220 40% 35%)");
+    assert.equal(getReleaseColor(second), "hsl(270 40% 35%)");
+    const scenario = app.getCurrentConfig();
+    app.releaseConfig.removeRelease(0);
+    assert.equal(getReleaseColor(second), "hsl(270 40% 35%)");
+    app.releaseConfig.addRelease({});
+    assert.equal(getReleaseColor(app.releaseConfig.activeRelease), "hsl(320 40% 35%)");
+
+    app.applyConfig(scenario);
+    assert.deepEqual(app.releaseConfig.releases.map(getReleaseColor), ["hsl(220 40% 35%)", "hsl(270 40% 35%)"]);
+    app.resetScenarioConfig(today);
+    assert.equal(getReleaseColor(app.releaseConfig.activeRelease), "hsl(220 40% 35%)");
+});
 
 test("default scenarios use fresh nested values and calculate dates at creation time", () => {
     const original = structuredClone(scenarioDefaults);

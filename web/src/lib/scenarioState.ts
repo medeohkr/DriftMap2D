@@ -3,6 +3,7 @@ import { config, releaseConfig, oilOverrides, objectOverrides, genericOverrides,
 import { createDefaultScenario, createDefaultSchedule, createModuleProfiles, moduleGroup,
     type ScenarioSettings, type ModuleProfiles } from "./scenarioSettings";
 import type { Release, Schedule } from "./stores/releases.svelte";
+import { resetReleaseColors } from "./releaseColors";
 
 const cloneSchedule = (schedule: Schedule[]) => schedule.map(interval => ({ ...interval }));
 let profiles = createModuleProfiles({ ...config, releases: releaseConfig.releases });
@@ -62,6 +63,7 @@ export function applyScenarioSettings(settings: ScenarioSettings) {
     Object.assign(config, base);
     releaseConfig.releases = releases;
     releaseConfig.activeReleaseIndex = 0;
+    resetReleaseColors(releaseConfig.releases);
     Object.assign(oilOverrides, oil);
     Object.assign(objectOverrides, sar);
     Object.assign(genericOverrides, generic);

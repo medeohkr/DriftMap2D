@@ -142,7 +142,7 @@ export class ParticleLayer {
     private matrix = new Float32Array(16);
     private visible = true;
     private radius = 1.5;
-    private opacity = 0.7;
+    private opacity: number | "auto" = 0.7;
     private colors = [[1, 1, 1], [1, 59 / 255, 20 / 255]];
     private recovering = false;
 
@@ -203,9 +203,9 @@ export class ParticleLayer {
         this.map?.triggerRepaint();
     }
 
-    setAppearance(active: string, stranded: string, opacity: number) {
+    setAppearance(active: string, stranded: string, opacity: number | "auto") {
         this.colors = [active, stranded].map(hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255));
-        this.opacity = Math.min(1, Math.max(0, opacity / 100));
+        this.opacity = opacity === "auto" ? opacity : Math.min(1, Math.max(0, opacity / 100));
         this.map?.triggerRepaint();
     }
 
@@ -225,7 +225,10 @@ export class ParticleLayer {
             2 * pixelRatio / gl.drawingBufferWidth, 2 * pixelRatio / gl.drawingBufferHeight);
         gl.uniform1f(this.uniforms.u_radius, this.radius);
         gl.uniform1f(this.uniforms.u_border, this.borderWidth);
-        gl.uniform1f(this.uniforms.u_opacity, this.opacity);
+        // The same active + stranded count gives the same opacity in live view and playback.
+        const count = (this.batches[0].positions.length + this.batches[1].positions.length) / 2;
+        const opacity = this.opacity === "auto" ? 0.7 * Math.sqrt(10000 / Math.max(10000, count)) : this.opacity;
+        gl.uniform1f(this.uniforms.u_opacity, opacity);
         gl.uniform1f(this.uniforms.u_antialias, 1 / pixelRatio);
         gl.enable(gl.BLEND);
         gl.blendEquation(gl.FUNC_ADD);

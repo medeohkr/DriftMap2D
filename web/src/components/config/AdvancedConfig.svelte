@@ -3,6 +3,12 @@
     import { simulation } from "$lib/stores/simulation.svelte";
     import { numberInput } from "$lib/utils";
     import { readScenarioSettings } from "$lib/scenarioSettings";
+    import ParameterHelp from "./ParameterHelp.svelte";
+
+    // Proteus fits an integer number of integration steps into each day.
+    const stepsPerDay = $derived(Math.min(0xffffffff, Math.floor(Math.fround(1440 / Math.fround(config.timeStepMin)))));
+    const snapshotMinutes = $derived(1440 * config.snapshotInterval / stepsPerDay);
+    const snapshotDuration = new Intl.NumberFormat(undefined, { maximumSignificantDigits: 5 });
     function changeCalculation(event: Event, key: "particleCount" | "timeStepMin" | "snapshotInterval") {
         const input = event.currentTarget as HTMLInputElement;
         input.setCustomValidity("");
@@ -39,6 +45,7 @@
             type="number"
             class="field-primary"
             value={config.timeStepMin}
+            aria-label="Time step in minutes"
             step="any"
             min={Number.MIN_VALUE}
             max="1440"
@@ -47,13 +54,17 @@
         />
     </div>
     <div class="container-secondary">
-        <span>Snapshot Interval (steps)</span>
+        <div class="snapshot-label">
+            <ParameterHelp label="Snapshot Interval (steps)" text="Steps between saved playback frames. The duration uses the engine’s step length, which fits a whole number of steps into a day. The final state is always saved." />
+            <output id="snapshot-duration">{snapshotDuration.format(snapshotMinutes)} min</output>
+        </div>
         <input type="number" class="field-primary" aria-label="Snapshot interval in steps"
+            aria-describedby="snapshot-duration"
             value={config.snapshotInterval} min="1" max="1000" step="1" required
             disabled={simulation.simulationActive} onchange={event => changeCalculation(event, "snapshotInterval")} />
     </div>
     <div class="container-secondary">
-        <span>Advection Scheme</span>
+        <ParameterHelp label="Advection Scheme" text="Euler samples velocity at the start of each step. RK2 also samples the midpoint. RK4 combines four samples for greater accuracy in changing flow at higher cost." />
         <select bind:value={config.advectionScheme} class="scheme-selector">
             <option value="euler">Euler</option>
             <option value="rk2">RK2</option>
@@ -62,7 +73,7 @@
     </div>
     {#if config.tracerType != "sar"}
         <div class="container-secondary">
-            <span>Diffusion Scheme</span>
+            <ParameterHelp label="Diffusion Scheme" text="Constant applies the same diffusivity everywhere. Smagorinsky estimates spreading from current shear and forcing grid cell area." />
             <select bind:value={config.diffusionScheme} class="scheme-selector">
                 <option value="constant">Constant</option>
                 <option value="smagorinsky">Smagorinsky</option>
@@ -70,7 +81,7 @@
         </div>
         {#if config.diffusionScheme == "constant"}
         <div class="container-secondary">
-            <span>Diffusivity (m²/s)</span>
+            <ParameterHelp label="Diffusivity (m²/s)" text="Sets the strength of random horizontal spreading with Constant diffusion" />
             <input
                 type="number"
                 class="field-primary"
@@ -95,3 +106,13 @@
         {/if}
     {/if}
 </div>
+
+<style>
+    .snapshot-label {
+        display: grid;
+    }
+    .snapshot-label output {
+        color: var(--text-muted);
+        font-size: var(--font-size-xxs);
+    }
+</style>

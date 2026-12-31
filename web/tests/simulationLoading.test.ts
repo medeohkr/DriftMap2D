@@ -35,6 +35,7 @@ function fixture(options: { frames?: { active: number; stranded: number }[]; day
     class Proteus {
         constructor(...args: unknown[]) { constructions++; constructionArgs=args; }
         step() { return step.promise; }
+        computation_time_ms() { return 12; }
         current_day() { return 0; }
         current_time_str() { return "2026-11-29 00:00:00"; }
         is_on_land() {
@@ -45,7 +46,7 @@ function fixture(options: { frames?: { active: number; stranded: number }[]; day
     }
     const simulation = {
         proteus: new Proteus(), simulationVersion: 0, simulationActive: false,
-        simulationRunning: false, stepInFlight: false, stepCount: 0,
+        simulationRunning: false, stepInFlight: false, stepCount: 0, computationTimeMs: null as number | null,
     };
     const config = { forcingModel: "global", diffusionCoeffs: [10, 0.1], timeStepMin: 15, particleCount: 10, snapshotInterval: 1 };
     const releaseConfig = { releases: [{ lon: 4.5, lat: 60 }] };
@@ -90,6 +91,21 @@ function fixture(options: { frames?: { active: number; stranded: number }[]; day
         get constructions() { return constructions; }, get landReads() { return landReads; },
         get constructionArgs() { return constructionArgs; } };
 }
+
+test("computation time is cleared before loading and retained after completion until reset", async () => {
+    const app = fixture();
+    app.simulation.computationTimeMs = 999;
+    const starting = app.startSimulation();
+    assert.equal(app.simulation.computationTimeMs, null);
+    assert.equal(await starting, true);
+    const finished = app.simulationStep(app.simulation.simulationVersion);
+    app.step.resolve();
+    await finished;
+    assert.equal(app.timeline.playbackMode, true);
+    assert.equal(app.simulation.computationTimeMs, 12);
+    await app.resetSimulation();
+    assert.equal(app.simulation.computationTimeMs, null);
+});
 
 test("engine construction passes backward direction and the positive selected duration", () => {
     const app=fixture({days:2});

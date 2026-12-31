@@ -12,25 +12,63 @@ const root = fileURLToPath(new URL('../../web', import.meta.url)).replaceAll('\\
 const entry = `
     import { mount, flushSync } from 'svelte';
     import App from '${root}/src/App.svelte';
-    import { config, simulation, mapUi, stats, timeline } from '$lib/stores/index.svelte';
+    import { config, simulation, mapUi, stats, timeline, oilOverrides } from '$lib/stores/index.svelte';
     import { visualization } from '$lib/stores/visualization.svelte';
     mount(App, { target: document.body });
     const checks = [];
     function check(condition, message) { if (!condition) throw new Error(message); checks.push(message); }
-    function row(label) { return [...document.querySelectorAll('label')].find(node => node.textContent.includes(label)); }
+    function row(label) { return [...document.querySelectorAll('label, .number-row, .probability-row')].find(node => node.textContent.includes(label)); }
     function change(input, value) { input.value = value; input.dispatchEvent(new Event('change', {bubbles: true})); flushSync(); }
+    // Wait until Chrome finishes parsing and starts normal focus processing.
+    requestAnimationFrame(() => {
     try {
         flushSync();
         check([...document.querySelectorAll('section > details > summary')].map(node => node.textContent).join(',') === 'Map,Overlays,Particles,Heatmap,Trajectory', 'Display includes the Overlays accordion');
         const overlays = row('Stats').closest('details');
         const statsSelect = row('Stats').querySelector('select');
         const legendSelect = row('Legend').querySelector('select');
-        check(overlays.querySelectorAll('select').length === 2 && statsSelect.value === 'automatic' &&
-            legendSelect.value === 'automatic', 'Stats and Legend default to Auto');
+        const timeSelect = row('Computation Time').querySelector('select');
+        check(overlays.querySelectorAll('select').length === 3 && statsSelect.value === 'automatic' &&
+            legendSelect.value === 'automatic' && timeSelect.value === 'hidden', 'overlay defaults');
+        check([...overlays.querySelectorAll('label > span')].map(node => node.textContent).join(',') === 'Stats,Computation Time,Legend' &&
+            [...timeSelect.options].map(option => option.text).join(',') === 'Show,Hide', 'Computation Time sits below Stats with Show and Hide options');
+        change(timeSelect, 'shown');
+        check(document.querySelector('#stats-container').textContent.includes('Computation Time'), 'Show adds the timing row');
+        const timeRow = document.querySelector('#stats-container .computation-time');
+        check(timeRow.previousElementSibling.classList.contains('stats-rows') &&
+            getComputedStyle(timeRow).borderTopStyle === 'solid', 'the timing row has a divider below the main stats');
+        flushSync(() => { simulation.computationTimeMs = 1234; });
+        check(document.querySelector('#stats-container').textContent.includes('1.234 s'), 'timing row displays recorded seconds');
+        change(timeSelect, 'hidden');
+        check(!document.querySelector('#stats-container').textContent.includes('Computation Time'), 'Hide removes the timing row');
         change(statsSelect, 'shown');
         check(mapUi.statsVisibility === 'shown' && document.getElementById('stats-container').getAttribute('aria-hidden') === 'false', 'Stats can be shown before a run');
         change(statsSelect, 'automatic');
         check(document.getElementById('stats-container').getAttribute('aria-hidden') === 'true', 'Auto hides Stats before a run');
+        const help = (label) => document.querySelector('button[aria-label="About ' + label + '"]');
+        const hint = (label) => document.getElementById(help(label).getAttribute('aria-describedby'));
+        check(hint('Deflection Scheme').textContent.includes('Coriolis') && hint('Evaporated (%)').textContent.includes('initial oil mass'), 'oil help explains the deflection model and evaporation threshold');
+        help('Deflection Scheme').dispatchEvent(new PointerEvent('pointerenter')); flushSync();
+        check(hint('Deflection Scheme').matches(':popover-open'), 'hover opens the tooltip in the top layer');
+        window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'})); flushSync();
+        check(!hint('Deflection Scheme').matches(':popover-open'), 'Escape dismisses the tooltip');
+        const angleHelp = help('Deflection Angle (°)');
+        angleHelp.focus({preventScroll: true}); flushSync();
+        check(document.activeElement === angleHelp && hint('Deflection Angle (°)').matches(':popover-open') &&
+            /positive.*left in the northern hemisphere/i.test(hint('Deflection Angle (°)').textContent), 'keyboard focus opens the deflection sign tooltip');
+        help('Deflection Angle (°)').blur(); flushSync();
+        flushSync(() => { config.tracerType = 'generic'; });
+        check(help('Windage Factor (%)') && help('Diffusivity (m²/s)'), 'Generic Drift exposes windage and diffusion help');
+        const snapshotInput = document.querySelector('[aria-label="Snapshot interval in steps"]');
+        const snapshotOutput = document.getElementById('snapshot-duration');
+        check(snapshotOutput.textContent === '30 min', 'snapshot duration matches default time step');
+        change(snapshotInput, '3');
+        check(snapshotOutput.textContent === '45 min', 'snapshot duration follows snapshot interval');
+        change(document.querySelector('[aria-label="Time step in minutes"]'), '20');
+        flushSync(() => { config.tracerType = 'sar'; });
+        check(snapshotOutput.textContent === '60 min' && hint('Jibing Probability (%)').textContent.includes('one hour') &&
+            help('Object Can Capsize') && help('Probability Coverage (%)'), 'snapshot duration follows time step and SAR exposes its own help');
+        flushSync(() => { config.tracerType = 'oil'; oilOverrides.emulOnset = 'fraction'; });
         check(row('Max Plots').querySelector('input').value === '200', 'maximum plots defaults to 200');
         check(row('Line Thickness').querySelector('input').value === '0.5', 'trajectory thickness defaults to 0.5px');
         check(row('Line Opacity').querySelector('input').value === '30' && row('Line Opacity').textContent.includes('%'), 'trajectory opacity defaults to 30 percent');
@@ -54,10 +92,17 @@ const entry = `
         check(window.mapStyles.at(-1) === 'satellite', 'satellite switches without reinitializing the map');
         change(row('Map Style').querySelector('select'), 'dark');
         check(window.mapStyles.at(-1) === 'dark', 'switching back to dark works');
-        change([...document.querySelectorAll('label')].find(node => node.querySelector('span')?.textContent === 'Opacity (%)').querySelector('input'), '35');
+        const opacityMode = row('Opacity Mode').querySelector('select');
+        const opacityRow = () => opacityMode.closest('details').querySelector('#display-particleOpacity')?.closest('.number-row');
+        change(opacityRow().querySelector('input'), '35');
         check(visualization.particleOpacity === 35, 'particle opacity is a percentage');
+        change(opacityMode, 'auto');
+        check(visualization.particleOpacityMode === 'auto' && !opacityRow(), 'Auto selects count-based particle opacity');
+        change(opacityMode, 'manual');
+        check(opacityRow().querySelector('input').value === '35', 'switching back to Manual restores the chosen opacity');
         check(row('Grid Size').textContent.includes(String.fromCharCode(176)), 'grid units are degrees');
-        check(row('Smoothing').textContent.includes('passes'), 'smoothing units are passes');
+        check(row('Smoothing').querySelector('.parameter-label > span').textContent === 'Gaussian Smoothing' &&
+            hint('Gaussian Smoothing').textContent.includes('passes'), 'smoothing units appear in the tooltip');
         change(row('Grid Size').querySelector('input'), '0.02');
         check(visualization.gridSize === 0.02, 'grid size accepts valid decimal steps');
         change(row('Color Bands').querySelector('input'), '7');
@@ -108,16 +153,18 @@ const entry = `
         check(visualization.maxTrajectoryLines === 250 && visualization.trajectoryThickness === 3 && visualization.trajectoryOpacity === 40, 'trajectory settings remain editable during a run');
         check(!row('Particle Size') && !row('Particle Opacity') && !document.querySelector('[aria-label="Choose trajectory particle stroke color"]'),
             'trajectory has no particle appearance controls');
-        check(row('Max Plots').querySelector('input').max === '1000', 'Max Plots is capped at 1000');
+        const maxPlots = row('Max Plots').querySelector('input');
+        change(maxPlots, '10000');
+        check(maxPlots.max === '10000' && visualization.maxTrajectoryLines === 10000, 'Max Plots accepts the 10,000 limit');
         check(window.trajectoryUpdates > 0, 'live trajectory changes reach the renderer');
-        check(![...document.querySelectorAll('label')].find(node => node.querySelector('span')?.textContent === 'Opacity (%)').querySelector('input').disabled, 'appearance remains editable during playback');
+        check(!opacityRow().querySelector('input').disabled, 'appearance remains editable during playback');
         const resetButton = document.querySelector('.reset-display');
         check(!resetButton.disabled, 'display reset is enabled during a simulation');
         change(statsSelect, 'hidden');
         change(legendSelect, 'hidden');
         flushSync(() => { config.snapshotInterval = 7; });
         resetButton.click();flushSync();
-        check(statsSelect.value === 'automatic' && legendSelect.value === 'automatic', 'display reset restores Auto for Stats and Legend');
+        check(statsSelect.value === 'automatic' && legendSelect.value === 'automatic' && timeSelect.value === 'hidden', 'display reset restores overlay defaults');
         check(config.snapshotInterval === 7 && simulation.simulationActive && visualization.particleOpacity === 70,
             'display reset during simulation preserves recording settings and resets appearance');
         flushSync(() => { simulation.simulationActive = false; config.tracerType = 'sar'; });
@@ -141,6 +188,7 @@ const entry = `
     } catch (error) {
         document.body.innerHTML = '<pre id="results">' + JSON.stringify({passed: false, error: String(error), checks}) + '</pre>';
     }
+    });
 `;
 const output = await build({
     root, configFile: false, logLevel: 'error', resolve: {alias: {'$lib': root + '/src/lib'}},
@@ -161,6 +209,7 @@ const output = await build({
             if (normalized === root + '/src/lib/utils/index.ts') return `
                 import {config} from '$lib/stores/index.svelte';
                 export {formatNumber, roundToSigFigs} from '${root}/src/lib/utils/numbers.ts';
+                export function numberInput() {}
                 export function getTotalDays() { return (Date.parse(config.endDate + 'T' + config.endTime + 'Z') - Date.parse(config.startDate + 'T' + config.startTime + 'Z')) / 86400000; }
             `;
             if (normalized === root + '/src/lib/visualization.ts') return `
@@ -179,15 +228,26 @@ const output = await build({
                 export function toggleHeatmapMode() { visualization.visualizationMode = 'heatmap'; }
                 export function toggleTrajectoryMode() { visualization.visualizationMode = 'trajectory'; }
             `;
-            if (normalized === root + '/src/components/Sidebar.svelte') return `<script>import Controls from './config/VisualizationConfig.svelte';</script><Controls />`;
+            if (normalized === root + '/src/components/Sidebar.svelte') return `<script>
+                import Controls from './config/VisualizationConfig.svelte';
+                import AdvancedConfig from './config/AdvancedConfig.svelte';
+                import TracerConfig from './config/TracerConfig.svelte';
+            </script><Controls /><details open><AdvancedConfig /></details><details open><TracerConfig /></details>`;
             if (['TitleHeader','MapView','Timeline','CurrentDay','Toast'].some(name => normalized === root + '/src/components/' + name + '.svelte')) return '<div></div>';
+            if (normalized === root + '/src/lib/stores/config.svelte.ts') return 'export { config } from "./index.svelte";';
+            if (normalized === root + '/src/lib/stores/simulation.svelte.ts') return 'export { simulation } from "./index.svelte";';
             if (id.replaceAll('\\', '/') === root + '/src/lib/stores/index.svelte.ts') return `
                 import {visualization} from './visualization.svelte';
-                export const config = $state({tracerType: 'oil', startDate: '2026-11-29', startTime: '00:00', endDate: '2026-12-01', endTime: '00:00'});
-                export const simulation = $state({simulationActive: false});
+                export const config = $state({tracerType: 'oil', startDate: '2026-11-29', startTime: '00:00', endDate: '2026-12-01', endTime: '00:00', timeStepMin: 15,
+                    snapshotInterval: 2, particleCount: 10000, diffusionScheme: 'constant', diffusionCoeffs: [10, 0.1], advectionScheme: 'euler'});
+                export const simulation = $state({simulationActive: false, computationTimeMs: null});
+                export const oilOverrides = $state({id: 'fixture', windFactor: 2, deflectionScheme: 'constant', windDeflection: 0, emulOnset: 'fraction', bullwinkleFrac: 1});
+                export const genericOverrides = $state({windFactor: 2, windDeflection: 0});
+                export const objectOverrides = $state({jibeProbability: 4, capsizing: false});
                 export const stats = $state({activeParticles:'10',stranded:'20',emulsified:'15.5',evaporated:'8',totalMass:'100'});
                 export const sidebarState = $state({collapseStage: 0});
-                export const mapUi = $state({statsVisibility: 'automatic', legendVisibility: 'automatic', get showStats() {
+                export const mapUi = $state({statsVisibility: 'automatic', legendVisibility: 'automatic', computationTimeVisibility: 'hidden',
+                get showStats() {
                     return this.statsVisibility === 'automatic' ? simulation.simulationActive : this.statsVisibility === 'shown';
                 }, get showLegend() {
                     return this.legendVisibility === 'automatic' ? simulation.simulationActive && ['heatmap', 'trajectory'].includes(visualization.visualizationMode) : this.legendVisibility === 'shown';

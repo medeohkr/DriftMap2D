@@ -175,9 +175,10 @@ export function updateTrajectoryVisualization() {
     trajectoryDots.setPositions(display.activePositions, display.strandedPositions);
 }
 
-export function updateParticleAppearance(settings: Pick<DisplayPreferences, "mapStyle" | "particleColorMode" | "particleRadius" | "particleColor" | "strandedColor" | "particleOpacity"> = visualization) {
+export function updateParticleAppearance(settings: Pick<DisplayPreferences, "mapStyle" | "particleColorMode" | "particleRadius" | "particleColor" | "strandedColor" | "particleOpacityMode" | "particleOpacity"> = visualization) {
     particleLayer.setRadius(settings.particleRadius);
-    particleLayer.setAppearance(activeParticleColor(settings), settings.strandedColor, settings.particleOpacity);
+    particleLayer.setAppearance(activeParticleColor(settings), settings.strandedColor,
+        settings.particleOpacityMode === "auto" ? "auto" : settings.particleOpacity);
     trajectoryDots.setAppearance(activeParticleColor(settings), settings.strandedColor, 100);
 }
 

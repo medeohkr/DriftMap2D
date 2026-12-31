@@ -14,7 +14,7 @@ export const toast: Toast = $state({
     timeoutId: null,
 });
 
-let remaining = 0;
+let remaining: number | null = null;
 let startedAt = 0;
 const pausedBy = new Set<"hover" | "focus">();
 
@@ -24,7 +24,7 @@ function clearTimer() {
 }
 
 function startTimer() {
-    if (!toast.visible || pausedBy.size > 0) return;
+    if (!toast.visible || remaining === null || pausedBy.size > 0) return;
     startedAt = performance.now();
     toast.timeoutId = setTimeout(dismissToast, remaining);
 }
@@ -36,7 +36,7 @@ export function dismissToast() {
 }
 
 export function pauseToast(reason: "hover" | "focus") {
-    if (toast.timeoutId !== null) {
+    if (toast.timeoutId !== null && remaining !== null) {
         remaining = Math.max(0, remaining - (performance.now() - startedAt));
         clearTimer();
     }
@@ -47,7 +47,7 @@ export function resumeToast(reason: "hover" | "focus") {
     if (pausedBy.delete(reason) && pausedBy.size === 0) startTimer();
 }
 
-export function showToast(message: string, duration: number = 3500, kind: ToastKind = "info") {
+export function showToast(message: string, duration: number | null = 3500, kind: ToastKind = "info") {
     clearTimer();
     toast.message = message;
     toast.kind = kind;

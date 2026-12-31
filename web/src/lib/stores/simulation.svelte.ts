@@ -8,6 +8,7 @@ export interface Simulation {
     stepInFlight: boolean;
     stepCount: number;
     currentTime: string;
+    computationTimeMs: number | null;
 }
 
 export const simulation: Simulation = $state({
@@ -18,4 +19,5 @@ export const simulation: Simulation = $state({
     stepInFlight: false,
     stepCount: 0,
     currentTime: "",
+    computationTimeMs: null,
 });

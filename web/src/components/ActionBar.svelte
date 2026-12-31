@@ -9,6 +9,7 @@
         simulation,
         timeline,
         sidebarState,
+        mapUi,
     } from "$lib/stores/index.svelte";
     let { toggleSidebar }: { toggleSidebar: () => void } = $props();
     const mode = $derived(
@@ -59,7 +60,13 @@
             /></svg
         >
     </button>
-    <button type="button" class="run-button" onclick={performAction}>
+    <button
+        type="button"
+        class="run-button"
+        disabled={mapUi.webglUnavailable}
+        title={mapUi.webglUnavailable ? "The map requires WebGL2" : undefined}
+        onclick={performAction}
+    >
         <svg viewBox="0 0 18 18" aria-hidden="true">
             {#if mode === "results"}
                 <path d="M4 9h10M9 4v10" />
@@ -126,7 +133,7 @@
         border-color: var(--border-action);
         font-weight: var(--weight-primary);
     }
-    .run-button:hover {
+    .run-button:hover:enabled {
         background: var(--bg-action-hover);
     }
 </style>

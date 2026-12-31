@@ -10,6 +10,12 @@ use proteus_core::tracers::TracerKind;
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen]
+extern "C" {
+    #[wasm_bindgen(js_namespace = performance, js_name = now)]
+    fn performance_now() -> f64;
+}
+
+#[wasm_bindgen]
 pub struct Proteus {
     simulation: Simulation,
     forcing: ForcingKind<GlooFetcher>,
@@ -17,6 +23,7 @@ pub struct Proteus {
     start_date: NaiveDateTime,
     steps_per_day: u32,
     last_step_count: u32,
+    computation_time_ms: f64,
     heatmap: SimulationHeatmap,
     preparation_positions: Vec<f32>,
     frame: crate::frame::ParticleFrame,
@@ -143,6 +150,7 @@ impl Proteus {
             start_date,
             steps_per_day,
             last_step_count: 0,
+            computation_time_ms: 0.0,
             heatmap: SimulationHeatmap::default(),
             preparation_positions: Vec::new(),
             frame: crate::frame::ParticleFrame::default(),
@@ -165,13 +173,13 @@ impl Proteus {
         let dt_days = (end - begin).num_milliseconds() as f32 / 86_400_000.0;
 
         if step_count == 0 {
-            self.release_particles(step_count);
+            self.release_timed(step_count);
             self.last_step_count = 0;
             return Ok(());
         }
         if dt_days == 0.0 { return Ok(()); }
 
-        self.release_particles(step_count);
+        self.release_timed(step_count);
 
         let preload_revision = crate::preloader::begin_plan();
 
@@ -207,6 +215,8 @@ impl Proteus {
             .await
             .map_err(|e| JsValue::from_str(&e))?;
 
+        // Time synchronous physics after all forcing and landmask preparation.
+        let started = performance_now();
         self.simulation.update_particles_batch(
             dt_days,
             &self.forcing,
@@ -214,9 +224,14 @@ impl Proteus {
             hour,
             &self.landmask,
         );
+        self.computation_time_ms += performance_now() - started;
 
         self.last_step_count = step_count;
         Ok(())
+    }
+
+    pub fn computation_time_ms(&self) -> f64 {
+        self.computation_time_ms
     }
 
     pub async fn load_landmask_tiles(&mut self, positions: Vec<f32>) -> Result<(), JsValue> {
@@ -231,7 +246,8 @@ impl Proteus {
             .map_err(|_| cancellation::error())?
     }
 
-    fn release_particles(&mut self, step_count: u32) {
+    fn release_timed(&mut self, step_count: u32) {
+        let started = performance_now();
         if self.backward {
             if step_count == 0 {
                 for seed in self.simulation.release_manager.release_all() {
@@ -245,6 +261,7 @@ impl Proteus {
         let birth_day = step_count.saturating_sub(1) as f32 / self.steps_per_day as f32;
         self.particle_birth_days
             .resize(self.simulation.particles.len, birth_day);
+        self.computation_time_ms += performance_now() - started;
     }
 
     /// bin current active particles without exporting and reimporting their coordinates

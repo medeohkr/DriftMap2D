@@ -70,6 +70,7 @@ export function simulationStep(version: number): Promise<void> {
                 if (simulation.proteus === engine) simulation.stepInFlight = false;
             }
             if (!current()) return true;
+            simulation.computationTimeMs = engine.computation_time_ms();
             simulation.stepCount = step + 1;
             const finalStep = step >= getTotalDays() * Math.floor(1440 / config.timeStepMin);
             const frame = getParticleFrame();
@@ -100,7 +101,7 @@ export function simulationStep(version: number): Promise<void> {
             simulation.simulationRunning = false;
             timeline.playbackMode = true;
             if (finishedEarly) showToast("Simulation finished early: no active particles or pending releases.");
-            console.log(`total simulation time: ${((performance.now() - simulationStartedAt) / 1000).toFixed(3)} s`);
+            console.log(`total computation time: ${((simulation.computationTimeMs ?? 0) / 1000).toFixed(3)} s`);
             console.log("centroid:", getCentroidPosition());
         },
         error: error => {
@@ -113,18 +114,16 @@ export function simulationStep(version: number): Promise<void> {
 }
 
 let startInFlight = false;
-let simulationStartedAt = 0;
-
 export async function startSimulation(): Promise<boolean> {
     if (simulation.simulationRunning || startInFlight) return false;
 
     startInFlight = true;
+    simulation.computationTimeMs = null;
     const version = ++simulation.simulationVersion;
     let activated = false;
     let started = false;
     try {
         if (!await validateSimulationStart()) return false;
-        simulationStartedAt = performance.now();
         createProteus();
         simulation.simulationActive = true;
         simulation.simulationRunning = true;
@@ -177,6 +176,7 @@ export async function resetSimulation() {
     simulation.simulationRunning = false;
     simulation.simulationVersion++;
     simulation.stepCount = 0;
+    simulation.computationTimeMs = null;
     history.simulationHistory = [];
     timeline.playbackMode = false;
     updateReleaseFootprints(false);

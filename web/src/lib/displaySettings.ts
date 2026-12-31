@@ -2,13 +2,13 @@
 export const displayDefaults = {
     mapStyle: "dark" as "dark" | "light" | "satellite",
     autoZoom: true,
-    markerColor: "#364d7d",
     markerOpacity: 100,
     markerSize: 37,
     particleColorMode: "auto" as "auto" | "custom",
     particleColor: "#ffffff",
     strandedColor: "#ff3b14",
     particleRadius: 1.5,
+    particleOpacityMode: "manual" as "auto" | "manual",
     particleOpacity: 70,
     showReleaseFootprints: true,
     gridSize: 0.01,
@@ -29,6 +29,7 @@ export const displayDefaults = {
 };
 export type DisplayPreferences = typeof displayDefaults;
 export const DISPLAY_STORAGE_KEY = "driftmap2d.display.v2";
+export const MAX_TRAJECTORY_LINES = 10_000;
 
 export function activeParticleColor(settings: Pick<DisplayPreferences, "mapStyle" | "particleColorMode" | "particleColor">): string {
     if (settings.particleColorMode === "custom") return settings.particleColor;
@@ -43,7 +44,7 @@ export function readDisplayPreferences(value: unknown, legacyTrajectoryOpacity =
         input.trajectoryOpacity *= 100;
     for (const key of ["autoZoom", "showReleaseFootprints"] as const)
         if (typeof input[key] === "boolean") result[key] = input[key];
-    for (const key of ["particleColor", "strandedColor", "markerColor"] as const)
+    for (const key of ["particleColor", "strandedColor"] as const)
         if (typeof input[key] === "string" && /^#[\da-f]{6}$/i.test(input[key])) result[key] = input[key];
     if (input.particleColorMode === "auto" || input.particleColorMode === "custom") {
         result.particleColorMode = input.particleColorMode;
@@ -55,13 +56,13 @@ export function readDisplayPreferences(value: unknown, legacyTrajectoryOpacity =
     if (typeof input.palette === "string" && input.palette.endsWith("-dark")) input.palette = input.palette.slice(0, -5);
     const choices = { mapStyle: ["dark", "light", "satellite"], palette: ["blue", "green", "orange", "purple"],
         trajectoryPalette: ["blue", "green", "orange", "purple"],
-        colorScale: ["linear", "logarithmic"] };
+        colorScale: ["linear", "logarithmic"], particleOpacityMode: ["auto", "manual"] };
     for (const key of Object.keys(choices) as (keyof typeof choices)[])
         if (choices[key].includes(input[key] as string)) (result as any)[key] = input[key];
     const limits = { markerOpacity: [0, 100], markerSize: [8, 100], particleRadius: [0, 100], particleOpacity: [0, 100], heatmapOpacity: [0, 100],
         gridSize: [0.0001, 10], smoothLevel: [0, 100], gridUpdateInterval: [0, 60000],
         colorBands: [3, 9], linearStep: [1e-12, 1e12], logFactor: [1.01, 100],
-        concentrationMax: [1e-12, 1e12], maxTrajectoryLines: [1, 1000],
+        concentrationMax: [1e-12, 1e12], maxTrajectoryLines: [1, MAX_TRAJECTORY_LINES],
         trajectoryThickness: [0.1, 20], trajectoryOpacity: [0, 100] };
     for (const key of Object.keys(limits) as (keyof typeof limits)[]) {
         const number = input[key];
