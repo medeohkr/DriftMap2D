@@ -2,7 +2,7 @@
     import { config } from "$lib/stores/index.svelte"
     import ObjectSearch from "./ObjectSearch.svelte";
     import OilSearch from "./OilSearch.svelte";
-    import { switchScenarioModule } from "$lib/scenarioState";
+    import { switchScenarioModule } from "$lib/scenario/state";
 </script>
 
 

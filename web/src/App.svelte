@@ -1,7 +1,7 @@
 <script lang="ts">
     import "./app.css";
     import { onMount, untrack, tick } from "svelte";
-    import { initialize } from "$lib/initialize";
+    import { initialize } from "$lib/app/initialize";
     import Sidebar from "./components/Sidebar.svelte";
     import TitleHeader from "./components/TitleHeader.svelte";
     import MapView from "./components/MapView.svelte";
@@ -19,7 +19,7 @@
         mapUi,
     } from "$lib/stores/index.svelte";
     import { setMarkerVisible, updateForcingCoverage } from "$lib/map";
-    import { pickDisplayPreferences, DISPLAY_STORAGE_KEY } from "$lib/displaySettings";
+    import { pickDisplayPreferences, DISPLAY_STORAGE_KEY } from "$lib/visualization/displaySettings";
     import { updateMapStyle, refreshReleaseFootprints, updateMarkerAppearance } from "$lib/map";
     import { updateParticleAppearance, updateConcentrationLayer, updateHeatmapVisualization,
         updateTrajectoryAppearance, updateTrajectoryVisualization, toggleVisualizationMode, updateSnapshotVisualization } from "$lib/visualization";

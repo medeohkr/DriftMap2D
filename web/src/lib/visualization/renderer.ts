@@ -5,7 +5,7 @@ import {
     contourColorStops,
     type DisplayPreferences,
 } from "./displaySettings";
-import { map } from "./map";
+import { map } from "$lib/map";
 import {
     config,
     simulation,
@@ -14,18 +14,18 @@ import {
     stats,
     history,
     releaseConfig,
-} from "./stores/index.svelte";
+} from "../stores/index.svelte";
 import { HeatmapCache } from "./heatmap";
-import { ParticleHeatmap } from "../pkg/proteus_wasm";
+import { ParticleHeatmap } from "../../pkg/proteus_wasm";
 import { ParticleFrameCache, type ParticleFrame } from "./particleFrame";
-import type { Snapshot } from "./stores/history.svelte";
-import { ParticleLayer } from "./particleLayer";
+import type { Snapshot } from "../stores/history.svelte";
+import { ParticleLayer } from "../map/layers/particleLayer";
+import { particleLayer } from "../map/layers/particle";
 import { TrajectoryBufferCache } from "./trajectory";
-import { TrajectoryLayer } from "./trajectoryLayer";
-import { engineWork } from "./engineWork";
-import { getAverageReleasePosition, getTotalDays } from "./utils";
+import { TrajectoryLayer } from "../map/layers/trajectoryLayer";
+import { engineWork } from "$lib/simulation/engineWork";
+import { getAverageReleasePosition, getTotalDays } from "$lib/utils";
 
-export const particleLayer = new ParticleLayer();
 export const trajectoryLayer = new TrajectoryLayer();
 export const trajectoryDots = new ParticleLayer("trajectory-dots", 1);
 let contourGenerator: ParticleHeatmap | null = null;

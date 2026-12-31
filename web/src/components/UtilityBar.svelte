@@ -1,8 +1,8 @@
 <script lang="ts">
-    import { exportScenario } from "$lib/io/exportScenario";
-    import { importScenario } from "$lib/io/importScenario";
+    import { exportScenario } from "$lib/scenario/io/exportScenario";
+    import { importScenario } from "$lib/scenario/io/importScenario";
     import { simulation } from "$lib/stores/index.svelte";
-    import { resetScenarioConfig } from "$lib/scenarioState";
+    import { resetScenarioConfig } from "$lib/scenario/state";
     let fileInput = $state<HTMLInputElement | undefined>(undefined);
 
     function openFilePicker() {

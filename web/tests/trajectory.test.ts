@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { TrajectoryCache, TrajectoryBufferCache, splitTrajectory, type TrajectoryFrame } from "../src/lib/trajectory.ts";
+import { TrajectoryCache, TrajectoryBufferCache, splitTrajectory, type TrajectoryFrame } from "../src/lib/visualization/trajectory.ts";
 
 function frame(active: [number, number, number][], stranded: [number, number, number][] = []): TrajectoryFrame {
     return {

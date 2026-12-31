@@ -1,6 +1,6 @@
 <script lang="ts">
     import { config, simulation, simulationTimeState, toast } from "$lib/stores/index.svelte";
-    import { loadForcingWindow, utcInputTimestamp, type ForcingWindow } from "$lib/utils";
+    import { loadForcingWindow, utcInputTimestamp, type ForcingWindow } from "$lib/forcing";
     import { showToast } from "$lib/stores/toast.svelte";
 
     let bounds = $state<ForcingWindow | null>(null);

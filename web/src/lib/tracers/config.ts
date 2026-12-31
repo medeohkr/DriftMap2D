@@ -1,6 +1,6 @@
-import { getObjectJson } from "../tracers/objects";
-import { getOilJson } from "../tracers/oils";
 import { config, genericOverrides } from "../stores/index.svelte";
+import { getObjectJson } from "./objects";
+import { getOilJson } from "./oils";
 
 export function getTracerJson() {
     if (config.tracerType === "oil") {

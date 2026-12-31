@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { TrajectorySegments } from "../src/lib/trajectory.ts";
-import { TrajectoryLayer } from "../src/lib/trajectoryLayer.ts";
+import { TrajectorySegments } from "../src/lib/visualization/trajectory.ts";
+import { TrajectoryLayer } from "../src/lib/map/layers/trajectoryLayer.ts";
 
 function fixture() {
     const listeners = new Map<string, () => void>();

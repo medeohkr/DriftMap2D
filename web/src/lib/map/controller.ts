@@ -3,33 +3,33 @@ import * as maplibregl from "https://unpkg.com/maplibre-gl@^6.6.0/dist/maplibre-
 import { GeoGrid } from "geogrid-maplibre-gl";
 import "geogrid-maplibre-gl/dist/geogrid.css";
 import { mount, unmount } from "svelte";
-import MapDisplay from "../components/MapDisplay.svelte";
+import MapDisplay from "../../components/MapDisplay.svelte";
 import {
     simulation,
     config,
     visualization,
     releaseConfig,
-} from "./stores/index.svelte";
-import { mapUi } from "./stores/mapUi.svelte";
-import { preload_forcing, cancel_marker_preloads } from "../pkg/proteus_wasm";
+} from "../stores/index.svelte";
+import { mapUi } from "../stores/mapUi.svelte";
+import { preload_forcing, cancel_marker_preloads } from "../../pkg/proteus_wasm";
 import {
     getReleasePositions,
     normalizeLongitude,
-    getReleaseBounds,
-    renderForcingCoverage,
-} from "./utils";
+} from "$lib/utils";
+import { renderForcingCoverage } from "$lib/forcing/coverageLayers";
+import { getReleaseBounds } from "./releaseBounds";
 import {
     getGraticuleSpacing,
     formatGraticuleLabel,
     hideOverlappingGraticuleLabels,
-} from "./utils";
+} from "./graticule";
 import {
     releaseLabelColor,
     renderReleaseFootprints,
 } from "./releaseFootprints";
 import { getReleaseColor } from "./releaseColors";
-import { engineWork } from "./engineWork";
-import { particleLayer } from "./visualization";
+import { engineWork } from "$lib/simulation/engineWork";
+import { particleLayer } from "./layers/particle";
 
 export let map: any;
 let graticule: GeoGrid | undefined;

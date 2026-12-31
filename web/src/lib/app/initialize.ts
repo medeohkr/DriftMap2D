@@ -1,10 +1,10 @@
-import { initMap, updateMarker } from "./map";
-import { initGridLayer } from "./visualization";
-import { loadOilCatalog } from "./tracers/oils";
-import { createProteus } from "./simulation";
-import { mapUi } from "./stores/mapUi.svelte";
-import { showToast } from "./stores/toast.svelte";
-import init, { setup_panic_hook } from "../pkg/proteus_wasm";
+import { initMap, updateMarker } from "$lib/map";
+import { initGridLayer } from "$lib/visualization";
+import { loadOilCatalog } from "$lib/tracers/oils";
+import { createProteus } from "$lib/simulation";
+import { mapUi } from "$lib/stores/mapUi.svelte";
+import { showToast } from "$lib/stores/toast.svelte";
+import init, { setup_panic_hook } from "../../pkg/proteus_wasm";
 
 export async function initialize() {
     await init();

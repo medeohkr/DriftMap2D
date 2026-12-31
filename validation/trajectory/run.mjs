@@ -8,10 +8,10 @@ import {build} from '../../web/node_modules/vite/dist/node/index.js';
 
 const root=fileURLToPath(new URL('../../web',import.meta.url)).replaceAll('\\','/');
 const entry=`
-import {TrajectoryLayer} from '${root}/src/lib/trajectoryLayer.ts';
-import {TrajectorySegments,TrajectoryBufferCache,TrajectoryCache} from '${root}/src/lib/trajectory.ts';
-import {ParticleLayer} from '${root}/src/lib/particleLayer.ts';
-import {paletteColors} from '${root}/src/lib/displaySettings.ts';
+import {TrajectoryLayer} from '${root}/src/lib/map/layers/trajectoryLayer.ts';
+import {TrajectorySegments,TrajectoryBufferCache,TrajectoryCache} from '${root}/src/lib/visualization/trajectory.ts';
+import {ParticleLayer} from '${root}/src/lib/map/layers/particleLayer.ts';
+import {paletteColors} from '${root}/src/lib/visualization/displaySettings.ts';
 const checks=[];
 function check(value,message) {if(!value) throw new Error(message); checks.push(message);}
 try {

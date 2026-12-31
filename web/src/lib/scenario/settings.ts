@@ -1,8 +1,8 @@
-import type { Config } from "./stores/config.svelte";
-import type { Release, Schedule } from "./stores/releases.svelte";
-import type { OilOverrides } from "./stores/oil-overrides.svelte";
-import type { ObjectOverrides } from "./stores/object-overrides.svelte";
-import type { GenericOverrides } from "./stores/generic-overrides.svelte";
+import type { Config } from "../stores/config.svelte";
+import type { Release, Schedule } from "../stores/releases.svelte";
+import type { OilOverrides } from "../stores/oil-overrides.svelte";
+import type { ObjectOverrides } from "../stores/object-overrides.svelte";
+import type { GenericOverrides } from "../stores/generic-overrides.svelte";
 
 export interface ScenarioSettings extends Config {
     releases: Release[];

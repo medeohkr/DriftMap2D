@@ -1,4 +1,4 @@
-import { createDefaultScenario } from "../scenarioSettings";
+import { createDefaultScenario } from "../scenario/settings";
 
 export interface ObjectOverrides {
     query: string;

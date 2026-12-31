@@ -5,33 +5,33 @@ import {
     timeline,
     stats,
     history,
-} from "./stores/index.svelte";
+} from "../stores/index.svelte";
 import {
     map,
     zoom,
     updateReleaseFootprints,
     cancelMarkerPreloads,
-} from "./map";
+} from "$lib/map";
 import {
     updateHeatmapVisualization,
     updateParticleVisualization,
     updateTrajectoryVisualization,
     updateConcentrationLayer,
     captureSnapshot,
-    particleLayer,
     resetVisualizationCaches,
     getParticleFrame,
-} from "./visualization";
-import { SimulationLoop } from "./simulationLoop";
-import { Proteus, clear_preloads } from "../pkg/proteus_wasm";
-import { showToast } from "./stores/toast.svelte";
+} from "$lib/visualization";
+import { particleLayer } from "../map/layers/particle";
+import { SimulationLoop } from "./loop";
+import { Proteus, clear_preloads } from "../../pkg/proteus_wasm";
+import { showToast } from "../stores/toast.svelte";
 import {
     getTotalDays,
     startDateTime,
     releasesToJson,
-    getTracerJson,
     getCentroidPosition,
-} from "./utils";
+} from "$lib/utils";
+import { getTracerJson } from "$lib/tracers/config";
 import { validateSimulationStart } from "./validation";
 import { engineWork } from "./engineWork";
 

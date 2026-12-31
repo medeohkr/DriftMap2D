@@ -87,7 +87,7 @@ masks without regenerating their tiles.
 
 unsupported ocean cells are identified with the GSHHG mask from `roaring_landmask`.
 their polygons are drawn with diagonal hatching by helpers in
-`web/src/lib/utils/forcingMask.ts` and `forcingCoverageLayers.ts`. the same native
+`web/src/lib/forcing/mask.ts` and `web/src/lib/forcing/coverageLayers.ts`. the same native
 coverage intervals reject release centers inside gaps such as the Gulf of Bothnia.
 land checks retain their separate toast. temporary forcing availability at a
 particular time remains separate from this structural coverage check.

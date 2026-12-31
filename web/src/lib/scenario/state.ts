@@ -6,7 +6,7 @@ import {
     genericOverrides,
     simulation,
     simulationTimeState,
-} from "./stores/index.svelte";
+} from "../stores/index.svelte";
 import {
     createDefaultScenario,
     createDefaultSchedule,
@@ -14,9 +14,9 @@ import {
     moduleGroup,
     type ScenarioSettings,
     type ModuleProfiles,
-} from "./scenarioSettings";
-import type { Release, Schedule } from "./stores/releases.svelte";
-import { resetReleaseColors } from "./releaseColors";
+} from "./settings";
+import type { Release, Schedule } from "../stores/releases.svelte";
+import { resetReleaseColors } from "../map/releaseColors";
 
 const cloneSchedule = (schedule: Schedule[]) =>
     schedule.map((interval) => ({ ...interval }));

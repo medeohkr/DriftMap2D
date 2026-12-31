@@ -1,4 +1,4 @@
-import { DISPLAY_STORAGE_KEY, readDisplayPreferences, type DisplayPreferences } from "../displaySettings";
+import { DISPLAY_STORAGE_KEY, readDisplayPreferences, type DisplayPreferences } from "../visualization/displaySettings";
 
 export interface Visualization extends DisplayPreferences {
     lastGridUpdate: number;

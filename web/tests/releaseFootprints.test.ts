@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createReleaseFootprints, renderReleaseFootprints } from "../src/lib/releaseFootprints.ts";
+import { createReleaseFootprints, renderReleaseFootprints } from "../src/lib/map/releaseFootprints.ts";
 
 const release = { lon: 4.5, lat: 60, radius: 500, color: "hsl(220 40% 35%)" };
 

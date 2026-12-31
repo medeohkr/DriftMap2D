@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { SimulationLoop } from "../src/lib/simulationLoop.ts";
+import { SimulationLoop } from "../src/lib/simulation/loop.ts";
 
 function deferred() {
     let resolve!: () => void;

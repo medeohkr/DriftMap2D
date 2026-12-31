@@ -218,7 +218,7 @@ const output = await build({
         load(id) {
             if (id === '\0display-fixture') return entry;
             const normalized = id.replaceAll('\\', '/');
-            if (normalized === root + '/src/lib/map.ts') return `
+            if (normalized === root + '/src/lib/map/index.ts') return `
                 window.mapStyles = [];
                 export function updateMapStyle(style) { if (window.mapStyles.at(-1) !== style) window.mapStyles.push(style); }
                 export function setMarkerVisible() {}
@@ -226,14 +226,14 @@ const output = await build({
                 export function refreshReleaseFootprints() {}
                 export function updateMarkerAppearance(appearance) { window.markerAppearance = appearance; }
             `;
-            if (normalized === root + '/src/lib/initialize.ts') return 'export async function initialize() {}';
+            if (normalized === root + '/src/lib/app/initialize.ts') return 'export async function initialize() {}';
             if (normalized === root + '/src/lib/utils/index.ts') return `
                 import {config} from '$lib/stores/index.svelte';
                 export {formatNumber, roundToSigFigs} from '${root}/src/lib/utils/numbers.ts';
                 export function numberInput() {}
                 export function getTotalDays() { return (Date.parse(config.endDate + 'T' + config.endTime + 'Z') - Date.parse(config.startDate + 'T' + config.startTime + 'Z')) / 86400000; }
             `;
-            if (normalized === root + '/src/lib/visualization.ts') return `
+            if (normalized === root + '/src/lib/visualization/index.ts') return `
                 import { visualization } from '$lib/stores/visualization.svelte';
                 window.trajectoryUpdates = 0;
                 export function updateParticleAppearance() {}

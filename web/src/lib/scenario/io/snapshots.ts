@@ -1,6 +1,6 @@
 // snapshots.ts converts compact playback arrays to and from scenario GeoJSON
 
-import type { Snapshot } from "../stores/history.svelte";
+import type { Snapshot } from "../../stores/history.svelte";
 import type { DriftMap2DGeoJson } from "./exportScenario";
 
 /** serialize particle positions only when the user exports a scenario */

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
 // Exercise the real switching functions without loading the browser/CDN map module.
-const source = readFileSync(new URL("../src/lib/map.ts", import.meta.url), "utf8");
+const source = readFileSync(new URL("../src/lib/map/controller.ts", import.meta.url), "utf8");
 const switching = source.slice(source.indexOf("export function updateMapStyle("),
     source.indexOf("export function refreshReleaseFootprints("));
 

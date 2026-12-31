@@ -1,7 +1,8 @@
 <script lang="ts">
     import { map } from "$lib/map";
     import { config, simulation } from "$lib/stores/index.svelte"
-    import { loadNorkystCoverage, updateDefaultReleaseLocation } from "$lib/utils";
+    import { loadNorkystCoverage } from "$lib/forcing";
+    import { updateDefaultReleaseLocation } from "$lib/utils/releases";
     import { showToast } from "$lib/stores/toast.svelte";
     import { untrack } from "svelte";
 

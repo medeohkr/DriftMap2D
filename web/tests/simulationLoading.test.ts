@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 import test from "node:test";
-import { EngineWork } from "../src/lib/engineWork.ts";
-import { HeatmapCache } from "../src/lib/heatmap.ts";
-import { ParticleFrameCache } from "../src/lib/particleFrame.ts";
-import { activeParticleColor, displayDefaults, concentrationLevels, paletteColors, contourColorStops, trajectoryColorExpression } from "../src/lib/displaySettings.ts";
-import { SimulationLoop } from "../src/lib/simulationLoop.ts";
-import { TrajectoryBufferCache } from "../src/lib/trajectory.ts";
-import { TrajectoryLayer } from "../src/lib/trajectoryLayer.ts";
+import { EngineWork } from "../src/lib/simulation/engineWork.ts";
+import { HeatmapCache } from "../src/lib/visualization/heatmap.ts";
+import { ParticleFrameCache } from "../src/lib/visualization/particleFrame.ts";
+import { activeParticleColor, displayDefaults, concentrationLevels, paletteColors, contourColorStops, trajectoryColorExpression } from "../src/lib/visualization/displaySettings.ts";
+import { SimulationLoop } from "../src/lib/simulation/loop.ts";
+import { TrajectoryBufferCache } from "../src/lib/visualization/trajectory.ts";
+import { TrajectoryLayer } from "../src/lib/map/layers/trajectoryLayer.ts";
 
 function deferred() {
     let resolve!: () => void;
@@ -62,13 +62,13 @@ function fixture(options: { frames?: { active: number; stranded: number }[]; day
         }
     }
     const network = { load: async () => ({}) };
-    const { validateSimulationStart } = loadFunctions("../src/lib/validation.ts", {
+    const { validateSimulationStart } = loadFunctions("../src/lib/simulation/validation.ts", {
         simulation, config, releaseConfig, engineWork, showToast,
         awaitLandmaskPreload: async () => {},
         loadForcingWindow: () => network.load(), getReleasesOutsideDomain: async () => [],
         normalizeLongitude: (lon: number) => lon, utcInputTimestamp: () => 0, validateForcingWindow: noop,
     }, ["validateSimulationStart"]);
-    const api = loadFunctions("../src/lib/simulation.ts", {
+    const api = loadFunctions("../src/lib/simulation/controller.ts", {
         simulation, config, visualization, timeline, stats: {}, history: { simulationHistory: [] },
         engineWork, Proteus, SimulationLoop: TestLoop, showToast, validateSimulationStart,
         map: null, zoom: noop, updateReleaseFootprints: noop, cancelMarkerPreloads: noop,
@@ -152,7 +152,7 @@ test("snapshots store masses without contours and settings regenerate during a b
     const visualization = { ...displayDefaults };
     const history = { simulationHistory: [] as any[] };
     const timeline = { playbackMode: false, timelineDay: 0 };
-    const api = loadFunctions("../src/lib/visualization.ts", {
+    const api = loadFunctions("../src/lib/visualization/renderer.ts", {
         config: { tracerType: "oil" }, visualization, history, timeline, stats: {},
         simulation: { proteus: engine, stepInFlight: false },
         engineWork: { isBusy: () => busy }, HeatmapCache, ParticleFrameCache, ParticleHeatmap, TrajectoryBufferCache, TrajectoryLayer,
@@ -299,7 +299,7 @@ test("reset discards a marker preload already waiting for an old simulation step
     const calls: number[][] = [];
     const engine = { load_landmask_tiles: async (positions: Float32Array) => { calls.push([...positions]); } };
     const pending = engineWork.run(engine, () => step.promise);
-    const api = loadFunctions("../src/lib/map.ts", {
+    const api = loadFunctions("../src/lib/map/controller.ts", {
         engineWork, simulation: { proteus: engine, simulationActive: false },
         cancel_marker_preloads: () => {},
     }, ["queueLandmaskPreload", "cancelMarkerPreloads", "get busy() { return landmaskPreloadInFlight; }"]);
@@ -318,7 +318,7 @@ test("rapid marker changes preload only the latest queued location after an engi
     const calls: number[][] = [];
     const engine = { load_landmask_tiles: async (positions: Float32Array) => { calls.push([...positions]); } };
     const pending = engineWork.run(engine, () => step.promise);
-    const api = loadFunctions("../src/lib/map.ts", {
+    const api = loadFunctions("../src/lib/map/controller.ts", {
         engineWork, simulation: { proteus: engine, simulationActive: false },
         cancel_marker_preloads: () => {},
     }, ["queueLandmaskPreload", "cancelMarkerPreloads", "get busy() { return landmaskPreloadInFlight; }"]);
@@ -339,7 +339,7 @@ test("validation after reset reloads the current landmask even while cancellatio
     const calls: number[][] = [];
     const engine = { load_landmask_tiles: async (positions: Float32Array) => { calls.push([...positions]); } };
     const pending = engineWork.run(engine, () => step.promise);
-    const api = loadFunctions("../src/lib/map.ts", {
+    const api = loadFunctions("../src/lib/map/controller.ts", {
         engineWork, simulation: { proteus: engine, simulationActive: false },
         cancel_marker_preloads: () => {}, getReleasePositions: () => [-125, 48],
     }, ["queueLandmaskPreload", "cancelMarkerPreloads", "awaitLandmaskPreload"]);
@@ -380,7 +380,8 @@ test("a style reload after reset does not read particles from the old engine", (
         setVisible = noop;
         setPositions(positions: Float32Array) { drawn.push([...positions]); }
     }
-    const { initGridLayer } = loadFunctions("../src/lib/visualization.ts", {
+    const particleLayer = new ParticleLayer();
+    const { initGridLayer } = loadFunctions("../src/lib/visualization/renderer.ts", {
         map: {
             on: (_event: string, callback: () => void) => { styleLoaded = callback; },
             getSource: () => undefined, getLayer: () => true,
@@ -390,7 +391,7 @@ test("a style reload after reset does not read particles from the old engine", (
         visualization: { ...displayDefaults, visualizationMode: "particles", probabilityLevels: [0.5, 0.95] },
         activeParticleColor, paletteColors, contourColorStops: () => [],
         trajectoryColorExpression, getTotalDays: () => 2,
-        ParticleLayer, HeatmapCache, ParticleFrameCache, TrajectoryBufferCache, TrajectoryLayer, engineWork: new EngineWork(),
+        ParticleLayer, particleLayer, HeatmapCache, ParticleFrameCache, TrajectoryBufferCache, TrajectoryLayer, engineWork: new EngineWork(),
     }, ["initGridLayer"]);
     initGridLayer();
     styleLoaded();
@@ -431,6 +432,7 @@ test("custom trajectory layers follow playback, appearance, style reload and res
         setAppearance(...args: unknown[]) { this.appearance = args; }
         clear() { this.segments = null; }
     }
+    const particleLayer = new ParticleLayer();
     const visualization = { ...displayDefaults, visualizationMode: "particles", releaseFilter: null as number | null,
         activeProbabilityShare: null as number | null };
     const timeline = { playbackMode: true, timelineDay: 1 };
@@ -453,7 +455,7 @@ test("custom trajectory layers follow playback, appearance, style reload and res
             return '{"type":"FeatureCollection","features":[]}';
         }
     }
-    const api = loadFunctions("../src/lib/visualization.ts", {
+    const api = loadFunctions("../src/lib/visualization/renderer.ts", {
         map: {
             on: (_event: string, callback: () => void) => { styleLoaded = callback; },
             getSource: (id: string) => sources.get(id), getLayer: (id: string) => layers.get(id),
@@ -465,7 +467,7 @@ test("custom trajectory layers follow playback, appearance, style reload and res
             },
         },
         simulation: { simulationActive: true, proteus: null }, config, releaseConfig: { releases: [{lat: 0}, {lat: 0}] },
-        visualization, timeline, history, stats, ParticleLayer, HeatmapCache, ParticleFrameCache, ParticleHeatmap,
+        visualization, timeline, history, stats, ParticleLayer, particleLayer, HeatmapCache, ParticleFrameCache, ParticleHeatmap,
         TrajectoryBufferCache, TrajectoryLayer: TestTrajectoryLayer,
         activeParticleColor, concentrationLevels, paletteColors, contourColorStops,
         getTotalDays: () => 2, getAverageReleasePosition: () => [5, 60],

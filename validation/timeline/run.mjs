@@ -68,7 +68,7 @@ const output = await build({
                 export { history } from './history.svelte';
                 export const config = { timeStepMin: 30, snapshotInterval: 1 };
             `;
-            if (normalized === `${root}/src/lib/visualization.ts`.replaceAll('\\', '/')) {
+            if (normalized === `${root}/src/lib/visualization/index.ts`.replaceAll('\\', '/')) {
                 return `import { timeline } from '$lib/stores/index.svelte';
                     export function updateSnapshotVisualization() { window.rendered = timeline.timelineDay; }`;
             }

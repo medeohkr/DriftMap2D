@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ParticleFrameCache } from "../src/lib/particleFrame.ts";
+import { ParticleFrameCache } from "../src/lib/visualization/particleFrame.ts";
 
 function source(){
     return {day:0,calls:0,current_day(){return this.day;},get_particle_frame(){

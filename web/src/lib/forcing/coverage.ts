@@ -1,7 +1,7 @@
-import { loadNorkystManifest, type ForcingModel } from "./forcing";
+import { loadNorkystManifest, type ForcingModel } from "./availability";
 
 import { stereographicGrid } from "./stereographic";
-import { norkystSupport } from "./forcingMask";
+import { norkystSupport } from "./mask";
 
 export function norkystCoverage(manifest: unknown) {
     const { grid, geographic, position } = stereographicGrid(manifest);

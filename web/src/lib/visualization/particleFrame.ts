@@ -1,6 +1,6 @@
 // particleFrame.ts shares owned position arrays and statistics across consumers of a step
 
-import type { Stats } from "./stores/stats.svelte";
+import type { Stats } from "../stores/stats.svelte";
 
 interface RawFrame {
     activeBirthDays: Float32Array;

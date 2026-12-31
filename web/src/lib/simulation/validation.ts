@@ -1,14 +1,14 @@
-import { awaitLandmaskPreload } from "./map";
-import { config, releaseConfig, simulation } from "./stores/index.svelte";
-import { showToast } from "./stores/toast.svelte";
+import { awaitLandmaskPreload } from "$lib/map";
+import { config, releaseConfig, simulation } from "../stores/index.svelte";
+import { showToast } from "../stores/toast.svelte";
 import { engineWork } from "./engineWork";
 import {
     getReleasesOutsideDomain,
     loadForcingWindow,
-    normalizeLongitude,
     utcInputTimestamp,
     validateForcingWindow,
-} from "./utils";
+} from "$lib/forcing";
+import { normalizeLongitude } from "$lib/utils/coordinates";
 
 function releaseMessage(
     releases: readonly { lon: number; lat: number }[],

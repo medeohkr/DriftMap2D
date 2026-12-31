@@ -1,11 +1,11 @@
-import { readDisplayPreferences } from "../displaySettings";
+import { readDisplayPreferences } from "../../visualization/displaySettings";
 import { config } from '$lib/stores/config.svelte';
 import { releaseConfig } from '$lib/stores/releases.svelte';
 import { visualization } from '$lib/stores/visualization.svelte';
 import { history } from '$lib/stores/history.svelte';
 import type { DriftMap2DGeoJson } from './exportScenario';
-import { readScenarioSettings, type ScenarioSettings } from '../scenarioSettings';
-import { applyScenarioSettings } from '../scenarioState';
+import { readScenarioSettings, type ScenarioSettings } from "../settings";
+import { applyScenarioSettings } from "../state";
 import { showToast } from '$lib/stores/toast.svelte';
 import { timeline } from '$lib/stores/timeline.svelte';
 import { resetSimulation } from '$lib/simulation';

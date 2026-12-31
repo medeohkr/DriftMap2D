@@ -1,4 +1,4 @@
-import type { TrajectorySegments } from "./trajectory";
+import type { TrajectorySegments } from "$lib/visualization/trajectory";
 
 // Keep the GPU attribute layout checked against the CPU buffer layout.
 const TRAJECTORY_STRIDE = 13 satisfies TrajectorySegments["stride"];

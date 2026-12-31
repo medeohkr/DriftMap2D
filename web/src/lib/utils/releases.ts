@@ -1,6 +1,6 @@
 import { config, releaseConfig, simulation } from "../stores/index.svelte";
-import type { ForcingModel } from "./forcing";
-import { releaseLocations } from "../scenarioSettings";
+import type { ForcingModel } from "../forcing/availability";
+import { releaseLocations } from "../scenario/settings";
 
 export function updateDefaultReleaseLocation(model: ForcingModel) {
     if (model !== "norkyst" || releaseConfig.releases.length !== 1) return false;

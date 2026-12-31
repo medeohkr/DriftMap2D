@@ -2,7 +2,7 @@
 
 // @ts-expect-error the application loads MapLibre from the same CDN
 import * as maplibregl from "https://unpkg.com/maplibre-gl@^6.6.0/dist/maplibre-gl.mjs";
-import { ParticleLayer } from "../src/lib/particleLayer";
+import { ParticleLayer } from "../src/lib/map/layers/particleLayer";
 
 const results: Record<string, unknown> = {};
 const layer = new ParticleLayer();

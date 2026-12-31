@@ -3,10 +3,10 @@ import { readFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 import test from "node:test";
 import { createDefaultScenario, createDefaultRelease, createDefaultSchedule, readScenarioSettings,
-    scenarioDefaults, releaseLocations, createModuleProfiles, moduleGroup } from "../src/lib/scenarioSettings.ts";
-import { DISPLAY_STORAGE_KEY, displayDefaults, readDisplayPreferences, pickDisplayPreferences } from "../src/lib/displaySettings.ts";
-import { getReleaseColor, resetReleaseColors } from "../src/lib/releaseColors.ts";
-import { exportSnapshot, importSnapshot } from "../src/lib/io/snapshots.ts";
+    scenarioDefaults, releaseLocations, createModuleProfiles, moduleGroup } from "../src/lib/scenario/settings.ts";
+import { DISPLAY_STORAGE_KEY, displayDefaults, readDisplayPreferences, pickDisplayPreferences } from "../src/lib/visualization/displaySettings.ts";
+import { getReleaseColor, resetReleaseColors } from "../src/lib/map/releaseColors.ts";
+import { exportSnapshot, importSnapshot } from "../src/lib/scenario/io/snapshots.ts";
 
 const today = new Date("2026-11-29T23:59:00Z");
 
@@ -29,15 +29,15 @@ function fixture() {
         simulation: { simulationActive: false }, visualization: { ...displayDefaults, visualizationMode: "particles" },
         history: { simulationHistory: [] }, timeline: { playbackMode: false },
     };
-    const state = load("../src/lib/scenarioState.ts", { ...stores, ...defaults, resetReleaseColors },
+    const state = load("../src/lib/scenario/state.ts", { ...stores, ...defaults, resetReleaseColors },
         ["resetScenarioConfig", "applyScenarioSettings", "switchScenarioModule", "getModuleProfiles"]);
-    const { getCurrentConfig } = load("../src/lib/io/exportScenario.ts", { ...stores, ...state, pickDisplayPreferences,
+    const { getCurrentConfig } = load("../src/lib/scenario/io/exportScenario.ts", { ...stores, ...state, pickDisplayPreferences,
         getTotalDays: () => (Date.parse(`${stores.config.endDate}T${stores.config.endTime}Z`) -
             Date.parse(`${stores.config.startDate}T${stores.config.startTime}Z`)) / 86400000,
     }, ["getCurrentConfig"]);
     const toasts: string[] = [];
     let resets = 0;
-    const imported = load("../src/lib/io/importScenario.ts", { ...stores, ...state, readScenarioSettings, readDisplayPreferences, importSnapshot,
+    const imported = load("../src/lib/scenario/io/importScenario.ts", { ...stores, ...state, readScenarioSettings, readDisplayPreferences, importSnapshot,
         showToast: (message: string) => toasts.push(message),
         resetSimulation: async () => { resets++; stores.simulation.simulationActive = false; },
         zoom() {}, updateReleaseFootprints() {}, updateConcentrationLayer() {}, console: { error() {} },

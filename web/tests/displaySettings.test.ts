@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { activeParticleColor, displayDefaults, readDisplayPreferences, pickDisplayPreferences, concentrationLevels, paletteColors, contourColorStops, trajectoryColorExpression } from "../src/lib/displaySettings.ts";
+import { activeParticleColor, displayDefaults, readDisplayPreferences, pickDisplayPreferences, concentrationLevels, paletteColors, contourColorStops, trajectoryColorExpression } from "../src/lib/visualization/displaySettings.ts";
 import { createPropertyExpression, latest, Color } from "@maplibre/maplibre-gl-style-spec";
 
 test("old scenarios gain defaults and malformed preferences cannot reach the renderer", () => {

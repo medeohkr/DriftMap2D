@@ -15,7 +15,7 @@ tests of all three integrators across midnight and year boundaries, historical t
 selection, observation seeding, and exact partial final steps. Rust tests cover uniform
 and time-varying flow recovery and positive diffusion variance in reverse time.
 
-Scenario defaults live in `src/lib/scenarioSettings.ts`. Startup, release/schedule creation,
+Scenario defaults live in `src/lib/scenario/settings.ts`. Startup, release/schedule creation,
 and Reset Config share these values; reset creates fresh nested settings and dates in UTC
 at the time it is clicked. Imports fill missing settings from these defaults and reject
 invalid supplied values before resetting the current setup. Exports retain the complete

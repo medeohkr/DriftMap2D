@@ -9,7 +9,7 @@
         paletteColors,
         displayLimits,
         type NumericDisplaySetting,
-    } from "$lib/displaySettings";
+    } from "$lib/visualization/displaySettings";
     const previewLevels = $derived(
         config.tracerType === "sar"
             ? visualization.probabilityLevels

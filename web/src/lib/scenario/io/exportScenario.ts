@@ -1,4 +1,4 @@
-import { pickDisplayPreferences, type DisplayPreferences } from "../displaySettings";
+import { pickDisplayPreferences, type DisplayPreferences } from "../../visualization/displaySettings";
 import { config } from '$lib/stores/config.svelte';
 import { releaseConfig } from '$lib/stores/releases.svelte';
 import { visualization } from '$lib/stores/visualization.svelte';
@@ -6,11 +6,11 @@ import { oilOverrides } from '$lib/stores/oil-overrides.svelte';
 import { objectOverrides } from '$lib/stores/object-overrides.svelte';
 import { genericOverrides } from '$lib/stores/generic-overrides.svelte';
 import { history } from '$lib/stores/history.svelte';
-import type { ScenarioSettings } from "../scenarioSettings";
-import { getTotalDays } from "../utils/datetime";
-import { getModuleProfiles } from "../scenarioState";
+import type { ScenarioSettings } from "../settings";
+import { getTotalDays } from "$lib/utils/datetime";
+import { getModuleProfiles } from "../state";
 import { exportSnapshot } from './snapshots';
-import type { Stats } from "../stores/stats.svelte";
+import type { Stats } from "../../stores/stats.svelte";
 
 export interface DriftMap2DConfig extends Omit<ScenarioSettings, "sar"> {
     sar: Omit<ScenarioSettings["sar"], "query"> & { query?: string };

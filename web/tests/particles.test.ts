@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ParticleLayer, projectParticles } from "../src/lib/particleLayer.ts";
-import { exportSnapshot, importSnapshot } from "../src/lib/io/snapshots.ts";
+import { ParticleLayer, projectParticles } from "../src/lib/map/layers/particleLayer.ts";
+import { exportSnapshot, importSnapshot } from "../src/lib/scenario/io/snapshots.ts";
 
 test("projection keeps antimeridian particles together and skips invalid positions", () => {
     const positions = new Float32Array([179.9, 0, -179.9, 0, NaN, 45]);

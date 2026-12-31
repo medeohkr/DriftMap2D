@@ -6,7 +6,7 @@
         mapUi,
     } from "$lib/stores/index.svelte";
     import { roundToSigFigs, formatNumber, getTotalDays } from "$lib/utils";
-    import { paletteColors } from "$lib/displaySettings";
+    import { paletteColors } from "$lib/visualization/displaySettings";
     import { getScaledConcentrations, getHeatmapColors } from "$lib/visualization";
     const dataAvailable = $derived(simulation.simulationActive && visualization.visualizationMode === "heatmap");
     const colors = $derived(getHeatmapColors().slice().reverse());

@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { HeatmapCache } from "../src/lib/heatmap.ts";
+import { HeatmapCache } from "../src/lib/visualization/heatmap.ts";
 
 function source() {
     return {

@@ -1,4 +1,4 @@
-import { createDefaultScenario, createDefaultRelease, createDefaultSchedule } from "../scenarioSettings";
+import { createDefaultScenario, createDefaultRelease, createDefaultSchedule } from "../scenario/settings";
 import { config } from "./config.svelte";
 
 export interface Release {

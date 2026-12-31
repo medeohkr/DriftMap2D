@@ -16,10 +16,10 @@ import TracerConfig from '${root}/src/components/config/TracerConfig.svelte';
 import SimulationTime from '${root}/src/components/config/SimulationTime.svelte';
 import ModuleSelection from '${root}/src/components/config/ModuleSelection.svelte';
 import {config,releaseConfig,oilOverrides,objectOverrides,genericOverrides,simulation,simulationTimeState,visualization} from '$lib/stores/index.svelte';
-import {createDefaultScenario,readScenarioSettings,scenarioDefaults} from '$lib/scenarioSettings';
-import {getCurrentConfig} from '$lib/io/exportScenario';
-import {applyConfig} from '$lib/io/importScenario';
-import {getReleaseColor} from '$lib/releaseColors';
+import {createDefaultScenario,readScenarioSettings,scenarioDefaults} from '$lib/scenario/settings';
+import {getCurrentConfig} from '$lib/scenario/io/exportScenario';
+import {applyConfig} from '$lib/scenario/io/importScenario';
+import {getReleaseColor} from '$lib/map/releaseColors';
 mount(UtilityBar,{target:document.body});mount(AdvancedConfig,{target:document.body});mount(ModuleSelection,{target:document.body});
 mount(TracerConfig,{target:document.body});
 mount(SimulationTime,{target:document.body});
@@ -141,9 +141,9 @@ const output=await build({root,configFile:false,logLevel:'error',resolve:{alias:
     load(id){
         if(id==='\0scenario-fixture')return entry;
         const normalized=id.replaceAll('\\','/');
-        if(normalized===root+'/src/lib/map.ts')return 'export function zoom() {} export function updateReleaseFootprints() {}';
-        if(normalized===root+'/src/lib/simulation.ts')return 'export async function resetSimulation() {}';
-        if(normalized===root+'/src/lib/visualization.ts')return 'export function updateConcentrationLayer() {}';
+        if(normalized===root+'/src/lib/map/index.ts')return 'export function zoom() {} export function updateReleaseFootprints() {}';
+        if(normalized===root+'/src/lib/simulation/index.ts')return 'export async function resetSimulation() {}';
+        if(normalized===root+'/src/lib/visualization/index.ts')return 'export function updateConcentrationLayer() {}';
     },
 },svelte()],build:{write:false,minify:true,rollupOptions:{input:'scenario-fixture',output:{format:'iife'}}}});
 const javascript=output.output.find(item=>item.type==='chunk').code;

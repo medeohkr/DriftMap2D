@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { stripTypeScriptTypes } from 'node:module';
 import test from 'node:test';
 
-const source = await readFile(new URL('../../web/src/lib/utils/forcing.ts', import.meta.url), 'utf8');
+const source = await readFile(new URL('../../web/src/lib/forcing/availability.ts', import.meta.url), 'utf8');
 const forcing = await import(`data:text/javascript;base64,${Buffer.from(stripTypeScriptTypes(source)).toString('base64')}`);
 const timestamps = (start, count) => Array.from({ length: count }, (_, i) => Date.parse(start) / 1000 + i * 3600);
 

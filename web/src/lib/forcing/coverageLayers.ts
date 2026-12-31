@@ -1,4 +1,4 @@
-import { loadNorkystCoverage, loadNorkystCoverageMask } from "./forcingCoverage";
+import { loadNorkystCoverage, loadNorkystCoverageMask } from "./coverage";
 
 const layers = ["norkyst-coverage-fill", "norkyst-coverage-outline", "norkyst-unavailable-water"];
 const revisions = new WeakMap<object, number>();

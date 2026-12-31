@@ -2,7 +2,7 @@
     import { config } from "$lib/stores/config.svelte";
     import { simulation } from "$lib/stores/simulation.svelte";
     import { numberInput } from "$lib/utils";
-    import { readScenarioSettings } from "$lib/scenarioSettings";
+    import { readScenarioSettings } from "$lib/scenario/settings";
     import ParameterHelp from "./ParameterHelp.svelte";
 
     // Proteus fits an integer number of integration steps into each day.
