@@ -368,7 +368,6 @@
         padding: 0 var(--spacing-control-x);
         font-family: var(--font-family);
         font-size: var(--font-size-xs);
-        color: var(--text-secondary);
         background: transparent;
         border: var(--border-sm) solid var(--border-color);
         border-radius: var(--border-md);

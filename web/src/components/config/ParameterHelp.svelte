@@ -92,13 +92,8 @@
         border: var(--border-sm) solid currentColor;
         border-radius: 50%;
         background: transparent;
-        color: var(--text-muted);
         font: var(--weight-primary) 9px/1 var(--font-family);
         cursor: help;
-    }
-    .help-icon:hover,
-    .help-icon:focus-visible {
-        color: var(--text-primary);
     }
     .parameter-tooltip {
         position: fixed;

@@ -55,7 +55,6 @@
     background: none;
     height: 16px;
     border: none;
-    color: var(--text-secondary);
     font-family: var(--font-family);
     font-weight: var(--weight-secondary);
     font-size: var(--font-size-xs);

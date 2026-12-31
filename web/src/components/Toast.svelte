@@ -114,13 +114,11 @@
         margin: calc(0px - var(--spacing-tight)) calc(0px - var(--spacing-xxs)) calc(0px - var(--spacing-tight)) 0;
         border: 0;
         border-radius: var(--border-md);
-        color: var(--text-muted);
         background: transparent;
         cursor: pointer;
         transition: background var(--transition-fast), color var(--transition-fast);
     }
     .dismiss:hover {
-        color: var(--text-primary);
         background: var(--bg-hover);
     }
     @keyframes toast-in {

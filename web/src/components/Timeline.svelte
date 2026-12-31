@@ -251,12 +251,10 @@
         border: 0;
         border-radius: var(--border-lg);
         background: transparent;
-        color: var(--text-secondary);
         cursor: pointer;
         transition: color var(--transition-fast), background var(--transition-fast);
     }
     .timeline-btn:hover:enabled {
-        color: var(--text-primary);
         background: var(--bg-hover);
     }
     .timeline-btn:disabled {

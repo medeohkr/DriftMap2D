@@ -158,16 +158,13 @@
         border: 0;
         border-bottom: 2px solid transparent;
         background: transparent;
-        color: var(--text-muted);
         font: var(--font-size-xs) var(--font-family);
         cursor: pointer;
     }
     .inspector-tabs button:hover {
-        color: var(--text-primary);
         background: var(--bg-secondary);
     }
     .inspector-tabs button[aria-selected="true"] {
-        color: var(--text-primary);
         border-bottom-color: var(--accent);
     }
     fieldset {

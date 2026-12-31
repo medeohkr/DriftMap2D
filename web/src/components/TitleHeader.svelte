@@ -170,18 +170,17 @@
         width: 30px;
         border: var(--border-sm) solid transparent;
         border-radius: var(--border-md);
-        color: var(--text-muted);
         background: transparent;
         cursor: pointer;
         transition: background var(--transition-fast), color var(--transition-fast);
     }
     button:hover,
     .github-link:hover {
-        color: var(--text-primary);
         background: var(--bg-hover);
     }
     .github-link {
         height: var(--height-control);
+        color: var(--text-primary);
         flex-shrink: 0;
         margin-left: auto;
         text-decoration: none;
@@ -195,7 +194,6 @@
         outline-offset: 2px;
     }
     button[aria-pressed="true"] {
-        color: var(--accent);
         border-color: var(--border-color);
         background: var(--bg-tertiary);
     }

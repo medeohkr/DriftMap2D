@@ -167,14 +167,12 @@
         border: var(--border-sm) solid var(--border-color);
         border-radius: var(--border-md);
         padding: var(--spacing-tight) 10.25px;
-        color: var(--text-secondary);
         background: var(--bg-secondary);
         font: var(--font-size-xxs) var(--font-family);
         cursor: pointer;
     }
     .secondary-action:hover:enabled {
         background: var(--bg-hover);
-        color: var(--text-primary);
     }
     .position-fields label span {
         color: var(--text-muted);
@@ -216,7 +214,6 @@
         height: var(--spacing-md);
         background: none;
         border: none;
-        color: var(--text-secondary);
         font-family: var(--font-family);
         font-weight: var(--weight-secondary);
         font-size: var(--font-size-xs);
@@ -233,11 +230,10 @@
         width: 22px;
         border: none;
         background: transparent;
-        color: var(--text-muted);
         cursor: pointer;
     }
     .remove-interval:hover:enabled {
-        color: var(--text-primary);
+        background: var(--bg-hover);
     }
     .remove-interval svg {
         width: 14px;

@@ -93,7 +93,6 @@
     font-size: var(--font-size-xxs);
     font-weight: var(--weight-primary);
     text-align: left;
-    color: var(--text-muted);
     background: none;
     border: none;
     cursor: pointer;
@@ -103,7 +102,6 @@
 }
 
 .oil-item:hover {
-    color: var(--text-primary);
     background: var(--bg-hover);
 }
 

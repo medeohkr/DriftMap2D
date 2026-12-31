@@ -118,17 +118,14 @@
     .icon-button {
         width: var(--height-control);
         flex-shrink: 0;
-        color: var(--text-secondary);
         background: var(--bg-primary);
     }
     .icon-button:hover {
         background: var(--bg-hover);
-        color: var(--text-primary);
     }
     .run-button {
         flex: 1;
         gap: var(--spacing-xs);
-        color: var(--text-on-action);
         background: var(--bg-action);
         border-color: var(--border-action);
         font-weight: var(--weight-primary);

@@ -70,16 +70,14 @@
         border: var(--border-sm) solid transparent;
         border-radius: var(--border-md);
         background: transparent;
-        color: var(--text-muted);
         font: var(--font-size-xs) var(--font-family);
         cursor: pointer;
     }
-    .visualization-toggle:hover {
-        color: var(--text-primary);
+    .visualization-toggle:hover:enabled {
+        background: var(--bg-hover);
     }
     .visualization-toggle.active {
         background: var(--bg-selected);
-        color: var(--text-primary);
         border-color: var(--border-selected);
     }
     .release-filter {
