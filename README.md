@@ -87,7 +87,7 @@ Performance optimizations are evaluated using reproducible native and browser be
 
 | Workload | Before | After | Speedup |
 | --- | ---: | ---: | ---: |
-| Visualization of 100,000 particles | 533.6 ms | 16.9 ms | 31.6× |
+| Particle visualization update, 100,000 particles | 533.6 ms | 16.9 ms | 31.6× |
 | Dense heatmap contour generation and serialization | 85.5 ms | 0.8 ms | 106.9× |
 | Native Generic Drift Euler update, 100,000 particles | 60.83 ms | 30.41 ms | 2.00× |
 | Native Leeway Euler update, 100,000 particles | 55.58 ms | 30.56 ms | 1.82× |
@@ -119,7 +119,7 @@ Mean centroid separation from OpenDrift at the final 48-hour sample: **39 m** ac
 
 ### Oil Weathering
 
-Mean absolute errors against OpenOil, averaged over the 49 plotted hourly samples (hours 0?48) across 64 runs:
+Mean absolute errors against OpenOil, averaged over the 49 plotted hourly samples (hours 0-48) across 64 runs:
 
 - Evaporation: **0.00981 percentage points**
 - Emulsification: **0.00227 percentage points**
