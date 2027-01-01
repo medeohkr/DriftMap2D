@@ -1,4 +1,5 @@
 <script lang="ts">
+    import ResultsDropdown from "../ResultsDropdown.svelte";
     import { config, simulation, simulationTimeState, toast } from "$lib/stores/index.svelte";
     import { loadForcingWindow, utcInputTimestamp, type ForcingWindow } from "$lib/forcing";
     import { showToast } from "$lib/stores/toast.svelte";
@@ -96,13 +97,12 @@
 {/snippet}
 
 <div class="floating-container" aria-busy={loading}>
-    <label class="container-secondary">
+    <div class="container-secondary">
         <span>Direction</span>
-        <select class="scheme-selector" bind:value={config.direction} disabled={simulation.simulationActive}>
-            <option value="forward">Forward</option>
-            <option value="backward">Backward</option>
-        </select>
-    </label>
+        <ResultsDropdown label="Direction" bind:value={config.direction} disabled={simulation.simulationActive}
+            options={[{ value: "forward", label: "Forward" }, { value: "backward", label: "Backward" }]}
+        />
+    </div>
     {#if availabilityError}
         <span class="inline-label">{availabilityError}</span>
     {/if}

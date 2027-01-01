@@ -29,14 +29,17 @@ pub fn meters_per_degree_lon(value: f32, lat: f32) -> f32 {
 }
 
 pub fn normalize_lon(lon: f32) -> f32 {
-    let mut lon = lon;
-    while lon < -180.0 {
-        lon += 360.0;
+    if !lon.is_finite() || (-180.0..180.0).contains(&lon) {
+        return lon;
     }
-    while lon >= 180.0 {
-        lon -= 360.0;
+    let lon = lon % 360.0;
+    if lon < -180.0 {
+        lon + 360.0
+    } else if lon >= 180.0 {
+        lon - 360.0
+    } else {
+        lon
     }
-    lon
 }
 
 pub fn lerp(a: f32, b: f32, frac: f32) -> f32 {

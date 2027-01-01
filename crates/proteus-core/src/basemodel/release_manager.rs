@@ -7,7 +7,6 @@ pub struct ReleaseManager {
     total_particles: usize,
     pub total_mass: f32,
     total_released: usize,
-    hours_per_step: f32,
     releases: Vec<Release>,
 
     /// Number of particles allocated to each release (Hamilton method).
@@ -44,11 +43,11 @@ struct Release {
 #[derive(Debug, Deserialize)]
 struct Schedule {
     amount: f32,
-    duration: f32,
+    duration: f64,
 }
 
 impl ReleaseManager {
-    pub fn new(releases_json: &str, total_particles: usize, steps_per_day: u32) -> Self {
+    pub fn new(releases_json: &str, total_particles: usize) -> Self {
         let releases: Vec<Release> =
             serde_json::from_str(releases_json).expect("invalid JSON!");
         let total_mass: f32 = releases
@@ -56,7 +55,6 @@ impl ReleaseManager {
             .flat_map(|r| r.schedule.iter())
             .map(|iv| iv.amount)
             .sum();
-        let hours_per_step = 24.0 / steps_per_day as f32;
 
         let release_total_amounts: Vec<f32> = releases
             .iter()
@@ -88,7 +86,6 @@ impl ReleaseManager {
             total_particles,
             total_mass,
             total_released: 0,
-            hours_per_step,
             releases,
             release_allocations,
             released_per_release: vec![0; n],
@@ -98,7 +95,7 @@ impl ReleaseManager {
         }
     }
 
-    fn cumulative_mass(&self, release: &Release, hours: f32) -> f32 {
+    fn cumulative_mass(&self, release: &Release, hours: f64) -> f32 {
         let mut cumulative = 0.0;
         let mut elapsed = 0.0;
         for interval in release.schedule.iter() {
@@ -111,23 +108,19 @@ impl ReleaseManager {
                 }
             } else {
                 let covered = (hours - elapsed).min(interval.duration).max(0.0);
-                cumulative += interval.amount * (covered / interval.duration);
+                cumulative += interval.amount * (covered / interval.duration) as f32;
             }
             elapsed += interval.duration;
         }
         cumulative
     }
 
-    pub fn update(&mut self, step_count: u32) -> Vec<ParticleSeed> {
-        self.update_at_hours(self.hours_per_step * (step_count + 1) as f32)
-    }
-
     /// Backtracking seeds the complete observation ensemble before any transport.
     pub fn release_all(&mut self) -> Vec<ParticleSeed> {
-        self.update_at_hours(f32::INFINITY)
+        self.update_at_hours(f64::INFINITY)
     }
 
-    fn update_at_hours(&mut self, hours: f32) -> Vec<ParticleSeed> {
+    pub fn update_at_hours(&mut self, hours: f64) -> Vec<ParticleSeed> {
         if self.total_released >= self.total_particles {
             return Vec::new();
         }
@@ -230,10 +223,10 @@ mod tests {
     fn particle_ids_keep_their_release_when_schedules_interleave() {
         let mut manager = ReleaseManager::new(
             r#"[{"lon":3,"lat":59,"radius":0,"schedule":[{"amount":6,"duration":3}]},{"lon":4,"lat":59,"radius":0,"schedule":[{"amount":6,"duration":3}]}]"#,
-            12, 24,
+            12,
         );
-        assert_eq!(manager.update(0).len(), 4);
-        assert_eq!(manager.update(1).len(), 4);
+        assert_eq!(manager.update_at_hours(1.0).len(), 4);
+        assert_eq!(manager.update_at_hours(2.0).len(), 4);
         assert_eq!(manager.release_all().len(), 4);
         assert_eq!(manager.particle_release_indices(), [0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1]);
     }
@@ -242,11 +235,11 @@ mod tests {
     fn completed_releases_return_an_unallocated_empty_vector() {
         let mut manager = ReleaseManager::new(
             r#"[{"lon":3,"lat":59,"radius":0,"schedule":[{"amount":1,"duration":0}]}]"#,
-            1000, 24,
+            1000,
         );
-        assert_eq!(manager.update(0).len(), 1000);
+        assert_eq!(manager.update_at_hours(1.0).len(), 1000);
         for step in 1..10 {
-            let seeds = manager.update(step);
+            let seeds = manager.update_at_hours(f64::from(step + 1));
             assert!(seeds.is_empty());
             assert_eq!(seeds.capacity(), 0);
         }
@@ -256,11 +249,26 @@ mod tests {
     fn waiting_for_a_scheduled_release_does_not_mark_seeding_complete() {
         let mut manager = ReleaseManager::new(
             r#"[{"lon":3,"lat":59,"radius":0,"schedule":[{"amount":0,"duration":12},{"amount":1,"duration":0}]}]"#,
-            1000, 24,
+            1000,
         );
-        assert!(manager.update(0).is_empty());
-        assert_eq!(manager.update(11).len(), 1000);
-        assert_eq!(manager.update(12).capacity(), 0);
+        assert!(manager.update_at_hours(1.0).is_empty());
+        assert_eq!(manager.update_at_hours(12.0).len(), 1000);
+        assert_eq!(manager.update_at_hours(13.0).capacity(), 0);
+    }
+
+    #[test]
+    fn clipped_release_horizon_excludes_mass_after_the_last_partial_step() {
+        use crate::clock::SimulationClock;
+        let start = chrono::NaiveDateTime::parse_from_str("2027-01-01 00:00", "%Y-%m-%d %H:%M").unwrap();
+        let clock = SimulationClock::new(start, 17.0, Some(1.0), false).unwrap();
+        let mut releases = ReleaseManager::new(
+            r#"[{"lon":3,"lat":59,"radius":0,"schedule":[{"amount":30,"duration":30}]}]"#,
+            1800,
+        );
+        assert_eq!(releases.update_at_hours(clock.elapsed_hours(1)).len(), 17);
+        assert_eq!(releases.update_at_hours(clock.elapsed_hours(84)).len(), 1411);
+        assert_eq!(releases.update_at_hours(clock.elapsed_hours(85)).len(), 12);
+        assert!(releases.update_at_hours(clock.elapsed_hours(86)).is_empty());
     }
 
     #[test]
@@ -289,11 +297,11 @@ mod tests {
     fn observation_seeding_releases_all_schedules_once() {
         let mut releases = ReleaseManager::new(
             r#"[{"lon":5,"lat":60,"radius":0,"schedule":[{"amount":0,"duration":12},{"amount":2,"duration":6}]},
-                {"lon":6,"lat":61,"radius":0,"schedule":[{"amount":1,"duration":24}]}]"#, 9, 96);
+                {"lon":6,"lat":61,"radius":0,"schedule":[{"amount":1,"duration":24}]}]"#, 9);
         let seeds = releases.release_all();
         assert_eq!(seeds.len(), 9);
         assert_eq!(seeds.iter().filter(|seed| seed.lon == 5.0).count(), 6);
         assert!(releases.release_all().is_empty());
-        assert!(releases.update(96).is_empty());
+        assert!(releases.update_at_hours(24.25).is_empty());
     }
 }

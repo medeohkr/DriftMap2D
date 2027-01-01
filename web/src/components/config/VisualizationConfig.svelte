@@ -1,4 +1,5 @@
 <script lang="ts">
+    import ResultsDropdown from "../ResultsDropdown.svelte";
     import ColorControl from "./ColorControl.svelte";
     import ParameterHelp from "./ParameterHelp.svelte";
     import { config, mapUi } from "$lib/stores/index.svelte";
@@ -10,6 +11,12 @@
         displayLimits,
         type NumericDisplaySetting,
     } from "$lib/visualization/displaySettings";
+    const paletteOptions = [
+        { value: "blue", label: "Blue" },
+        { value: "green", label: "Green" },
+        { value: "orange", label: "Orange" },
+        { value: "purple", label: "Purple" },
+    ] as const;
     const previewLevels = $derived(
         config.tracerType === "sar"
             ? visualization.probabilityLevels
@@ -114,43 +121,31 @@
 {/snippet}
 
 {#snippet overlayRow(label: string, key: "statsVisibility" | "legendVisibility" | "computationTimeVisibility")}
-    <label class="container-secondary" class:legend-setting={key === "legendVisibility"}>
+    <div class="container-secondary" class:legend-setting={key === "legendVisibility"}>
         <span>{label}</span>
-        <select class="scheme-selector" bind:value={mapUi[key]}>
-            {#if key !== "computationTimeVisibility"}
-                <option value="automatic">Auto</option>
-            {/if}
-            <option value="shown">Show</option>
-            <option value="hidden">Hide</option>
-        </select>
-    </label>
+        <ResultsDropdown {label} bind:value={mapUi[key]}
+            options={[...(key === "computationTimeVisibility" ? [] : [{ value: "automatic" as const, label: "Auto" }]),
+                { value: "shown", label: "Show" }, { value: "hidden", label: "Hide" }]}
+        />
+    </div>
 {/snippet}
 
 <section class="parameter-group display-group">
     <details open class="floating-container">
         <summary>Map</summary>
         <div class="box-container">
-            <label class="container-secondary"
-                ><span>Map Style</span>
-                <select
-                    class="scheme-selector"
-                    bind:value={visualization.mapStyle}
-                >
-                    <option value="dark">Dark</option>
-                    <option value="light">Light</option>
-                    <option value="satellite">Satellite</option>
-                </select>
-            </label>
-            <label class="container-secondary"
-                ><span>Auto-Zoom</span>
-                <select
-                    class="scheme-selector"
-                    bind:value={visualization.autoZoom}
-                    ><option value={true}>Enabled</option><option value={false}
-                        >Disabled</option
-                    ></select
-                >
-            </label>
+            <div class="container-secondary">
+                <span>Map Style</span>
+                <ResultsDropdown label="Map Style" bind:value={visualization.mapStyle}
+                    options={[{ value: "dark", label: "Dark" }, { value: "light", label: "Light" }, { value: "satellite", label: "Satellite" }]}
+                />
+            </div>
+            <div class="container-secondary">
+                <span>Auto-Zoom</span>
+                <ResultsDropdown label="Auto-Zoom" bind:value={visualization.autoZoom}
+                    options={[{ value: true, label: "Enabled" }, { value: false, label: "Disabled" }]}
+                />
+            </div>
             <div
                 class="marker-settings box-container"
                 role="group"
@@ -159,16 +154,12 @@
                 {@render numberRow("markerSize", "Marker Height", "px", 1)}
                 {@render numberRow("markerOpacity", "Marker Opacity", "%", 1)}
             </div>
-            <label class="container-secondary"
-                ><span>Release Footprints</span>
-                <select
-                    class="scheme-selector"
-                    bind:value={visualization.showReleaseFootprints}
-                    ><option value={true}>Shown</option><option value={false}
-                        >Hidden</option
-                    ></select
-                >
-            </label>
+            <div class="container-secondary">
+                <span>Release Footprints</span>
+                <ResultsDropdown label="Release Footprints" bind:value={visualization.showReleaseFootprints}
+                    options={[{ value: true, label: "Shown" }, { value: false, label: "Hidden" }]}
+                />
+            </div>
         </div>
     </details>
 </section>
@@ -186,16 +177,12 @@
     <details open class="floating-container">
         <summary>Particles</summary>
         <div class="box-container">
-            <label class="container-secondary">
+            <div class="container-secondary">
                 <span>Active Color</span>
-                <select
-                    class="scheme-selector"
-                    bind:value={visualization.particleColorMode}
-                >
-                    <option value="auto">Automatic</option>
-                    <option value="custom">Custom</option>
-                </select>
-            </label>
+                <ResultsDropdown label="Active Color" bind:value={visualization.particleColorMode}
+                    options={[{ value: "auto", label: "Automatic" }, { value: "custom", label: "Custom" }]}
+                />
+            </div>
             {#if visualization.particleColorMode === "custom"}
                 <ColorControl
                     label="Custom Active Color"
@@ -207,13 +194,12 @@
                 bind:value={visualization.strandedColor}
             />
             {@render numberRow("particleRadius", "Radius", "px", 0.1)}
-            <label class="container-secondary">
+            <div class="container-secondary">
                 <span>Opacity Mode</span>
-                <select class="scheme-selector" bind:value={visualization.particleOpacityMode}>
-                    <option value="auto">Auto</option>
-                    <option value="manual">Manual</option>
-                </select>
-            </label>
+                <ResultsDropdown label="Opacity Mode" bind:value={visualization.particleOpacityMode}
+                    options={[{ value: "auto", label: "Auto" }, { value: "manual", label: "Manual" }]}
+                />
+            </div>
             {#if visualization.particleOpacityMode === "manual"}
                 {@render numberRow("particleOpacity", "Opacity", "%", 1)}
             {/if}
@@ -224,20 +210,12 @@
     <details open class="floating-container">
         <summary>Heatmap</summary>
         <div class="box-container">
-            <label class="container-secondary"
-                ><span>Color Palette</span>
-                <select
-                    class="scheme-selector"
-                    bind:value={visualization.palette}
-                >
-                    <option value="blue">Blue</option><option value="green"
-                        >Green</option
-                    >
-                    <option value="orange">Orange</option><option value="purple"
-                        >Purple</option
-                    >
-                </select>
-            </label>
+            <div class="container-secondary">
+                <span>Color Palette</span>
+                <ResultsDropdown label="Heatmap Color Palette" bind:value={visualization.palette}
+                    options={paletteOptions}
+                />
+            </div>
             {@render numberRow("heatmapOpacity", "Opacity", "%", 1)}
             <fieldset>
                 <div class="box-container">
@@ -257,16 +235,12 @@
                             />
                         </div>
                     {:else}
-                        <label class="container-secondary"
-                            ><span>Color Scale</span>
-                            <select
-                                class="scheme-selector"
-                                bind:value={visualization.colorScale}
-                                ><option value="linear">Linear</option><option
-                                    value="logarithmic">Logarithmic</option
-                                ></select
-                            >
-                        </label>
+                        <div class="container-secondary">
+                            <span>Color Scale</span>
+                            <ResultsDropdown label="Color Scale" bind:value={visualization.colorScale}
+                                options={[{ value: "linear", label: "Linear" }, { value: "logarithmic", label: "Logarithmic" }]}
+                            />
+                        </div>
                         {@render numberRow("colorBands", "Color Bands", "", 1)}
                         {@render numberRow("concentrationMax", "Maximum", "t/km²", "any")}
                         {#if visualization.colorScale === "linear"}
@@ -332,20 +306,12 @@
         <summary>Trajectory</summary>
         <div class="box-container">
             {@render numberRow("maxTrajectoryLines", "Max Plots", "", 1)}
-            <label class="container-secondary">
+            <div class="container-secondary">
                 <span>Color Palette</span>
-                <select
-                    class="scheme-selector"
-                    bind:value={visualization.trajectoryPalette}
-                >
-                    <option value="blue">Blue</option><option value="green"
-                        >Green</option
-                    >
-                    <option value="orange">Orange</option><option value="purple"
-                        >Purple</option
-                    >
-                </select>
-            </label>
+                <ResultsDropdown label="Trajectory Color Palette" bind:value={visualization.trajectoryPalette}
+                    options={paletteOptions}
+                />
+            </div>
             {@render numberRow("trajectoryThickness", "Line Thickness", "px", 0.1)}
             {@render numberRow("trajectoryOpacity", "Line Opacity", "%", 1)}
         </div>
@@ -389,9 +355,6 @@
     }
     label {
         cursor: default;
-    }
-    select {
-        max-width: 132px;
     }
     .marker-settings {
         margin-block: var(--spacing-xs);

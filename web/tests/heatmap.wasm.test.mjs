@@ -5,6 +5,33 @@ import init, { ParticleHeatmap, Proteus } from "../src/pkg/proteus_wasm.js";
 
 await init({ module_or_path: readFileSync(new URL("../src/pkg/proteus_wasm_bg.wasm", import.meta.url)) });
 
+test("WASM advances by exact minutes and finishes on the clipped last step", async () => {
+    for (const backward of [false, true]) {
+        const engine = new Proteus(
+            "generic", '{"wind_factor":0,"wind_deflection":0}', "2026-12-31 23:50",
+            "[]", 0, 17, "euler", "none", new Float32Array([0, 0]), "global", backward, 1,
+        );
+        try {
+            // An empty ensemble exercises the real engine clock without downloading forcing tiles.
+            await engine.step(0);
+            assert.equal(engine.has_finished(), false);
+            await engine.step(1);
+            assert.equal(engine.current_time_str(), backward ? "2026-12-31 23:33" : "2027-01-01 00:07");
+            for (let step = 2; step <= 84; step++) await engine.step(step);
+            assert.equal(engine.has_finished(), false);
+            assert.equal(engine.current_time_str(), backward ? "2026-12-31 00:02" : "2027-01-01 23:38");
+            await engine.step(85);
+            assert.equal(engine.has_finished(), true);
+            const end = backward ? "2026-12-30 23:50" : "2027-01-01 23:50";
+            assert.equal(engine.current_time_str(), end);
+            await engine.step(86);
+            assert.equal(engine.current_time_str(), end);
+        } finally {
+            engine.free();
+        }
+    }
+});
+
 test("backward WASM seeds the complete ensemble for every tracer module", async () => {
     const releases=JSON.stringify([{lon:5,lat:60,radius:0,schedule:[{amount:0,duration:12},{amount:2,duration:6}]}]);
     const properties={

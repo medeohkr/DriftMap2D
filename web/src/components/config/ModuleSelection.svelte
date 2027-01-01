@@ -1,4 +1,5 @@
 <script lang="ts">
+    import ResultsDropdown from "../ResultsDropdown.svelte";
     import { config } from "$lib/stores/index.svelte"
     import ObjectSearch from "./ObjectSearch.svelte";
     import OilSearch from "./OilSearch.svelte";
@@ -7,13 +8,11 @@
 
 
 <div class="floating-container" id="model-selector-container-basic">
-    <label for="model-selector-basic">Physics Module</label>
-    <select value={config.tracerType} name="model-selector-basic" class="selector-primary" id="model-selector-basic"
-        onchange={event => { switchScenarioModule(event.currentTarget.value); }}>
-        <option value="generic">Generic Drift</option>
-        <option value="oil">Oil Weathering</option>
-        <option value="sar">Search & Rescue</option>
-    </select>
+    <span>Physics Module</span>
+    <ResultsDropdown id="model-selector-basic" label="Physics Module" wide value={config.tracerType}
+        onselect={switchScenarioModule}
+        options={[{ value: "generic", label: "Generic Drift" }, { value: "oil", label: "Oil Weathering" }, { value: "sar", label: "Search & Rescue" }]}
+    />
 </div>
 
 {#if config.tracerType === 'oil'}

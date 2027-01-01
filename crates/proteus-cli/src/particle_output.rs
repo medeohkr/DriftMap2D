@@ -50,7 +50,7 @@ pub fn write_snapshot(
 ) -> anyhow::Result<()> {
     let snapshot = Snapshot {
         step,
-        time: time.format("%Y-%m-%dT%H:%M:%SZ").to_string(),
+        time: time.format("%Y-%m-%dT%H:%M:%S%.fZ").to_string(),
         particles: Positions {
             lons: &particles.lons[..particles.len],
             lats: &particles.lats[..particles.len],

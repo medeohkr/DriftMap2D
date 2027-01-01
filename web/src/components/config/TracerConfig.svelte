@@ -1,4 +1,5 @@
 <script lang="ts">
+    import ResultsDropdown from "../ResultsDropdown.svelte";
     import { config } from "$lib/stores/config.svelte";
     import { genericOverrides, objectOverrides, oilOverrides } from "$lib/stores/index.svelte";
     import { numberInput } from "$lib/utils";
@@ -24,10 +25,9 @@
         </div>
         <div class="container-secondary">
             <ParameterHelp label="Deflection Scheme" text="Constant uses a fixed angle. Samuels uses an empirical wind-speed relation for Coriolis-related surface drift. The angle is largest in light winds and decreases as wind strengthens." />
-            <select bind:value={oilOverrides.deflectionScheme} class="scheme-selector">
-                <option value="constant">Constant</option>
-                <option value="samuels">Samuels</option>
-            </select>
+            <ResultsDropdown label="Deflection Scheme" bind:value={oilOverrides.deflectionScheme}
+                options={[{ value: "constant", label: "Constant" }, { value: "samuels", label: "Samuels" }]}
+            />
         </div>
         {#if oilOverrides.deflectionScheme === "constant"}
             <div class="container-secondary">
@@ -48,11 +48,9 @@
         <div class="box-container" style="margin-top: 12px;">
             <div class="container-secondary">
                 <ParameterHelp label="Emulsification Onset" text="Oil Default uses the oil record’s onset criteria. After Time uses hours since each particle was released. At Evap % uses the fraction of its initial oil mass that has evaporated." />
-                <select bind:value={oilOverrides.emulOnset} class="scheme-selector" disabled={config.direction === "backward"}>
-                    <option value="oil">Oil Default</option>
-                    <option value="time">After Time</option>
-                    <option value="fraction">At Evap %</option>
-                </select>
+                <ResultsDropdown label="Emulsification Onset" bind:value={oilOverrides.emulOnset} disabled={config.direction === "backward"}
+                    options={[{ value: "oil", label: "Oil Default" }, { value: "time", label: "After Time" }, { value: "fraction", label: "At Evap %" }]}
+                />
             </div>
             {#if oilOverrides.emulOnset === "time"}
                 <div class="container-secondary">
@@ -101,12 +99,10 @@
         </div>
         <div class="container-secondary">
             <ParameterHelp label="Object Can Capsize" text="Allows wind-dependent capsizing in forward runs. Once capsized, the object keeps the configured fraction of its original leeway." />
-            <select value={config.direction === "backward" ? false : objectOverrides.capsizing} class="scheme-selector"
-                disabled={config.direction === "backward"}
-                onchange={event => { objectOverrides.capsizing = event.currentTarget.value === "true"; }}>
-                <option value={true}>True</option>
-                <option value={false}>False</option>
-            </select>
+            <ResultsDropdown label="Object Can Capsize" value={config.direction === "backward" ? false : objectOverrides.capsizing}
+                disabled={config.direction === "backward"} onselect={(value) => { objectOverrides.capsizing = value; }}
+                options={[{ value: true, label: "True" }, { value: false, label: "False" }]}
+            />
         </div>
     </div>
     {#if config.direction === "backward"}

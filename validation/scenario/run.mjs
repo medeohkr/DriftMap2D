@@ -25,6 +25,24 @@ mount(TracerConfig,{target:document.body});
 mount(SimulationTime,{target:document.body});
 const checks=[];
 function check(value,message){if(!value)throw new Error(message);checks.push(message);}
+function key(input, key) {
+    input.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles:true, cancelable:true}));
+    flushSync();
+}
+function choose(input, value) {
+    input.click(); flushSync();
+    const menu = document.getElementById(input.getAttribute('aria-controls'));
+    menu.querySelectorAll('[role="option"]').forEach(option => {
+        if (option.value === value) option.click();
+    });
+    flushSync();
+}
+function checkCaption(input) {
+    input.previousElementSibling.click();
+    flushSync();
+    check(document.activeElement !== input && input.getAttribute('aria-expanded') === 'false',
+        input.getAttribute('aria-label') + ' caption does not focus or open the selector');
+}
 function rowLabel(row) {
     return (row.querySelector('.parameter-label > span') ?? row.querySelector(':scope > span'))?.textContent;
 }
@@ -35,32 +53,60 @@ function same(a,b){
 }
 try {
     flushSync();
-    const direction=[...document.querySelectorAll('label')].find(node=>node.textContent.includes('Direction')).querySelector('select');
+    const direction=document.querySelector('[role="combobox"][aria-label="Direction"]');
     check(direction.value==='forward','existing scenarios default to forward direction');
-    direction.value='backward';direction.dispatchEvent(new Event('change',{bubbles:true}));flushSync();
+    direction.focus();
+    key(direction,'ArrowDown');
+    const directionMenu = document.getElementById(direction.getAttribute('aria-controls'));
+    check(directionMenu.matches(':popover-open') && direction.getAttribute('aria-activedescendant'), 'keyboard opens the shared direction list');
+    key(direction,'ArrowDown');
+    key(direction,'Enter');
+    check(direction.getAttribute('aria-expanded')==='false', 'Enter selects and closes the dropdown');
+    key(direction,'ArrowDown');
+    key(direction,'ArrowUp');
+    key(direction,'Escape');
+    check(direction.value==='backward' && !directionMenu.matches(':popover-open'), 'Escape dismisses without changing direction');
     const dateInputs=()=>[...document.querySelectorAll('.time-picker input[type="date"]')].map(input=>input.value);
     const timeLabels=()=>[...document.querySelectorAll('.time-picker .inline-container > .inline-label')].map(node=>node.textContent);
     check(config.direction==='backward' && timeLabels().join(',')==='Start,End' && dateInputs().join(',')===[config.endDate,config.startDate].join(','),
         'backward Start shows the later endpoint above the earlier End');
-    check([...document.querySelectorAll('#model-selector-basic option')].every(option=>!option.disabled),
-        'backward mode supports every tracer module');
     const model=document.getElementById('model-selector-basic');
-    function selectModel(value){model.value=value;model.dispatchEvent(new Event('change',{bubbles:true}));flushSync();}
+    checkCaption(model);
+    function selectModel(value){choose(model,value);}
+    model.click(); flushSync();
+    const modelMenu=document.getElementById(model.getAttribute('aria-controls'));
+    check([...modelMenu.querySelectorAll('[role="option"]')].map(option=>option.value).join(',')==='generic,oil,sar',
+        'backward mode supports every tracer module');
+    document.body.dispatchEvent(new PointerEvent('pointerdown', {bubbles:true})); flushSync();
+    check(!modelMenu.matches(':popover-open'), 'outside pointer closes the dropdown');
     flushSync(()=>{objectOverrides.capsizing=true;});selectModel('sar');
-    const capsize=()=>[...document.querySelectorAll('.container-secondary')].find(node=>rowLabel(node)==='Object Can Capsize').querySelector('select');
+    const capsize=()=>[...document.querySelectorAll('.container-secondary')].find(node=>rowLabel(node)==='Object Can Capsize').querySelector('[role="combobox"]');
     check(capsize().disabled&&capsize().value==='false'&&objectOverrides.capsizing,
         'backward SAR disables capsizing while preserving its forward preference');
     selectModel('oil');
-    const weathering=[...document.querySelectorAll('.container-secondary')].find(node=>rowLabel(node)==='Emulsification Onset').querySelector('select');
+    checkCaption(document.getElementById('oil-search'));
+    const weathering=[...document.querySelectorAll('.container-secondary')].find(node=>rowLabel(node)==='Emulsification Onset').querySelector('[role="combobox"]');
     check(weathering.disabled&&direction.value==='backward','backward Oil freezes weathering controls');
     selectModel('sar');
     flushSync(()=>{simulation.simulationActive=true;});
     check(direction.disabled,'direction is locked during a run');
     flushSync(()=>{simulation.simulationActive=false;});
-    direction.value='forward';direction.dispatchEvent(new Event('change',{bubbles:true}));flushSync();
+    choose(direction,'forward');
     check(!capsize().disabled&&capsize().value==='true','forward SAR restores its configured capsizing setting');
     check(timeLabels().join(',')==='Start,End'&&dateInputs().join(',')===[config.startDate,config.endDate].join(','),
         'forward mode restores chronological Start and End without changing dates');
+    const objectSearch=document.getElementById('object-search');
+    checkCaption(objectSearch);
+    objectSearch.focus(); flushSync();
+    objectSearch.value='person in water';
+    objectSearch.dispatchEvent(new Event('input',{bubbles:true})); flushSync();
+    const objectMenu=document.getElementById(objectSearch.getAttribute('aria-controls'));
+    check(objectMenu.matches(':popover-open') && objectMenu.querySelectorAll('[role="option"]').length>1,
+        'SAR search shows filtered results in the shared dropdown');
+    key(objectSearch,'ArrowDown');
+    key(objectSearch,'Enter');
+    check(objectOverrides.id.toLowerCase().startsWith('person in water') && !objectMenu.matches(':popover-open'),
+        'keyboard selection updates the SAR catalog choice');
     selectModel('generic');flushSync(()=>{objectOverrides.capsizing=false;});
     const field=label=>[...document.querySelectorAll('.container-secondary')].find(node=>rowLabel(node)===label)?.querySelector('input');
     const commit=(input,value)=>{input.value=value;input.dispatchEvent(new Event('change',{bubbles:true}));flushSync();};
@@ -111,27 +157,27 @@ try {
     flushSync(()=>{releaseConfig.releases[0].schedule=[{amount:0,duration:12},{amount:250,duration:6}];});
     const geometry=releaseConfig.releases[0];
     const selector=document.getElementById('model-selector-basic');
-    selector.value='sar';selector.dispatchEvent(new Event('change',{bubbles:true}));flushSync();
+    choose(selector,'sar');
     check(config.tracerType==='sar' && config.diffusionCoeffs.every(value=>value===0),'selecting SAR applies its shared diffusion defaults');
     check(releaseConfig.releases[0]===geometry && releaseConfig.releases[0].schedule[0].duration===0,'SAR swaps schedules while retaining shared release geometry');
     flushSync(()=>{config.diffusionCoeffs=[7,0.3];releaseConfig.releases[0].schedule[0].amount=3;});
-    selector.value='generic';selector.dispatchEvent(new Event('change',{bubbles:true}));flushSync();
+    choose(selector,'generic');
     check(JSON.stringify(config.diffusionCoeffs)===JSON.stringify([43,0.28]),'returning to drift restores configured diffusion');
     check(same(releaseConfig.releases[0].schedule,[{amount:0,duration:12},{amount:250,duration:6}]),'returning to drift restores its scheduled releases');
     const coefficients=config.diffusionCoeffs,schedule=releaseConfig.releases[0].schedule;
-    selector.value='oil';selector.dispatchEvent(new Event('change',{bubbles:true}));flushSync();
+    choose(selector,'oil');
     check(config.diffusionCoeffs===coefficients && releaseConfig.releases[0].schedule===schedule,'Generic and Oil share the same live settings');
-    selector.value='sar';selector.dispatchEvent(new Event('change',{bubbles:true}));flushSync();
+    choose(selector,'sar');
     check(same(config.diffusionCoeffs,[7,0.3]) && releaseConfig.releases[0].schedule[0].amount===3,'SAR profile survives switching away and back');
     releaseConfig.addRelease({});flushSync();
     check(releaseConfig.activeRelease.schedule[0].duration===0,'new SAR releases start instantaneously');
     releaseConfig.removeRelease(1);flushSync();
-    selector.value='generic';selector.dispatchEvent(new Event('change',{bubbles:true}));flushSync();
+    choose(selector,'generic');
     const exported=JSON.parse(JSON.stringify(getCurrentConfig()));
     flushSync(()=>{config.particleCount=99;config.startDate='2020-01-01';});
     flushSync(()=>applyConfig(exported));
     check(JSON.stringify(getCurrentConfig())===JSON.stringify(exported),'serialized scenario restores configured values in real Svelte stores');
-    selector.value='sar';selector.dispatchEvent(new Event('change',{bubbles:true}));flushSync();
+    choose(selector,'sar');
     check(same(config.diffusionCoeffs,[7,0.3]) && releaseConfig.releases[0].schedule[0].amount===3,'scenario import restores the inactive SAR profile too');
     document.body.innerHTML='<pre id="results">'+JSON.stringify({passed:true,checks})+'</pre>';
 }catch(error){document.body.innerHTML='<pre id="results">'+JSON.stringify({passed:false,error:String(error),checks})+'</pre>';}

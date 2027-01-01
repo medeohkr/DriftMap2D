@@ -16,6 +16,7 @@ struct RecordingForcing {
     calls: RefCell<Vec<(ForcingFields, f32, Vec<(f32, f32)>)>>,
     missing_wind: bool,
     time_varying: bool,
+    current_sample: Option<(usize, usize, usize, f32)>,
 }
 
 impl Forcing for RecordingForcing {
@@ -42,13 +43,28 @@ impl Forcing for RecordingForcing {
         fields: ForcingFields,
     ) -> Vec<[f32; 5]> {
         let positions: Vec<_> = positions.collect();
-        let missing = self.missing_wind && self.calls.borrow().is_empty();
+        let call = self.calls.borrow().len();
+        let missing = self.missing_wind && call == 0;
         self.calls
             .borrow_mut()
             .push((fields, hour, positions.clone()));
         positions
             .iter()
-            .map(|_| [0.0, 0.0, if missing { f32::NAN } else { 20.0 + if self.time_varying { hour } else { 0.0 } }, 0.0, 280.0])
+            .enumerate()
+            .map(|(i, _)| {
+                let wind = if missing {
+                    f32::NAN
+                } else {
+                    20.0 + if self.time_varying { hour } else { 0.0 }
+                };
+                let mut sample = [0.0, 0.0, wind, 0.0, 280.0];
+                if let Some((sample_call, particle, component, value)) = self.current_sample {
+                    if call == sample_call && i == particle {
+                        sample[component] = value;
+                    }
+                }
+                sample
+            })
             .collect()
     }
 }
@@ -72,12 +88,11 @@ fn simulation(kind: &str, properties: &str, scheme: &str) -> Simulation {
         properties,
         r#"[{"lon":3,"lat":59,"radius":0,"schedule":[{"amount":1,"duration":0}]}]"#,
         3,
-        96,
         scheme,
         "constant",
         vec![0.0, 0.0],
     );
-    simulation.release_particles(0);
+    simulation.release_particles(0.25);
     simulation
 }
 
@@ -292,4 +307,48 @@ fn backward_oil_transports_without_changing_existing_weathering_state() {
     assert_eq!(state(&simulation.particles.tracer),before);
     assert!((simulation.particles.lons[0]-3.0).abs()<0.000002);
     assert_eq!(forcing.calls.borrow().last().unwrap().0,ForcingFields::CurrentsWind);
+}
+
+#[test]
+fn missing_current_holds_only_the_affected_particle_and_retries_next_step() {
+    for (scheme, call, component, value) in [
+        ("euler", 0, 0, f32::NAN),
+        ("rk2", 0, 1, f32::NAN),
+        ("rk2", 1, 1, f32::INFINITY),
+        ("rk4", 1, 0, f32::NAN),
+        ("rk4", 2, 1, f32::NAN),
+        ("rk4", 3, 0, f32::NEG_INFINITY),
+    ] {
+        let mut simulation = simulation("generic", r#"{"wind_factor":0.02,"wind_deflection":0}"#, scheme);
+        let forcing = RecordingForcing {
+            current_sample: Some((call, 1, component, value)),
+            ..Default::default()
+        };
+        simulation.update_particles_batch(1.0 / 96.0, &forcing, 20261105, 12.0, &mask());
+        assert_eq!(simulation.buffers.displacement[1], Displacement::MissingCurrent);
+        assert_eq!(simulation.particles.lons[1], 3.0);
+        assert_eq!(simulation.particles.lats[1], 59.0);
+        assert!(!simulation.particles.stranded[1]);
+        assert!(simulation.particles.lons[0] > 3.0);
+        assert_eq!(simulation.particles.lons[0], simulation.particles.lons[2]);
+
+        simulation.update_particles_batch(1.0 / 96.0, &forcing, 20261105, 12.25, &mask());
+        assert_eq!(simulation.buffers.displacement[1], Displacement::Ready);
+        assert!(simulation.particles.lons[1] > 3.0);
+    }
+}
+
+#[test]
+fn non_finite_proposed_position_leaves_the_previous_position_intact() {
+    let mut simulation = simulation("generic", r#"{"wind_factor":0.02,"wind_deflection":0}"#, "euler");
+    let forcing = RecordingForcing {
+        current_sample: Some((0, 1, 0, f32::MAX)),
+        ..Default::default()
+    };
+    simulation.update_particles_batch(1.0 / 96.0, &forcing, 20261105, 12.0, &mask());
+    assert!(simulation.buffers.positions.x[1].is_infinite());
+    assert_eq!(simulation.particles.lons[1], 3.0);
+    assert_eq!(simulation.particles.lats[1], 59.0);
+    assert!(!simulation.particles.stranded[1]);
+    assert!(simulation.particles.lons[0] > 3.0);
 }

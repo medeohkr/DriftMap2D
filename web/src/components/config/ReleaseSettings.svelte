@@ -1,4 +1,5 @@
 <script lang="ts">
+    import ResultsDropdown from "../ResultsDropdown.svelte";
     import { config, releaseConfig } from "$lib/stores/index.svelte";
     import { map, updateMarker, updateMarkerSelection } from "$lib/map";
     import {
@@ -42,15 +43,9 @@
 
 <div class="floating-container">
     <div class="release-selection">
-        <select
-            id="active-release"
-            class="selector-primary"
-            bind:value={releaseConfig.activeReleaseIndex}
-        >
-            {#each releaseConfig.releases, index}
-                <option value={index}>Release {index + 1}</option>
-            {/each}
-        </select>
+        <ResultsDropdown id="active-release" label="Active release" wide bind:value={releaseConfig.activeReleaseIndex}
+            options={releaseConfig.releases.map((_, index) => ({ value: index, label: "Release " + (index + 1) }))}
+        />
         <button
             type="button"
             class="secondary-action"
@@ -159,7 +154,7 @@
         display: flex;
         gap: var(--spacing-compact);
     }
-    .release-selection select {
+    .release-selection :global(#active-release) {
         flex: 1;
         min-width: 0;
     }

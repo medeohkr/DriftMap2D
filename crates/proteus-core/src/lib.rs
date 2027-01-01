@@ -1,5 +1,6 @@
 pub mod arrays;
 pub mod basemodel;
+pub mod clock;
 pub mod fetch;
 pub mod forcing;
 pub mod preloader;

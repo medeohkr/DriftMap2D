@@ -24,12 +24,11 @@ impl Simulation {
         tracer_json: &str,
         releases_json: &str,
         total_particles: usize,
-        step_count: u32,
         advection_scheme: &str,
         diffusion_scheme: &str,
         diffusion_coeffs: Vec<f32>,
     ) -> Self {
-        let release_manager = ReleaseManager::new(releases_json, total_particles, step_count);
+        let release_manager = ReleaseManager::new(releases_json, total_particles);
         let tracer = match tracer_type {
             "generic" => TracerKind::Generic(GenericTracer::new(
                 tracer_json,
@@ -68,8 +67,8 @@ impl Simulation {
         }
     }
 
-    pub fn release_particles(&mut self, step_count: u32) {
-        let seeds = self.release_manager.update(step_count);
+    pub fn release_particles(&mut self, elapsed_hours: f64) {
+        let seeds = self.release_manager.update_at_hours(elapsed_hours);
         for seed in seeds {
             self.particles.add_particle(seed.lon, seed.lat);
         }
@@ -111,6 +110,7 @@ impl Simulation {
             initial_velocities,
             starting_positions,
             positions,
+            displacement,
             integration,
         } = &mut self.buffers;
         indices.clear();
@@ -170,11 +170,14 @@ impl Simulation {
             environment.components[3].copy_from_slice(&stage_environment.components[3]);
         }
         let tracer = &self.particles.tracer;
+        displacement.clear();
+        displacement.resize(indices.len(), Displacement::Ready);
         total_velocities(
             tracer,
             indices,
             starting_positions.as_coordinates(),
             environment,
+            displacement,
             initial_velocities,
         );
         self.integrator.integrate_soa_into(
@@ -189,7 +192,14 @@ impl Simulation {
                     ForcingFields::CurrentsWind,
                     stage_environment,
                 );
-                total_velocities(tracer, indices, positions, stage_environment, velocities);
+                total_velocities(
+                    tracer,
+                    indices,
+                    positions,
+                    stage_environment,
+                    displacement,
+                    velocities,
+                );
             },
             integration,
             positions,
@@ -203,11 +213,27 @@ impl Simulation {
             hour,
         );
 
+        let mut missing_currents = 0;
+        let mut invalid_displacements = 0;
         for (i, &idx) in indices.iter().enumerate() {
-            let (mut lon, mut lat) = (positions.x[i], positions.y[i]);
-
-            lon = normalize_lon(lon);
-            lat = lat.clamp(-80.0, 90.0);
+            let (lon, lat) = (positions.x[i], positions.y[i]);
+            match displacement[i] {
+                Displacement::MissingCurrent => {
+                    missing_currents += 1;
+                    continue;
+                }
+                Displacement::Invalid => {
+                    invalid_displacements += 1;
+                    continue;
+                }
+                Displacement::Ready if !lon.is_finite() || !lat.is_finite() => {
+                    invalid_displacements += 1;
+                    continue;
+                }
+                Displacement::Ready => {}
+            }
+            let lon = normalize_lon(lon);
+            let lat = lat.clamp(-80.0, 90.0);
 
             if landmask.is_on_land(lon, lat) {
                 let position = landmask.shoreline_position(
@@ -222,10 +248,22 @@ impl Simulation {
                 self.particles.lats[idx] = lat;
             }
         }
+        if missing_currents > 0 || invalid_displacements > 0 {
+            log::warn!(
+                "Held particles at their previous positions on {current_day} at hour {hour:.3}: {missing_currents} with missing or invalid currents, {invalid_displacements} with other invalid displacements"
+            );
+        }
     }
     pub fn get_particles(&self) -> &Particles {
         &self.particles
     }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Displacement {
+    Ready,
+    MissingCurrent,
+    Invalid,
 }
 
 fn total_velocities(
@@ -233,20 +271,31 @@ fn total_velocities(
     indices: &[usize],
     positions: Coordinates<'_>,
     environment: &FieldBuffers,
+    displacement: &mut [Displacement],
     output: &mut VectorBuffer,
 ) {
     output.resize(indices.len());
     let [u, v, wind_u, wind_v, _] = &environment.components;
     for i in 0..indices.len() {
-        let velocity = Simulation::calculate_total_velocity(
-            tracer,
-            indices[i],
-            positions.y[i],
-            u[i],
-            v[i],
-            wind_u[i],
-            wind_v[i],
-        );
+        let status = &mut displacement[i];
+        // Keep all stage buffers aligned. A rejected particle stays rejected for the whole step.
+        let mut velocity = (0.0, 0.0);
+        if *status == Displacement::Ready {
+            if !positions.x[i].is_finite() || !positions.y[i].is_finite() {
+                *status = Displacement::Invalid;
+            } else if !u[i].is_finite() || !v[i].is_finite() {
+                *status = Displacement::MissingCurrent;
+            } else {
+                let candidate = Simulation::calculate_total_velocity(
+                    tracer, indices[i], positions.y[i], u[i], v[i], wind_u[i], wind_v[i],
+                );
+                if candidate.0.is_finite() && candidate.1.is_finite() {
+                    velocity = candidate;
+                } else {
+                    *status = Displacement::Invalid;
+                }
+            }
+        }
         output.x[i] = velocity.0;
         output.y[i] = velocity.1;
     }
@@ -262,6 +311,7 @@ struct StepBuffers {
     initial_velocities: VectorBuffer,
     starting_positions: VectorBuffer,
     positions: VectorBuffer,
+    displacement: Vec<Displacement>,
     integration: IntegrationBuffers,
 }
 

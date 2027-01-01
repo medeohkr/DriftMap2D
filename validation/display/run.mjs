@@ -17,21 +17,38 @@ const entry = `
     mount(App, { target: document.body });
     const checks = [];
     function check(condition, message) { if (!condition) throw new Error(message); checks.push(message); }
-    function row(label) { return [...document.querySelectorAll('label, .number-row, .probability-row')].find(node => node.textContent.includes(label)); }
-    function change(input, value) { input.value = value; input.dispatchEvent(new Event('change', {bubbles: true})); flushSync(); }
+    function row(label) { return [...document.querySelectorAll('.container-secondary, .probability-row')].find(node => node.textContent.includes(label)); }
+    function dropdownOptions(input) {
+        if (input.getAttribute('aria-expanded') === 'false') {
+            input.scrollIntoView({block:'nearest'});
+            input.click(); flushSync();
+        }
+        const menu = document.getElementById(input.getAttribute('aria-controls'));
+        check(menu.matches(':popover-open'), input.getAttribute('aria-label') + ' opens the shared top-layer menu');
+        return [...menu.querySelectorAll('[role="option"]')];
+    }
+    function change(input, value) {
+        if (input.getAttribute('role') === 'combobox') {
+            dropdownOptions(input).find(option => option.value === String(value)).click();
+        } else {
+            input.value = value;
+            input.dispatchEvent(new Event('change', {bubbles: true}));
+        }
+        flushSync();
+    }
     // Wait until Chrome finishes parsing and starts normal focus processing.
     requestAnimationFrame(() => {
     try {
         flushSync();
         check([...document.querySelectorAll('section > details > summary')].map(node => node.textContent).join(',') === 'Map,Overlays,Particles,Heatmap,Trajectory', 'Display includes the Overlays accordion');
         const overlays = row('Stats').closest('details');
-        const statsSelect = row('Stats').querySelector('select');
-        const legendSelect = row('Legend').querySelector('select');
-        const timeSelect = row('Computation Time').querySelector('select');
-        check(overlays.querySelectorAll('select').length === 3 && statsSelect.value === 'automatic' &&
+        const statsSelect = row('Stats').querySelector('[role="combobox"]');
+        const legendSelect = row('Legend').querySelector('[role="combobox"]');
+        const timeSelect = row('Computation Time').querySelector('[role="combobox"]');
+        check(overlays.querySelectorAll('[role="combobox"]').length === 3 && statsSelect.value === 'automatic' &&
             legendSelect.value === 'automatic' && timeSelect.value === 'hidden', 'overlay defaults');
-        check([...overlays.querySelectorAll('label > span')].map(node => node.textContent).join(',') === 'Stats,Computation Time,Legend' &&
-            [...timeSelect.options].map(option => option.text).join(',') === 'Show,Hide', 'Computation Time sits below Stats with Show and Hide options');
+        check([...overlays.querySelectorAll('.container-secondary > span')].map(node => node.textContent).join(',') === 'Stats,Computation Time,Legend' &&
+            dropdownOptions(timeSelect).map(option => option.firstElementChild.textContent).join(',') === 'Show,Hide', 'Computation Time sits below Stats with Show and Hide options');
         change(timeSelect, 'shown');
         check(document.querySelector('#stats-container').textContent.includes('Computation Time'), 'Show adds the timing row');
         const timeRow = document.querySelector('#stats-container .computation-time');
@@ -74,26 +91,26 @@ const entry = `
         check(row('Line Thickness').querySelector('input').value === '0.5', 'trajectory thickness defaults to 0.5px');
         check(row('Line Opacity').querySelector('input').value === '30' && row('Line Opacity').textContent.includes('%'), 'trajectory opacity defaults to 30 percent');
         const trajectoryPanel = row('Max Plots').closest('details');
-        check(trajectoryPanel.querySelectorAll('select').length === 1 && !trajectoryPanel.textContent.includes('Color Mode'), 'trajectory age coloring needs no mode selector');
+        check(trajectoryPanel.querySelectorAll('[role="combobox"]').length === 1 && !trajectoryPanel.textContent.includes('Color Mode'), 'trajectory age coloring needs no mode selector');
         check(!trajectoryPanel.querySelector('.age-range'), 'age explanation removed from trajectory controls');
-        const trajectoryPalette = trajectoryPanel.querySelector('select');
-        check([...trajectoryPalette.options].map(option => option.value).join(',') === 'blue,green,orange,purple', 'trajectory palettes match heatmap choices');
+        const trajectoryPalette = trajectoryPanel.querySelector('[role="combobox"]');
+        check(dropdownOptions(trajectoryPalette).map(option => option.value).join(',') === 'blue,green,orange,purple', 'trajectory palettes match heatmap choices');
         change(trajectoryPalette, 'purple');
         check(visualization.trajectoryPalette === 'purple', 'trajectory palette updates independently');
         check(!document.getElementById('trajectory-toggle').hasAttribute('title'), 'trajectory tooltip removed');
         document.getElementById('trajectory-toggle').click(); flushSync();
         check(visualization.visualizationMode === 'trajectory' && document.getElementById('trajectory-toggle').getAttribute('aria-pressed') === 'true', 'third visualization toggle selects Trajectory');
-        change(row('Map Style').querySelector('select'), 'light');
+        change(row('Map Style').querySelector('[role="combobox"]'), 'light');
         check(visualization.mapStyle === 'light', 'Light selection updates preference');
         change(row('Marker Opacity').querySelector('input'), '40');
         change(row('Marker Height').querySelector('input'), '52');
         check(window.markerAppearance.markerOpacity === 40 && window.markerAppearance.markerSize === 52, 'marker preferences reach the map without a reload');
         check(window.mapStyles.at(-1) === 'light', 'minified App applies basemap changes immediately');
-        change(row('Map Style').querySelector('select'), 'satellite');
+        change(row('Map Style').querySelector('[role="combobox"]'), 'satellite');
         check(window.mapStyles.at(-1) === 'satellite', 'satellite switches without reinitializing the map');
-        change(row('Map Style').querySelector('select'), 'dark');
+        change(row('Map Style').querySelector('[role="combobox"]'), 'dark');
         check(window.mapStyles.at(-1) === 'dark', 'switching back to dark works');
-        const opacityMode = row('Opacity Mode').querySelector('select');
+        const opacityMode = row('Opacity Mode').querySelector('[role="combobox"]');
         const opacityRow = () => opacityMode.closest('details').querySelector('#display-particleOpacity')?.closest('.number-row');
         change(opacityRow().querySelector('input'), '35');
         check(visualization.particleOpacity === 35, 'particle opacity is a percentage');
@@ -111,30 +128,28 @@ const entry = `
         check(document.querySelectorAll('.band-item').length === 7, 'band preview follows the number of color bands');
         check(row('Grid Size').closest('details').querySelector('summary').textContent === 'Advanced', 'rendering controls live under Advanced');
         check(row('Color Scale').closest('details').querySelector('summary').textContent === 'Heatmap', 'color controls remain directly visible');
-        change(row('Active Color').querySelector('select'), 'custom');
+        change(row('Active Color').querySelector('[role="combobox"]'), 'custom');
         document.querySelector('button[aria-label="Choose custom active color"]').click(); flushSync();
         check(document.querySelector('.picker input') !== null, 'color swatch opens the actual picker');
         document.querySelector('.picker input').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); flushSync();
         check(document.querySelector('.picker') !== null, 'clicking inside the picker keeps it open');
         document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); flushSync();
         check(document.querySelector('.picker') === null, 'outside click closes the picker');
-        check(![...row('Color Palette').querySelectorAll('option')].some(option => option.value.endsWith('-dark')), 'dark palettes removed');
+        check(!dropdownOptions(row('Color Palette').querySelector('[role="combobox"]')).some(option => option.value.endsWith('-dark')), 'dark palettes removed');
         change(row('Maximum').querySelector('input'), '1000');
         change(row('Step Factor').querySelector('input'), '10');
         check(visualization.concentrationMax === 1000 && visualization.logFactor === 10, 'maximum and logarithmic factor update');
-        change(row('Color Scale').querySelector('select'), 'linear');
+        change(row('Color Scale').querySelector('[role="combobox"]'), 'linear');
         change(row('Step (').querySelector('input'), '100');
         check(visualization.linearStep === 100, 'linear step updates with concentration units');
         flushSync(() => { simulation.simulationActive = true; });
         const releaseFilter = () => document.querySelector('[aria-label="Filter by release"]');
         check(!releaseFilter(), 'single simulations have no release selector');
         flushSync(() => { releaseConfig.releases.push({}); });
-        check([...releaseFilter().options].map(option => option.text).join(',') === 'All releases,Release 1,Release 2', 'multiple releases expose isolation options');
-        releaseFilter().selectedIndex = 2;
-        releaseFilter().dispatchEvent(new Event('change', { bubbles: true })); flushSync();
+        check(dropdownOptions(releaseFilter()).map(option => option.firstElementChild.textContent).join(',') === 'All releases,Release 1,Release 2', 'multiple releases expose isolation options');
+        change(releaseFilter(), 1);
         check(visualization.releaseFilter === 1, 'the release selector isolates Release 2');
-        releaseFilter().selectedIndex = 0;
-        releaseFilter().dispatchEvent(new Event('change', { bubbles: true })); flushSync();
+        change(releaseFilter(), 'null');
         check(visualization.releaseFilter === null, 'the release selector restores All releases');
         const ages = () => [...document.querySelectorAll('.age-labels span')].map(node => node.textContent).join(',');
         check(document.querySelector('.age-legend strong').textContent === 'Particle age (h)', 'trajectory legend identifies particle age');

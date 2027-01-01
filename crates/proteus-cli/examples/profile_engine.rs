@@ -127,12 +127,11 @@ async fn main() -> Result<()> {
         tracer,
         r#"[{"lon":3,"lat":59,"radius":500,"schedule":[{"amount":1,"duration":0}]}]"#,
         particles,
-        96,
         scheme,
         "constant",
         vec![0.0, 0.0],
     );
-    simulation.release_particles(0);
+    simulation.release_particles(0.25);
     let original_lons = simulation.particles.lons.clone();
     let original_lats = simulation.particles.lats.clone();
     let mut forcing = ForcingKind::norkyst(root, fetch::ReqwestFetcher::new());
@@ -172,7 +171,7 @@ async fn main() -> Result<()> {
     let (_, calls, bytes) = allocations(|| {
         simulation.update_particles_batch(1.0 / 96.0, &forcing, date, 12.0, &landmask)
     });
-    let (_, release_calls, release_bytes) = allocations(|| simulation.release_particles(1));
+    let (_, release_calls, release_bytes) = allocations(|| simulation.release_particles(0.5));
     println!("kind={kind} integrator={scheme} particles={particles} repeats={iterations}");
     println!(
         "physics median_ms={:.4} p90_ms={:.4} allocation_calls={calls} requested_bytes={bytes}",

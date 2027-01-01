@@ -5,6 +5,7 @@
         timeline,
         history,
     } from "$lib/stores/index.svelte";
+    import { effectiveTimeStepMinutes } from "$lib/scenario/settings";
     import { updateSnapshotVisualization } from "$lib/visualization";
 
     const lastStep = $derived(
@@ -22,13 +23,13 @@
     const displayDate = $derived.by(() => {
         const value = timeline.timelineDate;
         if (!value) return "—";
-        const match = value.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:\d{2})?$/);
+        const match = value.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(:\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:\d{2})?$/);
         if (!match) return value;
-        const date = new Date(match[1] + "T" + match[2] + (match[3] || "Z"));
+        const date = new Date(match[1] + "T" + match[2] + (match[3] || "") + (match[4] || "Z"));
         if (!Number.isFinite(date.getTime())) return value;
         const parts = dateFormat.formatToParts(date);
         const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(p => p.type === type)?.value;
-        return part("day") + " " + part("month") + " · " + part("hour") + ":" + part("minute") + " UTC";
+        return part("day") + " " + part("month") + " · " + part("hour") + ":" + part("minute") + (match[3] || "") + " UTC";
     });
     let slider = $state<HTMLInputElement>();
     let previousTime = 0;
@@ -68,7 +69,7 @@
     function advancePlayback(now: number) {
         if (!timeline.timelinePlaying || !timeline.playbackMode) return;
         const snapshotMinutes =
-            config.timeStepMin * config.snapshotInterval;
+            effectiveTimeStepMinutes(config.timeStepMin) * config.snapshotInterval;
         const interval = timeline.playbackSpeed * (snapshotMinutes / 30);
         progress += Math.max(0, now - previousTime) / interval;
         previousTime = now;

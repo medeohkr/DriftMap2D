@@ -26,7 +26,7 @@ function loadFunctions(path: string, dependencies: Record<string, unknown>, expo
     return new Function(...Object.keys(dependencies), source + `\nreturn {${exports.join(",")}};`)(...Object.values(dependencies));
 }
 
-function fixture(options: { frames?: { active: number; stranded: number }[]; days?: number } = {}) {
+function fixture(options: { frames?: { active: number; stranded: number }[]; days?: number; finalStep?: number } = {}) {
     const engineWork = new EngineWork();
     const step = deferred();
     let constructions = 0;
@@ -34,7 +34,12 @@ function fixture(options: { frames?: { active: number; stranded: number }[]; day
     let landReads = 0;
     class Proteus {
         constructor(...args: unknown[]) { constructions++; constructionArgs=args; }
-        step() { return step.promise; }
+        lastStep = 0;
+        async step(index: number) {
+            await step.promise;
+            this.lastStep = index;
+        }
+        has_finished() { return this.lastStep >= (options.finalStep ?? 0); }
         computation_time_ms() { return 12; }
         current_day() { return 0; }
         current_time_str() { return "2026-11-29 00:00:00"; }
@@ -188,7 +193,7 @@ test("snapshots store masses without contours and settings regenerate during a b
 });
 
 test("early completion saves the final step, enables playback and shows one toast", async () => {
-    const app = fixture({ days: 2, frames: [{ active: 10, stranded: 0 }, { active: 0, stranded: 10 }] });
+    const app = fixture({ days: 2, finalStep: 192, frames: [{ active: 10, stranded: 0 }, { active: 0, stranded: 10 }] });
     app.config.snapshotInterval = 10;
     assert.equal(await app.startSimulation(), true);
     const pending = app.simulationStep(app.simulation.simulationVersion);
@@ -202,7 +207,7 @@ test("early completion saves the final step, enables playback and shows one toas
 });
 
 test("zero active particles during a release gap does not finish the simulation", async () => {
-    const app = fixture({ days: 2, frames: [
+    const app = fixture({ days: 2, finalStep: 192, frames: [
         { active: 0, stranded: 0 },
         { active: 0, stranded: 5 },
         { active: 5, stranded: 5 },
@@ -224,6 +229,20 @@ test("completion at the selected end time does not show the early completion toa
     app.step.resolve();
     await pending;
     assert.equal(app.simulation.stepCount, 1);
+    assert.equal(app.timeline.playbackMode, true);
+    assert.deepEqual(app.toasts, []);
+});
+
+test("the browser waits for the engine's partial final step and saves that snapshot", async () => {
+    const app = fixture({ days: 1, finalStep: 85 });
+    app.config.timeStepMin = 17;
+    app.config.snapshotInterval = 10;
+    assert.equal(await app.startSimulation(), true);
+    const pending = app.simulationStep(app.simulation.simulationVersion);
+    app.step.resolve();
+    await pending;
+    assert.equal(app.simulation.stepCount, 86); // Includes the initial step-zero frame.
+    assert.deepEqual(app.snapshots.slice(-2), [81, 86]);
     assert.equal(app.timeline.playbackMode, true);
     assert.deepEqual(app.toasts, []);
 });

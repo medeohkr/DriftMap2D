@@ -1,13 +1,12 @@
 <script lang="ts">
+    import ResultsDropdown from "../ResultsDropdown.svelte";
     import { config } from "$lib/stores/config.svelte";
     import { simulation } from "$lib/stores/simulation.svelte";
     import { numberInput } from "$lib/utils";
-    import { readScenarioSettings } from "$lib/scenario/settings";
+    import { effectiveTimeStepMinutes, MIN_TIME_STEP_MINUTES, readScenarioSettings } from "$lib/scenario/settings";
     import ParameterHelp from "./ParameterHelp.svelte";
 
-    // Proteus fits an integer number of integration steps into each day.
-    const stepsPerDay = $derived(Math.min(0xffffffff, Math.floor(Math.fround(1440 / Math.fround(config.timeStepMin)))));
-    const snapshotMinutes = $derived(1440 * config.snapshotInterval / stepsPerDay);
+    const snapshotMinutes = $derived(effectiveTimeStepMinutes(config.timeStepMin) * config.snapshotInterval);
     const snapshotDuration = new Intl.NumberFormat(undefined, { maximumSignificantDigits: 5 });
     function changeCalculation(event: Event, key: "particleCount" | "timeStepMin" | "snapshotInterval") {
         const input = event.currentTarget as HTMLInputElement;
@@ -47,7 +46,7 @@
             value={config.timeStepMin}
             aria-label="Time step in minutes"
             step="any"
-            min={Number.MIN_VALUE}
+            min={MIN_TIME_STEP_MINUTES}
             max="1440"
             required
             onchange={event => changeCalculation(event, "timeStepMin")}
@@ -55,7 +54,7 @@
     </div>
     <div class="container-secondary">
         <div class="snapshot-label">
-            <ParameterHelp label="Snapshot Interval (steps)" text="Steps between saved playback frames. The duration uses the engine’s step length, which fits a whole number of steps into a day. The final state is always saved." />
+            <ParameterHelp label="Snapshot Interval (steps)" text="Steps between saved playback frames. The final snapshot is saved at the exact end, even if the last step is shorter." />
             <output id="snapshot-duration">{snapshotDuration.format(snapshotMinutes)} min</output>
         </div>
         <input type="number" class="field-primary" aria-label="Snapshot interval in steps"
@@ -65,19 +64,16 @@
     </div>
     <div class="container-secondary">
         <ParameterHelp label="Advection Scheme" text="Euler samples velocity at the start of each step. RK2 also samples the midpoint. RK4 combines four samples for greater accuracy in changing flow at higher cost." />
-        <select bind:value={config.advectionScheme} class="scheme-selector">
-            <option value="euler">Euler</option>
-            <option value="rk2">RK2</option>
-            <option value="rk4">RK4</option>
-        </select>
+        <ResultsDropdown label="Advection Scheme" bind:value={config.advectionScheme}
+            options={[{ value: "euler", label: "Euler" }, { value: "rk2", label: "RK2" }, { value: "rk4", label: "RK4" }]}
+        />
     </div>
     {#if config.tracerType != "sar"}
         <div class="container-secondary">
             <ParameterHelp label="Diffusion Scheme" text="Constant applies the same diffusivity everywhere. Smagorinsky estimates spreading from current shear and forcing grid cell area." />
-            <select bind:value={config.diffusionScheme} class="scheme-selector">
-                <option value="constant">Constant</option>
-                <option value="smagorinsky">Smagorinsky</option>
-            </select>
+            <ResultsDropdown label="Diffusion Scheme" bind:value={config.diffusionScheme}
+                options={[{ value: "constant", label: "Constant" }, { value: "smagorinsky", label: "Smagorinsky" }]}
+            />
         </div>
         {#if config.diffusionScheme == "constant"}
         <div class="container-secondary">

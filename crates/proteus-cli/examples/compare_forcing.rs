@@ -156,12 +156,11 @@ async fn compare(
             r#"{"wind_factor":0.02,"wind_deflection":0}"#,
             r#"[{"lon":3,"lat":59,"radius":0,"schedule":[{"amount":1,"duration":0}]}]"#,
             count,
-            96,
             scheme,
             diffusion,
             coefficients.clone(),
         );
-        simulation.release_particles(0);
+        simulation.release_particles(0.25);
         let mut times = Vec::with_capacity(repeats);
         for i in 0..repeats + 5 {
             for (j, &(lon, lat)) in points.iter().enumerate() {

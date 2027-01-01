@@ -9,6 +9,7 @@ use clap::Parser;
 use config::{Config, Direction, ForcingModel, ReleasesSpec};
 use fetch::ReqwestFetcher;
 use proteus_core::basemodel::{LandMaskLoader, Simulation};
+use proteus_core::clock::{SimulationClock, MILLIS_PER_DAY};
 use proteus_core::forcing::{Forcing, ForcingKind};
 use proteus_core::tracers::TracerKind;
 use std::path::PathBuf;
@@ -74,19 +75,13 @@ async fn run(config: Config, config_dir: &std::path::Path) -> Result<()> {
     let start_date = NaiveDateTime::parse_from_str(&config.start_date, "%Y-%m-%d %H:%M")
         .context("invalid start_date (expected YYYY-MM-DD HH:MM)")?;
 
-    anyhow::ensure!(config.time_step_minutes.is_finite() && config.time_step_minutes > 0.0,
-        "time_step_minutes must be finite and positive");
-    let steps_per_day = (1440.0 / config.time_step_minutes) as u32;
-    if steps_per_day == 0 {
-        anyhow::bail!("time_step_minutes too large (must produce at least 1 step/day)");
-    }
+    let clock = SimulationClock::new(
+        start_date, config.time_step_minutes, config.duration_days, config.direction == Direction::Backward,
+    ).map_err(anyhow::Error::msg)?;
     anyhow::ensure!(config.particles > 0 && config.particles <= u32::MAX as usize, "particles must be positive and fit a particle ID");
-    let final_step = if let Some(days) = config.duration_days {
-        anyhow::ensure!(days.is_finite() && days > 0.0, "duration_days must be finite and positive");
-        let required = (days * steps_per_day as f64).ceil();
-        anyhow::ensure!(required <= config.steps as f64, "steps do not cover duration_days");
-        required as u32
-    } else { config.steps };
+    let final_step = clock.final_step().unwrap_or(config.steps);
+    anyhow::ensure!(final_step <= config.steps, "steps do not cover duration_days");
+    clock.time_at_step(final_step).map_err(anyhow::Error::msg)?;
     if let Some(positions) = &config.initial_positions {
         anyhow::ensure!(positions.len() == config.particles && positions.iter().all(|p|
             p[0].is_finite() && p[1].is_finite() && p[0].abs() <= 180.0 && p[1].abs() <= 90.0),
@@ -103,7 +98,6 @@ async fn run(config: Config, config_dir: &std::path::Path) -> Result<()> {
         &tracer_json,
         &releases_json,
         config.particles,
-        steps_per_day,
         &config.advection,
         &config.diffusion,
         config.diffusion_coeffs,
@@ -125,8 +119,8 @@ async fn run(config: Config, config_dir: &std::path::Path) -> Result<()> {
     );
 
     // One centroid per step, plus the initial seed position at step 0.
-    let mut results: Vec<(usize, f32, f32, f32, f32)> =
-        Vec::with_capacity(config.steps as usize + 1);
+    let mut results: Vec<(u32, NaiveDateTime, f32, f32, f32, f32)> =
+        Vec::with_capacity(final_step as usize + 1);
     let mut preparation_positions = Vec::new();
 
     for step_count in 0..=final_step {
@@ -138,7 +132,9 @@ async fn run(config: Config, config_dir: &std::path::Path) -> Result<()> {
                 for seed in simulation.release_manager.release_all() {
                     simulation.particles.add_particle(seed.lon, seed.lat);
                 }
-            } else { simulation.release_particles(0); }
+            } else {
+                simulation.release_particles(clock.elapsed_hours(1.min(final_step)));
+            }
             if config.exclude_initial_land {
                 simulation.particles.active_positions_into(&mut preparation_positions);
                 landmask.load_landmask_tiles_slice(&preparation_positions).await.map_err(anyhow::Error::msg)?;
@@ -153,6 +149,7 @@ async fn run(config: Config, config_dir: &std::path::Path) -> Result<()> {
             let (lon, lat) = centroid(&simulation);
             results.push((
                 0,
+                start_date,
                 lon,
                 lat,
                 mass_weighted_evaporation(&simulation),
@@ -163,9 +160,9 @@ async fn run(config: Config, config_dir: &std::path::Path) -> Result<()> {
         }
 
         // Step N: advance from t = (N-1)*dt to t = N*dt.
-        let begin = run_time(start_date, step_count - 1, steps_per_day, config.direction, config.duration_days);
-        let end = run_time(start_date, step_count, steps_per_day, config.direction, config.duration_days);
-        let dt_days = (end - begin).num_milliseconds() as f32 / 86_400_000.0;
+        let begin = clock.time_at_step(step_count - 1).map_err(anyhow::Error::msg)?;
+        let end = clock.time_at_step(step_count).map_err(anyhow::Error::msg)?;
+        let dt_days = (end - begin).num_milliseconds() as f32 / MILLIS_PER_DAY as f32;
         let earliest = begin.min(end);
         let date = earliest.date();
         let midnight = date.and_hms_opt(0, 0, 0).unwrap();
@@ -175,7 +172,7 @@ async fn run(config: Config, config_dir: &std::path::Path) -> Result<()> {
         let preparation_hour = (earliest - midnight).num_milliseconds() as f32 / 3_600_000.0;
 
         if config.direction == Direction::Forward && config.initial_positions.is_none() {
-            simulation.release_particles(step_count);
+            simulation.release_particles(clock.elapsed_hours(step_count.saturating_add(1).min(final_step)));
         }
 
         simulation.particles.active_positions_into(&mut preparation_positions);
@@ -200,7 +197,8 @@ async fn run(config: Config, config_dir: &std::path::Path) -> Result<()> {
 
         let (lon, lat) = centroid(&simulation);
         results.push((
-            step_count as usize,
+            step_count,
+            end,
             lon,
             lat,
             mass_weighted_evaporation(&simulation),
@@ -221,10 +219,10 @@ async fn run(config: Config, config_dir: &std::path::Path) -> Result<()> {
     let out: Vec<serde_json::Value> = results
         .iter()
         .map(
-            |(step, lon, lat, evaporation_percent, emulsification_percent)| {
+            |(step, time, lon, lat, evaporation_percent, emulsification_percent)| {
                 serde_json::json!({
                     "step": step,
-                    "time": run_time(start_date, *step as u32, steps_per_day, config.direction, config.duration_days).format("%Y-%m-%dT%H:%M:%SZ").to_string(),
+                    "time": time.format("%Y-%m-%dT%H:%M:%S%.fZ").to_string(),
                     "lon": lon,
                     "lat": lat,
                     "evaporation_percent": evaporation_percent,
@@ -350,17 +348,6 @@ fn resolve_tile_base_url(tile_url: Option<&str>, model: ForcingModel) -> String 
     }
 }
 
-fn run_time(start: NaiveDateTime, step: u32, steps_per_day: u32, direction: Direction, duration: Option<f64>) -> NaiveDateTime {
-    let days = step as f64 / steps_per_day as f64;
-    let millis = (duration.map_or(days, |limit| days.min(limit)) * 86_400_000.0).round() as i64;
-    start + chrono::Duration::milliseconds(if direction == Direction::Backward { -millis } else { millis })
-}
-
-#[cfg(test)]
-fn simulation_time(start: NaiveDateTime, step: u32, steps_per_day: u32) -> NaiveDateTime {
-    run_time(start, step, steps_per_day, Direction::Forward, None)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -407,17 +394,20 @@ mod tests {
     #[test]
     fn forcing_clock_keeps_start_time_and_crosses_midnight() {
         let start = NaiveDateTime::parse_from_str("2026-10-23 23:45", "%Y-%m-%d %H:%M").unwrap();
-        assert_eq!(simulation_time(start, 0, 96), start);
-        assert_eq!(simulation_time(start, 1, 96).to_string(), "2026-10-24 00:00:00");
-        assert_eq!(simulation_time(start, 2, 96).to_string(), "2026-10-24 00:15:00");
+        let clock = SimulationClock::new(start, 15.0, None, false).unwrap();
+        assert_eq!(clock.time_at_step(0).unwrap(), start);
+        assert_eq!(clock.time_at_step(1).unwrap().to_string(), "2026-10-24 00:00:00");
+        assert_eq!(clock.time_at_step(2).unwrap().to_string(), "2026-10-24 00:15:00");
     }
 
     #[test]
     fn backward_clock_and_override_keep_positive_steps_and_clip_the_final_advance() {
         let start = NaiveDateTime::parse_from_str("2027-01-01 00:10", "%Y-%m-%d %H:%M").unwrap();
-        assert_eq!(run_time(start, 1, 96, Direction::Backward, Some(20.0/1440.0)).to_string(), "2026-12-31 23:55:00");
-        assert_eq!(run_time(start, 2, 96, Direction::Backward, Some(20.0/1440.0)).to_string(), "2026-12-31 23:50:00");
-        assert_eq!(run_time(start, 3, 96, Direction::Backward, Some(20.0/1440.0)), run_time(start, 2, 96, Direction::Backward, Some(20.0/1440.0)));
+        let clock = SimulationClock::new(start, 17.0, Some(20.0 / 1440.0), true).unwrap();
+        assert_eq!(clock.final_step(), Some(2));
+        assert_eq!(clock.time_at_step(1).unwrap().to_string(), "2026-12-31 23:53:00");
+        assert_eq!(clock.time_at_step(2).unwrap().to_string(), "2026-12-31 23:50:00");
+        assert_eq!(clock.time_at_step(3), clock.time_at_step(2));
         let args = Args::try_parse_from(["proteus", "config.json", "--direction", "backward"]).unwrap();
         assert_eq!(args.direction, Some(Direction::Backward));
         assert_eq!(serde_json::from_value::<Config>(config_value()).unwrap().direction, Direction::Forward);

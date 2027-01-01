@@ -1,4 +1,5 @@
 <script lang="ts">
+    import ResultsDropdown from "./ResultsDropdown.svelte";
     import { visualization, simulation, timeline, history, releaseConfig } from "$lib/stores/index.svelte";
     import {
         toggleParticleMode,
@@ -39,13 +40,11 @@
     >
     {#if simulation.simulationActive && releaseConfig.releases.length > 1}
         <div class="release-filter">
-            <select class="scheme-selector" aria-label="Filter by release" bind:value={visualization.releaseFilter}
-                disabled={!canIsolate} title={canIsolate ? undefined : "This scenario was saved without particle release information"}>
-                <option value={null}>All releases</option>
-                {#each releaseConfig.releases as _, index}
-                    <option value={index}>Release {index + 1}</option>
-                {/each}
-            </select>
+            <ResultsDropdown label="Filter by release" bind:value={visualization.releaseFilter}
+                disabled={!canIsolate} title={canIsolate ? undefined : "This scenario was saved without particle release information"}
+                options={[{ value: null, label: "All releases" },
+                    ...releaseConfig.releases.map((_, index) => ({ value: index, label: "Release " + (index + 1) }))]}
+            />
         </div>
     {/if}
 </div>

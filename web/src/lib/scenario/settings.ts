@@ -25,6 +25,12 @@ export function moduleGroup(tracerType: string): keyof ModuleProfiles {
     return tracerType === "sar" ? "sar" : "drift";
 }
 
+export const MIN_TIME_STEP_MINUTES = 1 / 60_000;
+
+export function effectiveTimeStepMinutes(minutes: number): number {
+    return Math.round(minutes * 60_000) / 60_000;
+}
+
 export const releaseLocations = {
     global: { lat: 48.4, lon: -125.0 },
     norkyst: { lat: 60.0, lon: 4.5 },
@@ -282,7 +288,7 @@ export function readScenarioSettings(
         input.timeStepMin,
         result.timeStepMin,
         "timeStepMin",
-        Number.MIN_VALUE,
+        MIN_TIME_STEP_MINUTES,
         1440,
     );
     result.snapshotInterval = number(
@@ -296,7 +302,6 @@ export function readScenarioSettings(
         1000,
         true,
     );
-    if (Math.fround(result.timeStepMin) === 0) invalid("timeStepMin");
     result.advectionScheme = choice(
         input.advectionScheme,
         result.advectionScheme,

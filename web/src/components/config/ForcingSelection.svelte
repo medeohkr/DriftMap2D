@@ -1,4 +1,5 @@
 <script lang="ts">
+    import ResultsDropdown from "../ResultsDropdown.svelte";
     import { map } from "$lib/map";
     import { config, simulation } from "$lib/stores/index.svelte"
     import { loadNorkystCoverage } from "$lib/forcing";
@@ -37,17 +38,16 @@
 
 <div class="floating-container" id="forcing-selector-container">
     <div class="container-secondary forcing-heading">
-        <label for="forcing-selector">Forcing Model</label>
+        <span>Forcing Model</span>
         {#if config.forcingModel == "norkyst"}
             <button class="zoom-btn" onclick={flyToNorKystCoverage}>
                 ⌕ &nbsp;Zoom to Coverage
             </button>
         {/if}
     </div>
-    <select bind:value={config.forcingModel} name="forcing-selector" class="selector-primary" id="forcing-selector">
-        <option value="global">Global (CMEMS 1/12° + ECMWF 1/10°)</option>
-        <option value="norkyst">Norway (NorKyst 800m)</option>
-    </select>
+    <ResultsDropdown id="forcing-selector" label="Forcing Model" wide bind:value={config.forcingModel}
+        options={[{ value: "global", label: "Global (CMEMS 1/12° + ECMWF 1/10°)" }, { value: "norkyst", label: "Norway (NorKyst 800m)" }]}
+    />
 </div>
 
 <style>

@@ -135,42 +135,6 @@ select:disabled {
     font: var(--font-size-xs)/var(--line-height-body) var(--font-family);
     color: var(--text-secondary);
 }
-.results {
-    position: absolute;
-    top: 100%;
-    z-index: 10;
-    width: 100%;
-    max-height: var(--search-results-height);
-    margin-top: var(--search-results-offset);
-    padding: 0;
-    overflow: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    list-style: none;
-    background: var(--bg-header);
-    border: var(--border-sm) solid var(--border-color);
-    border-radius: var(--border-md);
-    box-shadow: var(--shadow-popup);
-}
-.results > li {
-    margin: 0;
-    padding: 0;
-}
-.results > li > button {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    padding: var(--spacing-xs) var(--spacing-sm);
-    border: none;
-    background: none;
-    font: var(--weight-primary) var(--font-size-xxs) var(--font-family);
-    text-align: left;
-    cursor: pointer;
-}
-.results > li > button:hover {
-    background: var(--bg-hover);
-}
 .container-secondary {
     display: flex;
     align-items: center;
@@ -216,55 +180,6 @@ select:disabled {
     color: var(--text-primary);
     background: var(--bg-input);
     font: var(--font-size-xs) var(--font-family);
-}
-select.selector-primary,
-select.scheme-selector {
-    appearance: none;
-    color-scheme: dark;
-    cursor: pointer;
-    padding-right: var(--spacing-xl);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m3 4 3 3 3-3' fill='none' stroke='%23939fa9' stroke-width='1.5'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 8px center;
-}
-@supports (appearance: base-select) and selector(select::picker(select)) {
-    select.selector-primary,
-    select.scheme-selector,
-    select::picker(select) {
-        appearance: base-select;
-    }
-    select::picker-icon {
-        display: none;
-    }
-    select::picker(select) {
-        max-height: var(--search-results-height);
-        margin-block: var(--search-results-offset);
-        padding: 0;
-        overflow: auto;
-        overscroll-behavior: contain;
-        scrollbar-width: thin;
-        color: var(--text-primary);
-        background: var(--bg-header);
-        border: var(--border-sm) solid var(--border-color);
-        border-radius: var(--border-md);
-        box-shadow: var(--shadow-popup);
-    }
-    select option {
-        padding: var(--spacing-xs) var(--spacing-sm);
-        font: var(--weight-primary) var(--font-size-xxs) var(--font-family);
-    }
-    select option:hover:enabled,
-    select option:focus-visible {
-        background: var(--bg-hover);
-    }
-    select option:checked {
-        background: var(--bg-selected);
-    }
-    select option::checkmark {
-        order: 1;
-        margin-inline-start: auto;
-        color: var(--accent);
-    }
 }
 .selector-primary {
     width: 100%;

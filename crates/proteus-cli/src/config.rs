@@ -48,7 +48,7 @@ pub struct Config {
     pub releases: ReleasesSpec,
 
     pub particles: usize,
-    pub time_step_minutes: f32,
+    pub time_step_minutes: f64,
 
     #[serde(default = "default_advection")]
     pub advection: String,

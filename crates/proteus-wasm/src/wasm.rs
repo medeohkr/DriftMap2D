@@ -1,10 +1,10 @@
 use super::fetch::GlooFetcher;
 use super::heatmap::simulation::SimulationHeatmap;
 use crate::cancellation::{self, Job, Kind};
-use chrono::Duration;
 use chrono::Timelike;
 use chrono::{Datelike, NaiveDateTime};
 use proteus_core::basemodel::{LandMaskLoader, Simulation};
+use proteus_core::clock::{SimulationClock, MILLIS_PER_DAY};
 use proteus_core::forcing::{Forcing, ForcingKind};
 use proteus_core::tracers::TracerKind;
 use wasm_bindgen::prelude::*;
@@ -20,8 +20,7 @@ pub struct Proteus {
     simulation: Simulation,
     forcing: ForcingKind<GlooFetcher>,
     landmask: LandMaskLoader<GlooFetcher>,
-    start_date: NaiveDateTime,
-    steps_per_day: u32,
+    clock: SimulationClock,
     last_step_count: u32,
     computation_time_ms: f64,
     heatmap: SimulationHeatmap,
@@ -29,7 +28,6 @@ pub struct Proteus {
     frame: crate::frame::ParticleFrame,
     particle_birth_days: Vec<f32>,
     backward: bool,
-    duration_days: Option<f64>,
 }
 
 #[wasm_bindgen]
@@ -98,7 +96,7 @@ impl Proteus {
         start_date_str: &str,
         releases_json: &str,
         particle_count: usize,
-        time_step_minutes: f32,
+        time_step_minutes: f64,
         advection_scheme: &str,
         diffusion_scheme: &str,
         diffusion_coeffs: Vec<f32>,
@@ -111,24 +109,15 @@ impl Proteus {
 
         let start_date = NaiveDateTime::parse_from_str(start_date_str, "%Y-%m-%d %H:%M")
             .map_err(|_| JsValue::from_str("invalid start date"))?;
-        if !time_step_minutes.is_finite() || time_step_minutes <= 0.0 || time_step_minutes > 1440.0
-        {
-            return Err(JsValue::from_str(
-                "time step must be between zero and 1440 minutes",
-            ));
-        }
-        let steps_per_day = (1440.0 / time_step_minutes) as u32;
         let backward = backward.unwrap_or(false);
-        if duration_days.is_some_and(|days| !days.is_finite() || days <= 0.0) {
-            return Err(JsValue::from_str("Simulation duration must be positive and finite"));
-        }
+        let clock = SimulationClock::new(start_date, time_step_minutes, duration_days, backward)
+            .map_err(JsValue::from_str)?;
 
         let simulation = Simulation::new(
             tracer_type,
             tracer_json,
             releases_json,
             particle_count,
-            steps_per_day,
             advection_scheme,
             diffusion_scheme,
             diffusion_coeffs,
@@ -147,8 +136,7 @@ impl Proteus {
             simulation,
             forcing,
             landmask,
-            start_date,
-            steps_per_day,
+            clock,
             last_step_count: 0,
             computation_time_ms: 0.0,
             heatmap: SimulationHeatmap::default(),
@@ -156,7 +144,6 @@ impl Proteus {
             frame: crate::frame::ParticleFrame::default(),
             particle_birth_days: Vec::new(),
             backward,
-            duration_days,
         })
     }
 
@@ -168,16 +155,20 @@ impl Proteus {
     }
 
     async fn step_inner(&mut self, step_count: u32) -> Result<(), JsValue> {
-        let begin = self.time_at_step(step_count.saturating_sub(1));
-        let end = self.time_at_step(step_count);
-        let dt_days = (end - begin).num_milliseconds() as f32 / 86_400_000.0;
+        let begin = self.clock
+            .time_at_step(step_count.saturating_sub(1))
+            .map_err(JsValue::from_str)?;
+        let end = self.clock.time_at_step(step_count).map_err(JsValue::from_str)?;
+        let dt_days = (end - begin).num_milliseconds() as f32 / MILLIS_PER_DAY as f32;
 
         if step_count == 0 {
             self.release_timed(step_count);
             self.last_step_count = 0;
             return Ok(());
         }
-        if dt_days == 0.0 { return Ok(()); }
+        if dt_days == 0.0 {
+            return Ok(());
+        }
 
         self.release_timed(step_count);
 
@@ -255,10 +246,12 @@ impl Proteus {
                 }
             }
         } else {
-            self.simulation.release_particles(step_count);
+            // Preserve the existing release lookahead, bounded by the run end.
+            let hours = self.clock.elapsed_hours(step_count.saturating_add(1));
+            self.simulation.release_particles(hours);
         }
         // New particles enter at the start of this advance; step zero only seeds.
-        let birth_day = step_count.saturating_sub(1) as f32 / self.steps_per_day as f32;
+        let birth_day = self.clock.elapsed_days(step_count.saturating_sub(1)) as f32;
         self.particle_birth_days
             .resize(self.simulation.particles.len, birth_day);
         self.computation_time_ms += performance_now() - started;
@@ -274,7 +267,11 @@ impl Proteus {
     pub fn get_particle_frame(&mut self) -> JsValue {
         let releases = &self.simulation.release_manager;
         let count = releases.release_count();
-        let (indices, count) = if count > 1 { (releases.particle_release_indices(), count) } else { (&[][..], 0) };
+        let (indices, count) = if count > 1 {
+            (releases.particle_release_indices(), count)
+        } else {
+            (&[][..], 0)
+        };
         self.frame.collect(
             &self.simulation.particles,
             releases.initial_mass_per_particle(),
@@ -286,7 +283,10 @@ impl Proteus {
     }
 
     pub fn particle_release_indices(&self) -> Vec<u32> {
-        self.simulation.release_manager.particle_release_indices().to_vec()
+        self.simulation
+            .release_manager
+            .particle_release_indices()
+            .to_vec()
     }
 
     pub fn get_positions(&self) -> Vec<f32> {
@@ -332,25 +332,26 @@ impl Proteus {
     }
 
     pub fn current_day(&self) -> f32 {
-        self.elapsed_days(self.last_step_count) as f32
+        self.clock.elapsed_days(self.last_step_count) as f32
+    }
+
+    pub fn has_finished(&self) -> bool {
+        self.clock.final_step().is_some_and(|step| self.last_step_count >= step)
     }
 
     pub fn get_current_date_int(&self) -> usize {
-        let date = self.time_at_step(self.last_step_count);
+        let date = self.current_time();
         date.year() as usize * 10000 + date.month() as usize * 100 + date.day() as usize
     }
 
     pub fn current_time_str(&self) -> String {
-        let current_date = self.time_at_step(self.last_step_count);
-
-        format!(
-            "{:04}-{:02}-{:02} {:02}:{:02}",
-            current_date.year(),
-            current_date.month(),
-            current_date.day(),
-            current_date.hour(),
-            current_date.minute()
-        )
+        let time = self.current_time();
+        let format = if time.second() == 0 && time.nanosecond() == 0 {
+            "%Y-%m-%d %H:%M"
+        } else {
+            "%Y-%m-%d %H:%M:%S%.f"
+        };
+        time.format(format).to_string()
     }
 
     pub fn get_particle_bounding_box(&self) -> Vec<f32> {
@@ -496,53 +497,9 @@ impl Proteus {
         self.landmask.is_on_land(lon, lat)
     }
 
-    fn elapsed_days(&self, step: u32) -> f64 {
-        let days = step as f64 / self.steps_per_day as f64;
-        self.duration_days.map_or(days, |duration| days.min(duration))
-    }
-
-    fn time_at_step(&self, step: u32) -> NaiveDateTime {
-        directed_time(self.start_date, self.elapsed_days(step), self.backward)
-    }
-}
-
-fn directed_time(start: NaiveDateTime, elapsed_days: f64, backward: bool) -> NaiveDateTime {
-    let millis = (86_400_000.0 * elapsed_days).round() as i64;
-    start + Duration::milliseconds(if backward { -millis } else { millis })
-}
-
-#[cfg(test)]
-fn simulation_time(start: NaiveDateTime, step: u32, steps_per_day: u32) -> NaiveDateTime {
-    directed_time(start, step as f64 / steps_per_day as f64, false)
-}
-
-#[cfg(test)]
-mod clock_tests {
-    use super::{simulation_time, directed_time};
-    use chrono::NaiveDateTime;
-
-    #[test]
-    fn backward_clock_crosses_midnight_and_year_and_supports_partial_final_steps() {
-        let start = NaiveDateTime::parse_from_str("2027-01-01 00:00", "%Y-%m-%d %H:%M").unwrap();
-        assert_eq!(directed_time(start, 1.0 / 96.0, true).to_string(), "2026-12-31 23:45:00");
-        assert_eq!(directed_time(start, 20.0 / 1440.0, true).to_string(), "2026-12-31 23:40:00");
-        let earlier = directed_time(start, 1.0 / 96.0, true);
-        let midnight = earlier.date().and_hms_opt(0, 0, 0).unwrap();
-        assert_eq!((start-midnight).num_seconds() as f32 / 3600.0, 24.0);
-        assert_eq!((earlier-midnight).num_seconds() as f32 / 3600.0, 23.75);
-    }
-
-    #[test]
-    fn forcing_clock_keeps_start_time_and_rolls_over_at_midnight() {
-        let start = NaiveDateTime::parse_from_str("2026-10-23 23:45", "%Y-%m-%d %H:%M").unwrap();
-        assert_eq!(simulation_time(start, 0, 96), start);
-        assert_eq!(
-            simulation_time(start, 1, 96).to_string(),
-            "2026-10-24 00:00:00"
-        );
-        assert_eq!(
-            simulation_time(start, 96, 96).to_string(),
-            "2026-10-24 23:45:00"
-        );
+    fn current_time(&self) -> NaiveDateTime {
+        self.clock
+            .time_at_step(self.last_step_count)
+            .expect("last successful step has a valid time")
     }
 }

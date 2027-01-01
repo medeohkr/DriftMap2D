@@ -88,8 +88,7 @@ export function simulationStep(version: number): Promise<void> {
             if (!current()) return true;
             simulation.computationTimeMs = engine.computation_time_ms();
             simulation.stepCount = step + 1;
-            const finalStep =
-                step >= getTotalDays() * Math.floor(1440 / config.timeStepMin);
+            const finalStep = engine.has_finished();
             const frame = getParticleFrame();
             // All allocated particles must have been released, including delayed releases.
             finishedEarly =
