@@ -1,41 +1,44 @@
-DriftMap2D is a client-side, multi-tracer Lagrangian particle tracking model that runs entirely in the browser via WebAssembly. It is primarily used to determine the fate and trajectory of simulated tracers (such as oil or a search and rescue object) in the ocean.
+# DriftMap2D
 
-Driftmap2D streams processed and tiled hydrodynamical data from a CDN ahead of simulation time. The Proteus engine, written in Rust and compiled to WASM then uses these streamed fields to interpolate, integrate, and apply tracer-specific physics on the fly, allowing DriftMap2D to complete drift simulations in seconds with real-time visualization.
+DriftMap2D is a browser-based Lagrangian particle tracking model for ocean drift, oil spills, and search and rescue. Its Rust engine, Proteus, runs in the browser through WebAssembly and is also available as a native command-line tool.
 
-<img src="driftAnimation.gif">
+[Open DriftMap2D](https://driftmap2d.com)
 
-DriftMap2D and Proteus currently support the following tracer modules:
+![DriftMap2D simulation playback](driftAnimation.gif)
 
-    - Generic Drift
-    - Oil Weathering
-    - Search and Rescue (Leeway)
+## What you can model
 
-Generic Drift does not have any tracer-specific physics; it is purely an ocean and wind drift module akin to OpenDrift's OceanDrift.
+| Module | What it simulates |
+| --- | --- |
+| **Generic Drift** | Particle transport driven by surface currents and configurable windage, similar to OpenDrift's OceanDrift module. |
+| **Oil Weathering** | Oil transport with evaporation and emulsification. It uses ADIOS oil records and parameterizations adapted primarily from [PyGNOME](https://github.com/NOAA-ORR-ERD/PyGnome). |
+| **Search and Rescue** | Object drift with downwind and crosswind leeway based on [OpenDrift's Leeway model and object catalog](https://github.com/OpenDrift/opendrift/blob/master/opendrift/models/OBJECTPROP.DAT). |
 
-Oil Weathering models emulsification and evaporation for 1460 ADIOS oils. The weathering parameterizations were primarily ported from PyGNOME.
-https://github.com/NOAA-ORR-ERD/PyGnome
+Set up one or more releases, choose the forcing model and time interval, then view the run as particles, a heatmap, or trajectories. Scenarios can be exported and reopened for playback. Forward runs project drift from a release, while backward runs trace particles back from an observation. Oil weathering is disabled during backward runs.
 
-Search and Rescue is a port of OpenDrift's Leeway model and supports all 85 Leeway objects provided by OpenDrifts' object property database.
-https://github.com/OpenDrift/opendrift/blob/master/opendrift/models/OBJECTPROP.DAT
+## Forcing data
 
-DriftMap2D and PROTEUS' modules have been cross-validated against OpenDrift:
+- **Global** uses hourly CMEMS Surface Merged Ocean Currents at 1/12° and ECMWF IFS winds and sea-surface temperature at 1/10°. The merged current product includes tidal and Stokes drift. [CMEMS product](https://data.marine.copernicus.eu/product/GLOBAL_ANALYSISFORECAST_PHY_001_024/download?dataset=cmems_mod_glo_phy_anfc_merged-uv_PT1H-i_202211) · [ECMWF Open Data](https://www.ecmwf.int/en/forecasts/datasets/open-data)
+- **NorKyst** provides regional forcing on an 800 m grid in Norwegian waters. [NorKyst coverage and validation](validation/norkyst/README.md)
 
-<img src="validation\generic\error_vs_step.png">
-<img src="validation\oil\error_vs_step.png">
-<img src="validation\leeway\error_vs_step.png">
+DriftMap2D streams processed forcing tiles from a CDN as the browser needs them. Proteus interpolates the fields, integrates particle motion, and applies tracer physics. The engine uses the requested timestep in minutes and shortens the last step when needed to reach the exact end time.
 
-DriftMap2D currently serves processed tiles from the following global forcing products:
+## Run locally
 
-    For Ocean Currents (uo, vo): 
-        - SMOC (Surface Merged Ocean Current). An hourly, 1/12 degree surface ocean current velocity product by CMEMS that includes Stokes' drift and tidal drift, eliminating the need for a separate wave model.
-        https://data.marine.copernicus.eu/product/GLOBAL_ANALYSISFORECAST_PHY_001_024/download?dataset=cmems_mod_glo_phy_anfc_merged-uv_PT1H-i_202211
+From the repository root, with Node.js, Rust, and wasm-pack installed:
 
-    For Wind and Sea Temperature (10u, 10v, skt):
-        - IFS (Integrated Forecasting System). A 6-hourly, 1/10 degree global forecast by ECMWF Open Data.
-        https://www.ecmwf.int/en/forecasts/datasets/open-data
+~~~sh
+rustup target add wasm32-unknown-unknown
+wasm-pack build crates/proteus-wasm --target web --out-dir ../../web/src/pkg --release
+cd web
+npm ci
+npm run dev
+~~~
 
-There are plans to support higher-resolution regional forcing models in the future.
+For native runs, see the [Proteus CLI guide](crates/proteus-cli/README.md) for JSON configuration, forcing selection, and particle output.
 
+## Validation
 
+The repository contains comparisons against OpenDrift, with plots and data for [Generic Drift](validation/generic), [Oil Weathering](validation/oil), and [Search and Rescue](validation/leeway). Separate comparisons cover [NorKyst Generic Drift](validation/norkyst_generic/README.md), [NorKyst Leeway](validation/norkyst_leeway/README.md), and [backward integration](validation/shared/backward_validation.md).
 
-Forecast update scheduling and Cloudflare Worker setup are documented in [workers/forecast-scheduler](workers/forecast-scheduler/README.md).
+For operational details, see the [forecast scheduler and Cloudflare Worker setup](workers/forecast-scheduler/README.md). Cached engine timing measurements are documented in the [performance benchmark](validation/performance/README.md).
