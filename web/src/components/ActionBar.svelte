@@ -118,7 +118,7 @@
     .icon-button {
         width: var(--height-control);
         flex-shrink: 0;
-        background: var(--bg-primary);
+        background: var(--bg-input);
     }
     .icon-button:hover {
         background: var(--bg-hover);
