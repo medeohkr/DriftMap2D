@@ -175,7 +175,7 @@
     padding-inline: var(--spacing-xs);
     border: var(--border-sm) solid var(--border-color);
     border-radius: var(--border-md);
-    background: var(--bg-input);
+    background: var(--bg-secondary);
     color: var(--text-primary);
 }
 
