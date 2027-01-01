@@ -24,7 +24,7 @@
 <header class="workspace-header">
     <div class="identity">
         <img class="logo" src={logo} alt="" width="24" height="24" />
-        <span class="wordmark">DriftMap2D</span><span class="version">v1.4.1</span>
+        <span class="wordmark">DriftMap2D</span><span class="version">v1.3.2</span>
         <a
             class="github-link"
             href="https://github.com/medeohkr/DriftMap2D"
