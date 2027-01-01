@@ -1,10 +1,14 @@
-<script lang="ts" generics="T extends string | number | boolean | null">
-    interface Option {
+<script module lang="ts">
+    export type DropdownValue = string | number | boolean | null;
+
+    export interface DropdownOption<T extends DropdownValue> {
         value: T;
         label: string;
         detail?: string;
     }
+</script>
 
+<script lang="ts" generics="T extends DropdownValue">
     let {
         value = $bindable(),
         options = [],
@@ -18,15 +22,15 @@
         onselect,
     }: {
         value: T;
-        options?: readonly Option[];
-        search?: (query: string) => readonly Option[];
+        options?: readonly DropdownOption<T>[];
+        search?: (query: string) => readonly DropdownOption<T>[];
         placeholder?: string;
         label: string;
         id?: string;
         title?: string;
         disabled?: boolean;
         wide?: boolean;
-        onselect?: (value: T, option: Option) => void;
+        onselect?: (value: T, option: DropdownOption<T>) => void;
     } = $props();
 
     const listId = $props.id();
