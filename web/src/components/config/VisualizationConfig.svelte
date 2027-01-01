@@ -362,17 +362,17 @@
     figcaption {
         color: var(--text-muted);
         font-size: var(--font-size-xxs);
-        margin-bottom: var(--spacing-xs);
+        margin-bottom: var(--sidebar-row-gap);
     }
     .band-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: var(--spacing-xs);
+        gap: var(--sidebar-row-gap);
     }
     .band-item {
         display: flex;
         align-items: center;
-        gap: var(--spacing-xs);
+        gap: var(--sidebar-row-gap);
         min-width: 0;
         font: var(--font-size-xxs) var(--font-mono);
     }
@@ -384,7 +384,7 @@
         border: var(--border-sm) solid var(--border-color);
     }
     .advanced {
-        margin-top: var(--spacing-sm);
+        margin-top: var(--sidebar-group-gap);
     }
     fieldset {
         margin: 0;
@@ -394,7 +394,7 @@
     }
     .probability-row {
         display: grid;
-        gap: var(--spacing-xs);
+        gap: var(--sidebar-row-gap);
     }
     .probability-row input {
         width: 100%;

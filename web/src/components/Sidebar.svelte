@@ -141,9 +141,8 @@
     }
     .utility-bar {
         display: flex;
-        justify-content: space-between;
-        gap: var(--spacing-compact);
-        padding: var(--spacing-primary) var(--spacing-primary) var(--spacing-xs);
+        gap: var(--sidebar-group-gap);
+        padding: var(--spacing-primary) var(--spacing-primary) var(--sidebar-group-gap);
         flex-shrink: 0;
     }
     .inspector-tabs {
@@ -198,7 +197,7 @@
     .parameter-group {
         display: flex;
         flex-direction: column;
-        gap: var(--spacing-sm);
+        gap: var(--sidebar-group-gap);
         padding: var(--spacing-primary);
         border-bottom: var(--border-sm) solid var(--border-subtle);
     }

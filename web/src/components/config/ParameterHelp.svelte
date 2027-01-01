@@ -82,7 +82,7 @@
     .parameter-label {
         display: inline-flex;
         align-items: center;
-        gap: var(--spacing-xs);
+        gap: var(--sidebar-row-gap);
     }
     .help-icon {
         flex: 0 0 auto;

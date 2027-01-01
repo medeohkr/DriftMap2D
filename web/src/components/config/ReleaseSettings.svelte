@@ -151,15 +151,15 @@
 
 <style>
     .release-fields {
-        gap: var(--spacing-control-x);
+        gap: var(--sidebar-group-gap);
     }
     .position-fields,
     .position-fields .container-secondary {
-        gap: var(--spacing-compact);
+        gap: var(--sidebar-row-gap);
     }
     .release-selection {
         display: flex;
-        gap: var(--spacing-compact);
+        gap: var(--sidebar-row-gap);
     }
     .release-selection :global(#active-release) {
         flex: 1;
@@ -185,15 +185,15 @@
         justify-content: space-between;
         font-weight: var(--weight-bold);
         color: var(--text-primary);
-        gap: var(--spacing-xs);
+        gap: var(--sidebar-row-gap);
     }
     .schedule {
-        gap: var(--spacing-compact);
+        gap: var(--sidebar-row-gap);
     }
     .schedule-row {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: var(--spacing-compact);
+        gap: var(--sidebar-row-gap);
         align-items: center;
     }
     .multiple-intervals .schedule-row {

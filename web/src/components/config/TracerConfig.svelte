@@ -45,7 +45,7 @@
         {/if}
     </div>
     {#if oilOverrides.id.length > 0}
-        <div class="box-container compact-rows" style="margin-top: var(--spacing-compact);">
+        <div class="box-container compact-rows" style="margin-top: var(--sidebar-row-gap);">
             <div class="container-secondary">
                 <ParameterHelp label="Emulsification Onset" text="Oil Default uses the oil record’s onset criteria. After Time uses hours since each particle was released. At Evap % uses the fraction of its initial oil mass that has evaporated." />
                 <ResultsDropdown label="Emulsification Onset" bind:value={oilOverrides.emulOnset} disabled={config.direction === "backward"}
@@ -109,7 +109,7 @@
         <span class="inline-label">Capsizing is disabled during backward runs.</span>
     {/if}
     {#if objectOverrides.capsizing && config.direction !== "backward"}
-        <div class="box-container compact-rows" style="margin-top: var(--spacing-compact);">
+        <div class="box-container compact-rows" style="margin-top: var(--sidebar-row-gap);">
             <div class="container-secondary">
                 <span>Wind Threshold (m/s)</span>
                 <input

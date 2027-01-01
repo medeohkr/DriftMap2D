@@ -133,21 +133,21 @@
 .time-picker {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-xxs);
+    gap: var(--sidebar-row-gap);
 }
 
 .interval-fields {
-    gap: var(--spacing-control-x);
+    gap: var(--sidebar-group-gap);
 }
 .interval-fields > .container-secondary,
 .inline-container {
-    gap: var(--spacing-compact);
+    gap: var(--sidebar-row-gap);
 }
 
 .simulation-time-container {
     display: flex;
     flex-direction: column;
-    row-gap: var(--spacing-compact);
+    row-gap: var(--sidebar-row-gap);
 }
 
 .inline-container {
@@ -171,7 +171,7 @@
 .date-time-container {
     display: flex;
     height: 100%;
-    column-gap: var(--spacing-compact);
+    column-gap: var(--sidebar-row-gap);
     padding-inline: var(--spacing-xs);
     border: var(--border-sm) solid var(--border-color);
     border-radius: var(--border-md);

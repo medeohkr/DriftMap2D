@@ -53,6 +53,8 @@
     --spacing-compact: 6px;
     --spacing-xs: 8px;
     --spacing-control-x: 10px;
+    --sidebar-row-gap: 7px;
+    --sidebar-group-gap: 11px;
     --spacing-sm: 12px;
     --spacing-overlay: 14px;
     --spacing-md: 16px;
@@ -155,8 +157,10 @@ select:disabled {
     font: var(--font-size-xs) var(--font-family);
     color: var(--text-secondary);
 }
+:where(.sidebar) .floating-container,
+:where(.sidebar) .box-container,
 .box-container.compact-rows {
-    gap: var(--spacing-compact);
+    gap: var(--sidebar-row-gap);
 }
 .inline-container {
     display: flex;
@@ -240,6 +244,9 @@ details > summary {
 details[open] > summary {
     margin-bottom: var(--spacing-xxs);
     color: var(--text-primary);
+}
+:where(.sidebar) details[open] > summary {
+    margin-bottom: var(--sidebar-group-gap);
 }
 .parameter-group > details > summary {
     font-size: var(--font-size-xxs);

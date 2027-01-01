@@ -36,10 +36,11 @@
 
 <style>
     .btn-tertiary {
+        flex: 1 1 auto;
         padding: 0 var(--spacing-control-x);
         font-family: var(--font-family);
         font-size: var(--font-size-xs);
-        background-color: transparent;
+        background-color: var(--bg-secondary);
         border: var(--border-sm) solid var(--border-color);
         border-radius: var(--border-md);
         transition: opacity var(--transition-fast);
