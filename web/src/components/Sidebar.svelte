@@ -149,7 +149,7 @@
         display: flex;
         border-bottom: var(--border-sm) solid var(--border-color);
         flex-shrink: 0;
-        padding: 0 var(--spacing-sm);
+        padding: 0 var(--sidebar-group-gap);
     }
     .inspector-tabs button {
         flex: 1;

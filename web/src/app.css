@@ -123,6 +123,9 @@ summary:focus-visible,
     outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
+input:focus-visible {
+    outline-width: var(--border-sm);
+}
 button:disabled,
 input:disabled,
 select:disabled {

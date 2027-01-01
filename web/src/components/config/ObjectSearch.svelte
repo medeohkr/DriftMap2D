@@ -20,6 +20,7 @@
         value={objectOverrides.id}
         options={[{ value: objectOverrides.id, label: objectOverrides.query || "Search objects…" }]}
         search={searchOptions}
+        matchTriggerWidth
         placeholder="Search objects…"
         onselect={(value, option) => {
             objectOverrides.id = value;

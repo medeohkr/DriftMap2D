@@ -19,6 +19,7 @@
         title,
         disabled = false,
         wide = false,
+        matchTriggerWidth = false,
         onselect,
     }: {
         value: T;
@@ -30,6 +31,7 @@
         title?: string;
         disabled?: boolean;
         wide?: boolean;
+        matchTriggerWidth?: boolean;
         onselect?: (value: T, option: DropdownOption<T>) => void;
     } = $props();
 
@@ -42,6 +44,7 @@
     const results = $derived(search && open ? search(query) : options);
     const expanded = $derived(open && !disabled && results.length > 0);
     const selected = $derived(results.findIndex(option => option.value === value));
+    const selectedLabel = $derived(options.find(option => option.value === value)?.label);
 
     function close() {
         open = false;
@@ -65,10 +68,14 @@
 
     function keydown(event: KeyboardEvent) {
         switch (event.key) {
+            case "Tab":
+                close();
+                return;
             case "Escape":
                 if (!open) return;
                 event.preventDefault();
                 event.stopPropagation();
+                if (list?.contains(document.activeElement)) trigger?.focus({ preventScroll: true });
                 close();
                 return;
             case "ArrowDown":
@@ -132,6 +139,7 @@
         list.style.setProperty("--dropdown-space", Math.max(0, flip ? above : below) + "px");
         list.style.maxWidth = Math.max(0, viewportRight - viewportLeft - edge * 2) + "px";
         list.style.minWidth = Math.min(box.width, viewportRight - viewportLeft - edge * 2) + "px";
+        list.style.width = matchTriggerWidth ? list.style.minWidth : "";
         const width = list.offsetWidth;
         list.style.left = Math.max(viewportLeft + edge, Math.min(box.left, viewportRight - edge - width)) + "px";
         list.style.top = (flip ? box.top - gap - list.offsetHeight : box.bottom + gap) + "px";
@@ -145,12 +153,16 @@
         if (!expanded || !list) return;
         const popup = list;
         popup.showPopover();
-        function outside(event: PointerEvent) {
+        function outside(event: Event) {
             if (!event.composedPath().includes(popup) && (!trigger || !event.composedPath().includes(trigger))) close();
+        }
+        function repositionOnScroll(event: Event) {
+            if (event.target !== popup) positionList();
         }
         positionList();
         window.addEventListener("pointerdown", outside);
-        window.addEventListener("scroll", positionList, true);
+        window.addEventListener("focusin", outside);
+        window.addEventListener("scroll", repositionOnScroll, true);
         window.addEventListener("resize", positionList);
         const viewport = window.visualViewport;
         viewport?.addEventListener("resize", positionList);
@@ -158,7 +170,8 @@
         return () => {
             popup.hidePopover();
             window.removeEventListener("pointerdown", outside);
-            window.removeEventListener("scroll", positionList, true);
+            window.removeEventListener("focusin", outside);
+            window.removeEventListener("scroll", repositionOnScroll, true);
             window.removeEventListener("resize", positionList);
             viewport?.removeEventListener("resize", positionList);
             viewport?.removeEventListener("scroll", positionList);
@@ -181,33 +194,41 @@
     });
 
     function blur(event: FocusEvent) {
-        if (!(event.relatedTarget instanceof Node && list?.contains(event.relatedTarget))) close();
+        // Native scrollbar interaction can blur the trigger without a focus destination.
+        if (event.relatedTarget instanceof Node && !list?.contains(event.relatedTarget)) close();
     }
 </script>
 
 {#if search}
-    <input
-        bind:this={trigger}
-        {id}
-        {title}
-        {disabled}
-        class="selector-primary search"
-        type="text"
-        role="combobox"
-        aria-label={label}
-        aria-autocomplete="list"
-        aria-expanded={expanded}
-        aria-controls={listId}
-        aria-activedescendant={expanded && active >= 0 ? listId + "-" + active : undefined}
-        autocomplete="off"
-        value={query}
-        placeholder={open ? placeholder : (options.find(option => option.value === value)?.label ?? placeholder)}
-        oninput={(event) => { query = event.currentTarget.value; show(-1); }}
-        onfocus={() => show(-1)}
-        onclick={() => { if (!open) show(-1); }}
-        onblur={blur}
-        onkeydown={keydown}
-    />
+    <div class="search-trigger">
+        <input
+            bind:this={trigger}
+            {id}
+            {title}
+            {disabled}
+            class="selector-primary search"
+            class:has-selection={!open && selectedLabel && selectedLabel !== placeholder}
+            type="text"
+            role="combobox"
+            aria-label={label}
+            aria-autocomplete="list"
+            aria-expanded={expanded}
+            aria-controls={listId}
+            aria-activedescendant={expanded && active >= 0 ? listId + "-" + active : undefined}
+            autocomplete="off"
+            value={query}
+            placeholder={open ? placeholder : (selectedLabel ?? placeholder)}
+            oninput={(event) => { query = event.currentTarget.value; show(-1); }}
+            onfocus={() => show(-1)}
+            onclick={() => { if (!open) show(-1); }}
+            onblur={blur}
+            onkeydown={keydown}
+        />
+        <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+            <circle cx="5" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="1.4" />
+            <path d="m7.25 7.25 2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+    </div>
 {:else}
     <button
         bind:this={trigger}
@@ -233,7 +254,7 @@
     </button>
 {/if}
 
-<ul id={listId} bind:this={list} class="results" popover="manual" role="listbox" aria-label={label}>
+<ul id={listId} bind:this={list} class="results" class:scroll-wide-options={matchTriggerWidth} popover="manual" role="listbox" aria-label={label} tabindex="-1" onkeydown={keydown}>
     {#if expanded}
         {#each results as option, index}
             <li role="presentation">
@@ -279,9 +300,27 @@
         flex-shrink: 0;
         color: var(--text-muted);
     }
+    .search-trigger {
+        position: relative;
+    }
+    .search {
+        padding-inline-end: var(--spacing-xl);
+        text-overflow: ellipsis;
+    }
+    .search-trigger svg {
+        position: absolute;
+        inset-inline-end: var(--spacing-xs);
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        pointer-events: none;
+    }
     .search::placeholder {
         opacity: 1;
         color: var(--text-muted);
+    }
+    .search.has-selection::placeholder {
+        color: var(--text-primary);
     }
     .results {
         position: fixed;
@@ -293,7 +332,7 @@
         padding: 0;
         overflow: auto;
         overscroll-behavior: contain;
-        scrollbar-width: thin;
+        scrollbar-width: auto;
         list-style: none;
         color: var(--text-primary);
         background: var(--bg-header);
@@ -314,6 +353,14 @@
         font: var(--weight-primary) var(--font-size-xxs) var(--font-family);
         text-align: left;
         cursor: pointer;
+    }
+    .scroll-wide-options li {
+        width: max-content;
+        min-width: 100%;
+    }
+    .scroll-wide-options button > span:first-child {
+        overflow: visible;
+        text-overflow: clip;
     }
     .results button[aria-selected="true"] { background: var(--bg-selected); }
     .results button.active,

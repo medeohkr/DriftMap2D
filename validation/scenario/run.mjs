@@ -38,7 +38,7 @@ function choose(input, value) {
     flushSync();
 }
 function checkCaption(input) {
-    input.previousElementSibling.click();
+    input.closest('.floating-container').querySelector(':scope > span').click();
     flushSync();
     check(document.activeElement !== input && input.getAttribute('aria-expanded') === 'false',
         input.getAttribute('aria-label') + ' caption does not focus or open the selector');
