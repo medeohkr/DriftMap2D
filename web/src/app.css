@@ -246,6 +246,7 @@ details[open] > summary {
     color: var(--text-primary);
 }
 :where(.sidebar) details[open] > summary {
+    padding-bottom: 0;
     margin-bottom: var(--sidebar-group-gap);
 }
 .parameter-group > details > summary {

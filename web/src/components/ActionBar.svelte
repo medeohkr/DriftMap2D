@@ -94,7 +94,7 @@
 <style>
     .run-actions {
         display: flex;
-        gap: var(--spacing-compact);
+        gap: var(--sidebar-group-gap);
     }
     button {
         display: flex;
