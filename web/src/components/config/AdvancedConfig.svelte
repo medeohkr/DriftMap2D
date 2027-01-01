@@ -24,7 +24,7 @@
 </script>
 
 <summary style="cursor: pointer; user-select: none;">Numerical integration</summary>
-<div class="box-container">
+<div class="box-container compact-rows">
     <div class="container-secondary">
         <span>Particle Count</span>
         <input

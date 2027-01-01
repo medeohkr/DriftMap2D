@@ -21,8 +21,8 @@
     --bg-secondary: #292e34;
     --bg-tertiary: #343b43;
     --bg-hover: #3c444d;
-    --bg-input: #1b2025;
-    --bg-header: #1b1e22;
+    --bg-input: #1b1f24;
+    --bg-header: var(--bg-input);
     --bg-selected: #3a424b;
     --bg-action: #34566c;
     --bg-action-hover: #40667e;
@@ -154,6 +154,9 @@ select:disabled {
     gap: var(--spacing-tight);
     font: var(--font-size-xs) var(--font-family);
     color: var(--text-secondary);
+}
+.box-container.compact-rows {
+    gap: var(--spacing-compact);
 }
 .inline-container {
     display: flex;

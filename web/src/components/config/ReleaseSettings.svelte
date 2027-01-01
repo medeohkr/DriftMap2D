@@ -41,7 +41,7 @@
     }
 </script>
 
-<div class="floating-container">
+<div class="floating-container release-fields">
     <div class="release-selection">
         <ResultsDropdown id="active-release" label="Active release" wide bind:value={releaseConfig.activeReleaseIndex}
             options={releaseConfig.releases.map((_, index) => ({ value: index, label: "Release " + (index + 1) }))}
@@ -60,44 +60,44 @@
             >Remove</button
         >
     </div>
-</div>
-<div class="box-container position-fields">
-    <div class="container-secondary">
-        <label for="release-latitude">Latitude <span>(°N)</span></label>
-        <input
-            id="release-latitude"
-            oninput={updateReleaseLat}
-            type="number"
-            class="field-primary"
-            value={releaseConfig.activeRelease.lat.toFixed(3)}
-            step="any"
-            use:numberInput={{ min: -90, max: 90 }}
-        />
-    </div>
-    <div class="container-secondary">
-        <label for="release-longitude">Longitude <span>(°E)</span></label>
-        <input
-            id="release-longitude"
-            oninput={updateReleaseLon}
-            type="number"
-            class="field-primary"
-            value={normalizeLongitude(releaseConfig.activeRelease.lon).toFixed(
-                3,
-            )}
-            step="any"
-            use:numberInput={{ min: -180, max: 180 }}
-        />
-    </div>
-    <div class="container-secondary">
-        <label for="release-radius">Radius <span>(m)</span></label>
-        <input
-            id="release-radius"
-            bind:value={releaseConfig.activeRelease.radius}
-            type="number"
-            class="field-primary"
-            step="any"
-            use:numberInput={{ min: 0, max: 1e6 }}
-        />
+    <div class="box-container position-fields">
+        <div class="container-secondary">
+            <label for="release-latitude">Latitude <span>(°N)</span></label>
+            <input
+                id="release-latitude"
+                oninput={updateReleaseLat}
+                type="number"
+                class="field-primary"
+                value={releaseConfig.activeRelease.lat.toFixed(3)}
+                step="any"
+                use:numberInput={{ min: -90, max: 90 }}
+            />
+        </div>
+        <div class="container-secondary">
+            <label for="release-longitude">Longitude <span>(°E)</span></label>
+            <input
+                id="release-longitude"
+                oninput={updateReleaseLon}
+                type="number"
+                class="field-primary"
+                value={normalizeLongitude(releaseConfig.activeRelease.lon).toFixed(
+                    3,
+                )}
+                step="any"
+                use:numberInput={{ min: -180, max: 180 }}
+            />
+        </div>
+        <div class="container-secondary">
+            <label for="release-radius">Radius <span>(m)</span></label>
+            <input
+                id="release-radius"
+                bind:value={releaseConfig.activeRelease.radius}
+                type="number"
+                class="field-primary"
+                step="any"
+                use:numberInput={{ min: 0, max: 1e6 }}
+            />
+        </div>
     </div>
 </div>
 {#if config.tracerType !== "sar"}
@@ -150,6 +150,13 @@
 {/if}
 
 <style>
+    .release-fields {
+        gap: var(--spacing-control-x);
+    }
+    .position-fields,
+    .position-fields .container-secondary {
+        gap: var(--spacing-compact);
+    }
     .release-selection {
         display: flex;
         gap: var(--spacing-compact);

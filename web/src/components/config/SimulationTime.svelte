@@ -75,7 +75,7 @@
     {@const date = config[`${endpoint}Date`]}
     {@const lower = endpoint === "start" ? (bounds?.start ?? null) : earliestEnd}
     {@const upper = endpoint === "start" ? latestStart : (bounds?.end ?? null)}
-    <div class="inline-container" class:light={label === "Start"}>
+    <div class="inline-container">
         <span class="inline-label">{label}</span>
         <div class="date-time-container">
             <input type="date" class="datetime-input" aria-label={`${label} date`}
@@ -96,7 +96,7 @@
     </div>
 {/snippet}
 
-<div class="floating-container" aria-busy={loading}>
+<div class="floating-container interval-fields" aria-busy={loading}>
     <div class="container-secondary">
         <span>Direction</span>
         <ResultsDropdown label="Direction" bind:value={config.direction} disabled={simulation.simulationActive}
@@ -136,16 +136,27 @@
     gap: var(--spacing-xxs);
 }
 
+.interval-fields {
+    gap: var(--spacing-control-x);
+}
+.interval-fields > .container-secondary,
+.inline-container {
+    gap: var(--spacing-compact);
+}
+
 .simulation-time-container {
     display: flex;
     flex-direction: column;
-    row-gap: var(--spacing-xs);
+    row-gap: var(--spacing-compact);
 }
 
 .inline-container {
     height: var(--height-control);
     min-height: var(--height-control);
-    padding-block: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary);
 }
 
 .availability-info {
@@ -161,16 +172,19 @@
     display: flex;
     height: 100%;
     column-gap: var(--spacing-compact);
+    padding-inline: var(--spacing-xs);
+    border: var(--border-sm) solid var(--border-color);
+    border-radius: var(--border-md);
+    background: var(--bg-input);
+    color: var(--text-primary);
 }
 
 .datetime-input {
     height: 100%;
+    border: 0;
     background: transparent;
-    border: none;
-    color: var(--text-secondary);
-    font-family: var(--font-mono);
-    font-size: var(--font-size-xs);
-    font-weight: var(--weight-secondary);
+    color: inherit;
+    font: var(--font-size-xs) var(--font-mono);
     text-align: right;
     cursor: pointer;
 }

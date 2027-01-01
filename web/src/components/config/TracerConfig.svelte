@@ -11,7 +11,7 @@
 
 <summary style="cursor: pointer; user-select: none;">Tracer Settings</summary>
 {#if config.tracerType === "oil"}
-    <div class="box-container">
+    <div class="box-container compact-rows">
         <div class="container-secondary">
             <ParameterHelp label="Windage Factor (%)" text={windageHelp} />
             <input
@@ -24,7 +24,7 @@
             />
         </div>
         <div class="container-secondary">
-            <ParameterHelp label="Deflection Scheme" text="Constant uses a fixed angle. Samuels uses an empirical wind-speed relation for Coriolis-related surface drift. The angle is largest in light winds and decreases as wind strengthens." />
+            <ParameterHelp label="Deflection Scheme" text="Constant uses a fixed angle. Samuels models Coriolis-related surface drift empirically from wind speed. The angle is largest in light winds and decreases as wind strengthens." />
             <ResultsDropdown label="Deflection Scheme" bind:value={oilOverrides.deflectionScheme}
                 options={[{ value: "constant", label: "Constant" }, { value: "samuels", label: "Samuels" }]}
             />
@@ -45,7 +45,7 @@
         {/if}
     </div>
     {#if oilOverrides.id.length > 0}
-        <div class="box-container" style="margin-top: 12px;">
+        <div class="box-container compact-rows" style="margin-top: var(--spacing-compact);">
             <div class="container-secondary">
                 <ParameterHelp label="Emulsification Onset" text="Oil Default uses the oil record’s onset criteria. After Time uses hours since each particle was released. At Evap % uses the fraction of its initial oil mass that has evaporated." />
                 <ResultsDropdown label="Emulsification Onset" bind:value={oilOverrides.emulOnset} disabled={config.direction === "backward"}
@@ -85,7 +85,7 @@
         <span class="inline-label">Weathering is frozen during backward runs.</span>
     {/if}
 {:else if config.tracerType === "sar"}
-    <div class="box-container">
+    <div class="box-container compact-rows">
         <div class="container-secondary">
             <ParameterHelp label="Jibing Probability (%)" text="Chance of switching between left and right crosswind drift over one hour. The engine scales it to the integration time step." />
             <input
@@ -109,7 +109,7 @@
         <span class="inline-label">Capsizing is disabled during backward runs.</span>
     {/if}
     {#if objectOverrides.capsizing && config.direction !== "backward"}
-        <div class="box-container" style="margin-top: 12px;">
+        <div class="box-container compact-rows" style="margin-top: var(--spacing-compact);">
             <div class="container-secondary">
                 <span>Wind Threshold (m/s)</span>
                 <input
@@ -147,7 +147,7 @@
 
     {/if}
 {:else}
-    <div class="box-container">
+    <div class="box-container compact-rows">
         <div class="container-secondary">
             <ParameterHelp label="Windage Factor (%)" text={windageHelp} />
             <input

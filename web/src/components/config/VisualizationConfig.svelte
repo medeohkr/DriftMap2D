@@ -121,7 +121,7 @@
 {/snippet}
 
 {#snippet overlayRow(label: string, key: "statsVisibility" | "legendVisibility" | "computationTimeVisibility")}
-    <div class="container-secondary" class:legend-setting={key === "legendVisibility"}>
+    <div class="container-secondary">
         <span>{label}</span>
         <ResultsDropdown {label} bind:value={mapUi[key]}
             options={[...(key === "computationTimeVisibility" ? [] : [{ value: "automatic" as const, label: "Auto" }]),
@@ -133,7 +133,7 @@
 <section class="parameter-group display-group">
     <details open class="floating-container">
         <summary>Map</summary>
-        <div class="box-container">
+        <div class="box-container compact-rows">
             <div class="container-secondary">
                 <span>Map Style</span>
                 <ResultsDropdown label="Map Style" bind:value={visualization.mapStyle}
@@ -147,7 +147,7 @@
                 />
             </div>
             <div
-                class="marker-settings box-container"
+                class="box-container compact-rows"
                 role="group"
                 aria-label="Release markers"
             >
@@ -166,7 +166,7 @@
 <section class="parameter-group display-group">
     <details open class="floating-container">
         <summary>Overlays</summary>
-        <div class="box-container">
+        <div class="box-container compact-rows">
             {@render overlayRow("Stats", "statsVisibility")}
             {@render overlayRow("Computation Time", "computationTimeVisibility")}
             {@render overlayRow("Legend", "legendVisibility")}
@@ -355,12 +355,6 @@
     }
     label {
         cursor: default;
-    }
-    .marker-settings {
-        margin-block: var(--spacing-xs);
-    }
-    .legend-setting {
-        margin-block-start: var(--spacing-xs);
     }
     .band-preview {
         margin: var(--spacing-xs) 0;
