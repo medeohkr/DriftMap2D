@@ -72,6 +72,9 @@
         font: var(--font-size-xs) var(--font-family);
         cursor: pointer;
     }
+    .visualization-toggle:enabled:not(.active, :hover, :focus-visible) {
+        color: var(--text-muted);
+    }
     .visualization-toggle:hover:enabled {
         background: var(--bg-hover);
     }

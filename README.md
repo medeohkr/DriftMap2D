@@ -234,6 +234,7 @@ DriftMap2D builds upon scientific research, open environmental datasets, and exi
 
 - [OpenDrift](https://github.com/OpenDrift/opendrift) — drift modelling, leeway parameterizations, object catalog, and numerical comparisons.
 - [NOAA PyGNOME](https://github.com/NOAA-ORR-ERD/PyGnome) and ADIOS — oil weathering parameterizations and oil properties.
+- The Smagorinsky diffusion implementation is based on a code snippet from [OceanParcels' diffusion tutorial](https://docs.parcels-code.org/en/latest/user_guide/example_diffusion.html).
 - [Roaring Landmask](https://github.com/gauteh/roaring-landmask) — coastline handling.
 - Copernicus Marine Service, ECMWF, and MET Norway — environmental forcing data.
 

@@ -161,6 +161,9 @@
         font: var(--font-size-xs) var(--font-family);
         cursor: pointer;
     }
+    .inspector-tabs button[aria-selected="false"]:not(:hover, :focus-visible) {
+        color: var(--text-muted);
+    }
     .inspector-tabs button:hover {
         background: var(--bg-secondary);
     }
