@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { config, mapUi } from "$lib/stores/index.svelte";
+    import { config, mapUi, visualization } from "$lib/stores/index.svelte";
     import { setGraticuleVisible } from "$lib/map";
     import logo from "$lib/assets/images/DriftMap2D.webp";
     const tracerName = $derived(
@@ -51,7 +51,7 @@
                 aria-label="Simulation statistics"
                 aria-pressed={mapUi.showStats}
                 title={mapUi.showStats ? "Hide statistics" : "Show statistics"}
-                onclick={() => (mapUi.statsVisibility = mapUi.showStats ? "hidden" : "shown")}
+                onclick={() => (visualization.statsVisibility = mapUi.showStats ? "hidden" : "shown")}
             >
                 <svg viewBox="0 0 20 20" aria-hidden="true">
                     <path d="M3 3v14h14M7 13V9M11 13V5M15 13V7" />
@@ -62,7 +62,7 @@
                 aria-label="Map legend"
                 aria-pressed={mapUi.showLegend}
                 title={mapUi.showLegend ? "Hide legend" : "Show legend"}
-                onclick={() => (mapUi.legendVisibility = mapUi.showLegend ? "hidden" : "shown")}
+                onclick={() => (visualization.legendVisibility = mapUi.showLegend ? "hidden" : "shown")}
             >
                 <svg viewBox="0 0 20 20" aria-hidden="true">
                     <rect x="3" y="3" width="5" height="14" rx="1" />

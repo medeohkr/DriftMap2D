@@ -102,3 +102,21 @@ test("cancelling a queued animation frame resolves the task", async (t) => {
     assert.equal(steps,1);
     assert.deepEqual(cancelled,[42]);
 });
+
+test("fast mode batches steps without animation frames and forces the final render", async (t) => {
+    t.mock.method(performance, "now", () => 0);
+    let steps = 0;
+    let completed = 0;
+    const draws: { step: number; force: boolean }[] = [];
+    const loop = new SimulationLoop({
+        mode: "fast",
+        advance: async () => ++steps === 70,
+        isCurrent: () => true,
+        render: (force) => draws.push({ step: steps, force }),
+        complete: () => completed++,
+        error: (error) => { throw error; },
+    });
+    await loop.start();
+    assert.deepEqual(draws, [{ step: 64, force: false }, { step: 70, force: true }]);
+    assert.equal(completed, 1);
+});

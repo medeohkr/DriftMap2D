@@ -75,6 +75,7 @@ export function simulationStep(version: number): Promise<void> {
         simulation.proteus === engine;
     let finishedEarly = false;
     loop = new SimulationLoop({
+        mode: visualization.runMode,
         isCurrent: current,
         advance: async () => {
             const step = simulation.stepCount;

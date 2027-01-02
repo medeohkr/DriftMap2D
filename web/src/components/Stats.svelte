@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { simulation, config, stats, mapUi } from "$lib/stores/index.svelte";
+    import { simulation, config, stats, mapUi, visualization } from "$lib/stores/index.svelte";
     import { formatNumber } from "$lib/utils/numbers";
 </script>
 
@@ -38,7 +38,7 @@
                 </div>
             {/if}
         </div>
-        {#if mapUi.computationTimeVisibility === "shown"}
+        {#if visualization.computationTimeVisibility === "shown"}
             <div class="container-secondary computation-time">
                 <span class="stats-primary-text">Computation Time</span>
                 <span class="unit-text">{simulation.computationTimeMs === null

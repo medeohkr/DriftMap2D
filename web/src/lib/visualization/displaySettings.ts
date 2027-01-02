@@ -1,7 +1,14 @@
+type ManualVisibility = "shown" | "hidden";
+type OverlayVisibility = "automatic" | ManualVisibility;
+
 /** Serializable display preferences shared by storage, imports and the controls. */
 export const displayDefaults = {
     mapStyle: "dark" as "dark" | "light" | "satellite",
     autoZoom: true,
+    runMode: "live" as "live" | "fast",
+    statsVisibility: "automatic" as OverlayVisibility,
+    legendVisibility: "automatic" as OverlayVisibility,
+    computationTimeVisibility: "shown" as ManualVisibility,
     markerOpacity: 100,
     markerSize: 37,
     particleColorMode: "auto" as "auto" | "custom",
@@ -70,6 +77,7 @@ export function readDisplayPreferences(
     };
     if (!value || typeof value !== "object") return result;
     const input = { ...value } as Record<string, unknown>;
+    input.computationTimeVisibility ??= input.simulationTimeVisibility;
     if (legacyTrajectoryOpacity && typeof input.trajectoryOpacity === "number")
         input.trajectoryOpacity *= 100;
     for (const key of ["autoZoom", "showReleaseFootprints"] as const)
@@ -93,6 +101,10 @@ export function readDisplayPreferences(
         input.palette = input.palette.slice(0, -5);
     const choices = {
         mapStyle: ["dark", "light", "satellite"],
+        runMode: ["live", "fast"],
+        statsVisibility: ["automatic", "shown", "hidden"],
+        legendVisibility: ["automatic", "shown", "hidden"],
+        computationTimeVisibility: ["shown", "hidden"],
         palette: ["blue", "green", "orange", "purple"],
         trajectoryPalette: ["blue", "green", "orange", "purple"],
         colorScale: ["linear", "logarithmic"],

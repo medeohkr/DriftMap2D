@@ -7,6 +7,16 @@ test("old scenarios gain defaults and malformed preferences cannot reach the ren
     const old = readDisplayPreferences({ particleRadius: 3, gridSize: 0.02, autoZoom: false });
     assert.equal(old.particleRadius, 3);
     assert.equal(old.autoZoom, false);
+    assert.equal(old.runMode, "live");
+    assert.equal(pickDisplayPreferences(readDisplayPreferences({ runMode: "fast" })).runMode, "fast");
+    assert.equal(readDisplayPreferences({ runMode: "unknown" }).runMode, "live");
+    assert.equal(old.computationTimeVisibility, "shown");
+    const saved = pickDisplayPreferences(readDisplayPreferences({
+        statsVisibility: "hidden", legendVisibility: "shown", simulationTimeVisibility: "hidden",
+    }));
+    assert.equal(saved.statsVisibility, "hidden");
+    assert.equal(saved.legendVisibility, "shown");
+    assert.equal(saved.computationTimeVisibility, "hidden");
     assert.equal(old.particleOpacity, 70);
     assert.equal(readDisplayPreferences({ particleOpacity: 45 }).particleOpacityMode, "manual");
     const invalid = readDisplayPreferences({ particleColor: "red", particleOpacity: NaN, gridSize: -1,

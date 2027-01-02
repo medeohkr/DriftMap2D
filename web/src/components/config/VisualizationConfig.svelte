@@ -2,7 +2,7 @@
     import ResultsDropdown from "../ResultsDropdown.svelte";
     import ColorControl from "./ColorControl.svelte";
     import ParameterHelp from "./ParameterHelp.svelte";
-    import { config, mapUi } from "$lib/stores/index.svelte";
+    import { config } from "$lib/stores/index.svelte";
     import { visualization } from "$lib/stores/visualization.svelte";
     import {
         readDisplayPreferences,
@@ -41,9 +41,6 @@
     );
     function resetDisplaySettings() {
         Object.assign(visualization, readDisplayPreferences(null));
-        mapUi.statsVisibility = "automatic";
-        mapUi.legendVisibility = "automatic";
-        mapUi.computationTimeVisibility = "hidden";
     }
     function changeNumber(event: Event, key: NumericDisplaySetting) {
         const input = event.currentTarget as HTMLInputElement;
@@ -123,7 +120,7 @@
 {#snippet overlayRow(label: string, key: "statsVisibility" | "legendVisibility" | "computationTimeVisibility")}
     <div class="container-secondary">
         <span>{label}</span>
-        <ResultsDropdown {label} bind:value={mapUi[key]}
+        <ResultsDropdown {label} bind:value={visualization[key]}
             options={[...(key === "computationTimeVisibility" ? [] : [{ value: "automatic" as const, label: "Auto" }]),
                 { value: "shown", label: "Show" }, { value: "hidden", label: "Hide" }]}
         />

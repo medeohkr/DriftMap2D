@@ -2,6 +2,7 @@
     import ResultsDropdown from "../ResultsDropdown.svelte";
     import { config } from "$lib/stores/config.svelte";
     import { simulation } from "$lib/stores/simulation.svelte";
+    import { visualization } from "$lib/stores/visualization.svelte";
     import { numberInput } from "$lib/utils";
     import { effectiveTimeStepMinutes, MIN_TIME_STEP_MINUTES, readScenarioSettings } from "$lib/scenario/settings";
     import ParameterHelp from "./ParameterHelp.svelte";
@@ -61,6 +62,13 @@
             aria-describedby="snapshot-duration"
             value={config.snapshotInterval} min="1" max="1000" step="1" required
             disabled={simulation.simulationActive} onchange={event => changeCalculation(event, "snapshotInterval")} />
+    </div>
+    <div class="container-secondary">
+        <ParameterHelp label="Run Mode" text="Live updates after each step. Fast batches steps between map updates while keeping the same timestep and snapshot interval." />
+        <ResultsDropdown label="Run Mode" bind:value={visualization.runMode}
+            disabled={simulation.simulationActive}
+            options={[{ value: "live", label: "Live" }, { value: "fast", label: "Fast" }]}
+        />
     </div>
     <div class="container-secondary">
         <ParameterHelp label="Advection Scheme" text="Euler samples velocity at the start of each step. RK2 also samples the midpoint. RK4 combines four samples for greater accuracy in changing flow at higher cost." />
